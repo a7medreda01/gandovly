@@ -1,6 +1,7 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ProductVariant } from '../../../core/models/models';
+import { LanguageService } from '../../../core/services/language.service';
 
 @Component({
   selector: 'app-variant-picker',
@@ -10,21 +11,21 @@ import { ProductVariant } from '../../../core/models/models';
     @if(variants.length){
       <section class="variants">
         @if(hasColors){
-          <h3>اللون</h3>
-          <div class="choices" aria-label="اللون">
+          <h3>{{ languageService.text('اللون', 'Color') }}</h3>
+          <div class="choices" [attr.aria-label]="languageService.text('اللون', 'Color')">
             @for(color of colors;track color){
               <button type="button" [class.active]="selectedColor===color" [attr.aria-pressed]="selectedColor===color" (click)="chooseColor(color)">
-                <span class="color-swatch" [style.background-color]="colorHex(color)"></span>{{color}}
+                <span class="color-swatch" [style.background-color]="colorHex(color)"></span>{{colorLabel(color)}}
               </button>
             }
           </div>
         }
         @if(hasSizes && (!hasColors || selectedColor || sizeOnlyVariants.length > 0)){
-          <h3>المقاس</h3>
-          <div class="choices" aria-label="المقاس">
+          <h3>{{ languageService.text('المقاس', 'Size') }}</h3>
+          <div class="choices" [attr.aria-label]="languageService.text('المقاس', 'Size')">
             @for(v of visibleSizes;track v.id){
               <button type="button" [disabled]="!v.isAvailable||v.stockQuantity===0" [class.active]="selectedId===v.id" [attr.aria-pressed]="selectedId===v.id" (click)="choose(v)">
-                {{v.size}}{{!v.isAvailable||v.stockQuantity===0?' — غير متاح':''}}
+                {{ languageService.getVariantSize(v) }}{{!v.isAvailable||v.stockQuantity===0 ? languageService.text(' — غير متاح', ' — Unavailable') : ''}}
               </button>
             }
           </div>
@@ -45,11 +46,17 @@ import { ProductVariant } from '../../../core/models/models';
   `]
 })
 export class VariantPickerComponent {
+  readonly languageService = inject(LanguageService);
   @Input() variants: ProductVariant[] = [];
   @Output() selected = new EventEmitter<ProductVariant|null>();
   @Output() colorImages = new EventEmitter<string[]>();
   selectedColor = '';
   selectedId = '';
+
+  colorLabel(name: string): string {
+    const match = this.variants.find(v => (v.color || '').trim() === name);
+    return this.languageService.getVariantColor(match) || name;
+  }
 
   ngOnChanges() {
     this.selectedColor = '';

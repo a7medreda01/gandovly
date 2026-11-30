@@ -1081,14 +1081,30 @@
                       <div class="row g-2 mb-2 align-items-end">
                         @if (vMode === 'size' || vMode === 'both') {
                           <div [class]="vMode === 'size' ? 'col-12 col-md-4' : 'col-6 col-md-3'">
-                            <label class="form-label small fw-bold">المقاس / الأبعاد *</label>
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                              <label class="form-label small fw-bold mb-0">المقاس / الأبعاد *</label>
+                              @if (showEnglishInputs) {
+                                <button type="button" class="btn btn-xs py-0 px-1.5 rounded border" [class.btn-primary]="v.showSizeEn || v.sizeEn" [class.btn-light]="!v.showSizeEn && !v.sizeEn" (click)="v.showSizeEn = !v.showSizeEn" title="إضافة المقاس بالإنجليزية">EN</button>
+                              }
+                            </div>
                             <input class="form-control form-control-sm" [(ngModel)]="v.size" placeholder="مثال: XL، 42، 160×200 سم..." maxlength="40">
+                            @if (showEnglishInputs && (v.showSizeEn || v.sizeEn)) {
+                              <input class="form-control form-control-sm mt-1" dir="ltr" [(ngModel)]="v.sizeEn" placeholder="Size (EN) e.g. 160×200 cm, XL" maxlength="40">
+                            }
                           </div>
                         }
                         @if (vMode === 'color' || vMode === 'both') {
                           <div class="col-8 col-md-3">
-                            <label class="form-label small fw-bold">اسم اللون *</label>
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                              <label class="form-label small fw-bold mb-0">اسم اللون *</label>
+                              @if (showEnglishInputs) {
+                                <button type="button" class="btn btn-xs py-0 px-1.5 rounded border" [class.btn-primary]="v.showColorEn || v.colorEn" [class.btn-light]="!v.showColorEn && !v.colorEn" (click)="v.showColorEn = !v.showColorEn" title="إضافة اسم اللون بالإنجليزية">EN</button>
+                              }
+                            </div>
                             <input class="form-control form-control-sm" [(ngModel)]="v.color" (change)="syncVariantColor(v)" placeholder="مثال: أسود، أبيض، بيج..." maxlength="80">
+                            @if (showEnglishInputs && (v.showColorEn || v.colorEn)) {
+                              <input class="form-control form-control-sm mt-1" dir="ltr" [(ngModel)]="v.colorEn" placeholder="Color (EN) e.g. Black, Beige" maxlength="80">
+                            }
                           </div>
                           <div class="col-4 col-md-2">
                             <label class="form-label small fw-bold">درجة اللون</label>
@@ -1361,16 +1377,40 @@
             @if (productForm.domain === 'GeneralRetail') {
               <div class="form-row">
                 <div class="form-group flex-1">
-                  <label>المقاس / الأبعاد / السعة</label>
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="mb-0">المقاس / الأبعاد / السعة</label>
+                    @if (showEnglishInputs) {
+                      <button type="button" class="btn btn-xs py-0 px-1.5 rounded border" [class.btn-primary]="specEnExpanded['unitSize'] || productForm.unitSizeEn" [class.btn-light]="!specEnExpanded['unitSize'] && !productForm.unitSizeEn" (click)="specEnExpanded['unitSize'] = !specEnExpanded['unitSize']" title="إدخال بالإنجليزية">EN</button>
+                    }
+                  </div>
                   <input type="text" class="form-control" placeholder="مثال: 180×85×90 سم، XL، طقم 6 قطع" [(ngModel)]="productForm.unitSize" />
+                  @if (showEnglishInputs && (specEnExpanded['unitSize'] || productForm.unitSizeEn)) {
+                    <input type="text" dir="ltr" class="form-control form-control-sm mt-1" placeholder="Dimensions / Size (EN)" [(ngModel)]="productForm.unitSizeEn" />
+                  }
                 </div>
                 <div class="form-group flex-1">
-                  <label>فترة الضمان المعتمد</label>
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="mb-0">فترة الضمان المعتمد</label>
+                    @if (showEnglishInputs) {
+                      <button type="button" class="btn btn-xs py-0 px-1.5 rounded border" [class.btn-primary]="specEnExpanded['warrantyYears'] || productForm.warrantyYearsEn" [class.btn-light]="!specEnExpanded['warrantyYears'] && !productForm.warrantyYearsEn" (click)="specEnExpanded['warrantyYears'] = !specEnExpanded['warrantyYears']" title="إدخال بالإنجليزية">EN</button>
+                    }
+                  </div>
                   <input type="text" class="form-control" placeholder="مثال: 3 سنوات ضد عيوب الصناعة" [(ngModel)]="productForm.warrantyYears" />
+                  @if (showEnglishInputs && (specEnExpanded['warrantyYears'] || productForm.warrantyYearsEn)) {
+                    <input type="text" dir="ltr" class="form-control form-control-sm mt-1" placeholder="Warranty (EN) e.g. 3 Years" [(ngModel)]="productForm.warrantyYearsEn" />
+                  }
                 </div>
                 <div class="form-group flex-1">
-                  <label>بلد المنشأ والتصنيع</label>
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <label class="mb-0">بلد المنشأ والتصنيع</label>
+                    @if (showEnglishInputs) {
+                      <button type="button" class="btn btn-xs py-0 px-1.5 rounded border" [class.btn-primary]="specEnExpanded['originCountry'] || productForm.originCountryEn" [class.btn-light]="!specEnExpanded['originCountry'] && !productForm.originCountryEn" (click)="specEnExpanded['originCountry'] = !specEnExpanded['originCountry']" title="إدخال بالإنجليزية">EN</button>
+                    }
+                  </div>
                   <input type="text" class="form-control" placeholder="مثال: مصر، إيطاليا، تركيا، محلي" [(ngModel)]="productForm.originCountry" />
+                  @if (showEnglishInputs && (specEnExpanded['originCountry'] || productForm.originCountryEn)) {
+                    <input type="text" dir="ltr" class="form-control form-control-sm mt-1" placeholder="Origin (EN) e.g. Egypt, Italy" [(ngModel)]="productForm.originCountryEn" />
+                  }
                 </div>
               </div>
             }
@@ -1409,16 +1449,33 @@
               @if (productForm.customSpecs.length > 0) {
                 <div class="custom-specs-list">
                   @for (spec of productForm.customSpecs; track $index) {
-                    <div class="form-row custom-spec-row align-items-center mb-2">
-                      <div class="flex-1 spec-key">
-                        <input type="text" class="form-control form-control-sm" placeholder="اسم الخاصية (مثلاً: اللون، الخامة، النكهة...)" aria-label="اسم الخاصية" [(ngModel)]="spec.key" />
+                    <div class="custom-spec-card p-2 mb-2 rounded border bg-white">
+                      <div class="form-row custom-spec-row align-items-center mb-0">
+                        <div class="flex-1 spec-key">
+                          <input type="text" class="form-control form-control-sm" placeholder="اسم الخاصية (مثلاً: اللون، الخامة، النكهة...)" aria-label="اسم الخاصية" [(ngModel)]="spec.key" />
+                        </div>
+                        <div class="flex-1 spec-value">
+                          <textarea rows="2" class="form-control form-control-sm" placeholder="قيمة الخاصية" aria-label="قيمة الخاصية" [(ngModel)]="spec.value"></textarea>
+                        </div>
+                        @if (showEnglishInputs) {
+                          <button type="button" class="btn btn-sm border px-2" [class.btn-primary]="spec.showEn || spec.keyEn || spec.valueEn" [class.btn-light]="!spec.showEn && !spec.keyEn && !spec.valueEn" (click)="spec.showEn = !spec.showEn" title="إضافة الترجمة الإنجليزية">
+                            EN
+                          </button>
+                        }
+                        <button type="button" class="btn btn-sm btn-outline-danger px-2" (click)="removeCustomSpec($index)" title="حذف الخاصية">
+                          <i class="bi bi-trash"></i>
+                        </button>
                       </div>
-                      <div class="flex-1 spec-value">
-                        <textarea rows="2" class="form-control form-control-sm" placeholder="قيمة الخاصية" aria-label="قيمة الخاصية" [(ngModel)]="spec.value"></textarea>
-                      </div>
-                      <button type="button" class="btn btn-sm btn-outline-danger px-2" (click)="removeCustomSpec($index)" title="حذف الخاصية">
-                        <i class="bi bi-trash"></i>
-                      </button>
+                      @if (showEnglishInputs && (spec.showEn || spec.keyEn || spec.valueEn)) {
+                        <div class="form-row custom-spec-row align-items-center mt-2 pt-2 border-top">
+                          <div class="flex-1 spec-key">
+                            <input type="text" dir="ltr" class="form-control form-control-sm" placeholder="Spec Name (EN) e.g. Material, Color" aria-label="Spec Name EN" [(ngModel)]="spec.keyEn" />
+                          </div>
+                          <div class="flex-1 spec-value">
+                            <input type="text" dir="ltr" class="form-control form-control-sm" placeholder="Spec Value (EN)" aria-label="Spec Value EN" [(ngModel)]="spec.valueEn" />
+                          </div>
+                        </div>
+                      }
                     </div>
                   }
                 </div>
@@ -1462,8 +1519,16 @@
                   <div class="new-group-box">
                     <div class="row g-2 mb-3 align-items-end">
                       <div class="col-12 col-md-5">
-                        <label class="form-label small fw-bold text-dark">اسم مجموعة الخيارات *</label>
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                          <label class="form-label small fw-bold text-dark mb-0">اسم مجموعة الخيارات *</label>
+                          @if (showEnglishInputs) {
+                            <button type="button" class="btn btn-xs py-0 px-1.5 rounded border" [class.btn-primary]="showQuickGroupEn || quickGroupNameEn" [class.btn-light]="!showQuickGroupEn && !quickGroupNameEn" (click)="showQuickGroupEn = !showQuickGroupEn" title="إدخال اسم المجموعة بالإنجليزية">EN</button>
+                          }
+                        </div>
                         <input type="text" class="form-control form-control-sm" placeholder="مثال: الحجم / المقاس، الإضافات، اللون..." [(ngModel)]="quickGroupNameAr" />
+                        @if (showEnglishInputs && (showQuickGroupEn || quickGroupNameEn)) {
+                          <input type="text" dir="ltr" class="form-control form-control-sm mt-1" placeholder="Group Name (EN) e.g. Size, Color" [(ngModel)]="quickGroupNameEn" />
+                        }
                       </div>
                       <div class="col-7 col-md-4">
                         <label class="form-label small fw-bold text-dark">طريقة الاختيار</label>
@@ -1485,19 +1550,27 @@
                     <label class="form-label small fw-bold text-dark mt-2 mb-2">خيارات المجموعة</label>
                     <div class="options-builder-list d-flex flex-column gap-2">
                       @for (opt of quickGroupOptions; track $index) {
-                        <div class="option-builder-row d-flex align-items-center gap-2">
-                          <div class="flex-grow-1 min-w-0">
-                            <input type="text" class="form-control form-control-sm" placeholder="اسم الخيار (مثال: حجم كبير، إضافة جبنة، ضمان سنتين...)" aria-label="اسم الخيار" [(ngModel)]="opt.nameAr" />
-                          </div>
-                          <div class="option-price-box" style="width: 140px; flex-shrink: 0;">
-                            <div class="input-group input-group-sm">
-                              <input type="number" step="0.5" class="form-control" placeholder="0 (مجاني)" aria-label="سعر الخيار" [(ngModel)]="opt.price" />
-                              <span class="input-group-text bg-light text-muted small">{{ currencySymbol }}</span>
+                        <div class="option-builder-row d-flex flex-column gap-1">
+                          <div class="d-flex align-items-center gap-2">
+                            <div class="flex-grow-1 min-w-0">
+                              <input type="text" class="form-control form-control-sm" placeholder="اسم الخيار (مثال: حجم كبير، إضافة جبنة، ضمان سنتين...)" aria-label="اسم الخيار" [(ngModel)]="opt.nameAr" />
                             </div>
+                            @if (showEnglishInputs) {
+                              <button type="button" class="btn btn-sm border px-2 flex-shrink-0" [class.btn-primary]="opt.showEn || opt.nameEn" [class.btn-light]="!opt.showEn && !opt.nameEn" (click)="opt.showEn = !opt.showEn" title="إدخال الخيار بالإنجليزية">EN</button>
+                            }
+                            <div class="option-price-box" style="width: 130px; flex-shrink: 0;">
+                              <div class="input-group input-group-sm">
+                                <input type="number" step="0.5" class="form-control" placeholder="0 (مجاني)" aria-label="سعر الخيار" [(ngModel)]="opt.price" />
+                                <span class="input-group-text bg-light text-muted small">{{ currencySymbol }}</span>
+                              </div>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-outline-danger btn-delete-row flex-shrink-0" (click)="removeQuickOptionRow($index)" [disabled]="quickGroupOptions.length <= 1" title="حذف الخيار">
+                              <i class="bi bi-trash"></i>
+                            </button>
                           </div>
-                          <button type="button" class="btn btn-sm btn-outline-danger btn-delete-row flex-shrink-0" (click)="removeQuickOptionRow($index)" [disabled]="quickGroupOptions.length <= 1" title="حذف الخيار">
-                            <i class="bi bi-trash"></i>
-                          </button>
+                          @if (showEnglishInputs && (opt.showEn || opt.nameEn)) {
+                            <input type="text" dir="ltr" class="form-control form-control-sm" placeholder="Option Name (EN) e.g. Large, Black" [(ngModel)]="opt.nameEn" />
+                          }
                         </div>
                       }
                     </div>
@@ -1530,8 +1603,16 @@
                         </select>
                       </div>
                       <div class="col-12 col-md-4">
-                        <label class="form-label small fw-bold text-dark">اسم الخيار أو الإضافة الجديدة *</label>
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                          <label class="form-label small fw-bold text-dark mb-0">اسم الخيار أو الإضافة الجديدة *</label>
+                          @if (showEnglishInputs) {
+                            <button type="button" class="btn btn-xs py-0 px-1.5 rounded border" [class.btn-primary]="showQuickExistingEn || quickExistingOptionNameEn" [class.btn-light]="!showQuickExistingEn && !quickExistingOptionNameEn" (click)="showQuickExistingEn = !showQuickExistingEn" title="إدخال الخيار بالإنجليزية">EN</button>
+                          }
+                        </div>
                         <input type="text" class="form-control form-control-sm" placeholder="مثال: زيادة صوص، لون أبيض..." [(ngModel)]="quickExistingOptionNameAr" />
+                        @if (showEnglishInputs && (showQuickExistingEn || quickExistingOptionNameEn)) {
+                          <input type="text" dir="ltr" class="form-control form-control-sm mt-1" placeholder="Option Name (EN)" [(ngModel)]="quickExistingOptionNameEn" />
+                        }
                       </div>
                       <div class="col-12 col-md-3">
                         <label class="form-label small fw-bold text-dark">السعر الإضافي</label>

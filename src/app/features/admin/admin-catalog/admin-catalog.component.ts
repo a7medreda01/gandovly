@@ -191,7 +191,9 @@ export class AdminCatalogComponent implements OnInit {
 
     // Domain Specific Presets & Key-Value Specs
     unitSize: '',
+    unitSizeEn: '',
     originCountry: '',
+    originCountryEn: '',
     storageType: '',
     activeIngredient: '',
     dosageForm: '',
@@ -200,21 +202,33 @@ export class AdminCatalogComponent implements OnInit {
     compatibleVehicles: '',
     partCondition: 'جديد أصلي',
     warrantyYears: '',
+    warrantyYearsEn: '',
     powerVoltage: '',
-    customSpecs: [] as { key: string; value: string }[]
+    customSpecs: [] as { key: string; keyEn?: string; value: string; valueEn?: string; showEn?: boolean }[]
   };
+
+  specEnExpanded: Record<string, boolean> = {};
+  get showEnglishInputs(): boolean {
+    const s = this.settingsService.settings();
+    const mode = s.languageMode || 'both';
+    return mode !== 'ar_only' && Boolean(s.enableEnglish);
+  }
 
   // Quick Add Modifier / Options inside Product Modal
   showQuickModifierPanel = signal<boolean>(false);
   quickModifierMode: 'new_group' | 'add_to_existing' = 'new_group';
   quickSelectedGroupId: number = 0;
   quickGroupNameAr = '';
+  quickGroupNameEn = '';
+  showQuickGroupEn = false;
   quickGroupType: 'single' | 'multiple' = 'single';
   quickGroupIsRequired = false;
-  quickGroupOptions: { nameAr: string; price: number }[] = [
-    { nameAr: '', price: 0 }
+  quickGroupOptions: { nameAr: string; nameEn?: string; price: number; showEn?: boolean }[] = [
+    { nameAr: '', nameEn: '', price: 0, showEn: false }
   ];
   quickExistingOptionNameAr = '';
+  quickExistingOptionNameEn = '';
+  showQuickExistingEn = false;
   quickExistingOptionPrice = 0;
   isSavingQuickModifier = signal<boolean>(false);
 
@@ -474,7 +488,9 @@ export class AdminCatalogComponent implements OnInit {
       preparationOptionGroupIds: [],
       modifierGroupIds: [],
       unitSize: '',
+      unitSizeEn: '',
       originCountry: '',
+      originCountryEn: '',
       storageType: '',
       activeIngredient: '',
       dosageForm: '',
@@ -483,6 +499,7 @@ export class AdminCatalogComponent implements OnInit {
       compatibleVehicles: '',
       partCondition: 'جديد أصلي',
       warrantyYears: '',
+      warrantyYearsEn: '',
       powerVoltage: '',
       customSpecs: []
     };
@@ -580,7 +597,9 @@ export class AdminCatalogComponent implements OnInit {
       preparationOptionGroupIds: (prod.preparationGroups?.map(g => Number(g.id)) || []).filter(n => n > 0),
       modifierGroupIds: (prod.modifierGroups?.map(g => Number(g.id)) || []).filter(n => n > 0),
       unitSize: '',
+      unitSizeEn: '',
       originCountry: '',
+      originCountryEn: '',
       storageType: '',
       activeIngredient: '',
       dosageForm: '',
@@ -589,6 +608,7 @@ export class AdminCatalogComponent implements OnInit {
       compatibleVehicles: '',
       partCondition: 'جديد أصلي',
       warrantyYears: '',
+      warrantyYearsEn: '',
       powerVoltage: '',
       customSpecs: []
     };
@@ -628,7 +648,9 @@ export class AdminCatalogComponent implements OnInit {
     const specs: { [key: string]: any } = {};
 
     if (this.productForm.unitSize?.trim()) specs['unitSize'] = this.productForm.unitSize.trim();
+    if (this.productForm.unitSizeEn?.trim()) specs['unitSizeEn'] = this.productForm.unitSizeEn.trim();
     if (this.productForm.originCountry?.trim()) specs['originCountry'] = this.productForm.originCountry.trim();
+    if (this.productForm.originCountryEn?.trim()) specs['originCountryEn'] = this.productForm.originCountryEn.trim();
     if (this.productForm.storageType?.trim()) specs['storageType'] = this.productForm.storageType.trim();
     if (this.productForm.activeIngredient?.trim()) specs['activeIngredient'] = this.productForm.activeIngredient.trim();
     if (this.productForm.dosageForm?.trim()) specs['dosageForm'] = this.productForm.dosageForm.trim();
@@ -637,14 +659,27 @@ export class AdminCatalogComponent implements OnInit {
     if (this.productForm.compatibleVehicles?.trim()) specs['compatibleVehicles'] = this.productForm.compatibleVehicles.trim();
     if (this.productForm.partCondition?.trim()) specs['partCondition'] = this.productForm.partCondition.trim();
     if (this.productForm.warrantyYears?.trim()) specs['warrantyYears'] = this.productForm.warrantyYears.trim();
+    if (this.productForm.warrantyYearsEn?.trim()) specs['warrantyYearsEn'] = this.productForm.warrantyYearsEn.trim();
     if (this.productForm.powerVoltage?.trim()) specs['powerVoltage'] = this.productForm.powerVoltage.trim();
 
+    const customEn: Record<string, { keyEn?: string; valueEn?: string }> = {};
     if (this.productForm.customSpecs && this.productForm.customSpecs.length > 0) {
       for (const row of this.productForm.customSpecs) {
-        if (row.key?.trim() && row.value?.trim()) {
-          specs[row.key.trim()] = row.value.trim();
+        const k = row.key?.trim();
+        const v = row.value?.trim();
+        if (k && v) {
+          specs[k] = v;
+          if (row.keyEn?.trim() || row.valueEn?.trim()) {
+            customEn[k] = {
+              keyEn: row.keyEn?.trim() || '',
+              valueEn: row.valueEn?.trim() || ''
+            };
+          }
         }
       }
+    }
+    if (Object.keys(customEn).length > 0) {
+      specs['__customEn'] = customEn;
     }
 
     return Object.keys(specs).length > 0 ? JSON.stringify(specs) : '';
@@ -652,7 +687,9 @@ export class AdminCatalogComponent implements OnInit {
 
   parseSpecificationsJson(jsonStr?: string) {
     this.productForm.unitSize = '';
+    this.productForm.unitSizeEn = '';
     this.productForm.originCountry = '';
+    this.productForm.originCountryEn = '';
     this.productForm.storageType = '';
     this.productForm.activeIngredient = '';
     this.productForm.dosageForm = '';
@@ -661,8 +698,10 @@ export class AdminCatalogComponent implements OnInit {
     this.productForm.compatibleVehicles = '';
     this.productForm.partCondition = 'جديد أصلي';
     this.productForm.warrantyYears = '';
+    this.productForm.warrantyYearsEn = '';
     this.productForm.powerVoltage = '';
     this.productForm.customSpecs = [];
+    this.specEnExpanded = {};
 
     if (!jsonStr) return;
 
@@ -670,7 +709,9 @@ export class AdminCatalogComponent implements OnInit {
       const obj = JSON.parse(jsonStr);
       if (typeof obj === 'object' && obj !== null) {
         if (obj['unitSize']) this.productForm.unitSize = obj['unitSize'];
+        if (obj['unitSizeEn']) { this.productForm.unitSizeEn = obj['unitSizeEn']; this.specEnExpanded['unitSize'] = true; }
         if (obj['originCountry']) this.productForm.originCountry = obj['originCountry'];
+        if (obj['originCountryEn']) { this.productForm.originCountryEn = obj['originCountryEn']; this.specEnExpanded['originCountry'] = true; }
         if (obj['storageType']) this.productForm.storageType = obj['storageType'];
         if (obj['activeIngredient']) this.productForm.activeIngredient = obj['activeIngredient'];
         if (obj['dosageForm']) this.productForm.dosageForm = obj['dosageForm'];
@@ -679,17 +720,27 @@ export class AdminCatalogComponent implements OnInit {
         if (obj['compatibleVehicles']) this.productForm.compatibleVehicles = obj['compatibleVehicles'];
         if (obj['partCondition']) this.productForm.partCondition = obj['partCondition'];
         if (obj['warrantyYears']) this.productForm.warrantyYears = obj['warrantyYears'];
+        if (obj['warrantyYearsEn']) { this.productForm.warrantyYearsEn = obj['warrantyYearsEn']; this.specEnExpanded['warrantyYears'] = true; }
         if (obj['powerVoltage']) this.productForm.powerVoltage = obj['powerVoltage'];
 
         const standardKeys = new Set([
-          'unitSize', 'originCountry', 'storageType', 'activeIngredient',
+          'unitSize', 'unitSizeEn', 'originCountry', 'originCountryEn', 'storageType', 'activeIngredient',
           'dosageForm', 'requiresPrescription', 'oemNumber', 'compatibleVehicles',
-          'partCondition', 'warrantyYears', 'powerVoltage', 'category'
+          'partCondition', 'warrantyYears', 'warrantyYearsEn', 'powerVoltage', 'category', '__customEn'
         ]);
+        const customEn = (obj['__customEn'] && typeof obj['__customEn'] === 'object') ? obj['__customEn'] : {};
 
         for (const [k, v] of Object.entries(obj)) {
           if (!standardKeys.has(k) && typeof v === 'string' && v.trim()) {
-            this.productForm.customSpecs.push({ key: k, value: v.trim() });
+            const enData = customEn[k];
+            const hasEn = Boolean(enData?.keyEn || enData?.valueEn);
+            this.productForm.customSpecs.push({
+              key: k,
+              keyEn: enData?.keyEn || '',
+              value: v.trim(),
+              valueEn: enData?.valueEn || '',
+              showEn: hasEn
+            });
           }
         }
       }
@@ -708,16 +759,20 @@ export class AdminCatalogComponent implements OnInit {
 
   resetQuickModifierForm() {
     this.quickGroupNameAr = '';
+    this.quickGroupNameEn = '';
+    this.showQuickGroupEn = false;
     this.quickGroupType = 'single';
     this.quickGroupIsRequired = false;
-    this.quickGroupOptions = [{ nameAr: '', price: 0 }];
+    this.quickGroupOptions = [{ nameAr: '', nameEn: '', price: 0, showEn: false }];
     this.quickSelectedGroupId = this.modifierGroups()[0]?.id || 0;
     this.quickExistingOptionNameAr = '';
+    this.quickExistingOptionNameEn = '';
+    this.showQuickExistingEn = false;
     this.quickExistingOptionPrice = 0;
   }
 
   addQuickOptionRow() {
-    this.quickGroupOptions.push({ nameAr: '', price: 0 });
+    this.quickGroupOptions.push({ nameAr: '', nameEn: '', price: 0, showEn: false });
   }
 
   removeQuickOptionRow(index: number) {
@@ -743,6 +798,7 @@ export class AdminCatalogComponent implements OnInit {
 
     const groupDto = {
       nameAr: name,
+      nameEn: this.quickGroupNameEn.trim() || undefined,
       isRequired: this.quickGroupIsRequired,
       minSelection: this.quickGroupIsRequired ? 1 : 0,
       maxSelection: this.quickGroupType === 'single' ? 1 : 10,
@@ -755,6 +811,7 @@ export class AdminCatalogComponent implements OnInit {
         const optionObservables = validOptions.map((opt, idx) =>
           this.adminService.createModifierOption(createdGroupId, {
             nameAr: opt.nameAr.trim(),
+            nameEn: opt.nameEn?.trim() || undefined,
             price: Number(opt.price) || 0,
             displayOrder: idx + 1,
             isAvailable: true
@@ -814,6 +871,7 @@ export class AdminCatalogComponent implements OnInit {
     this.isSavingQuickModifier.set(true);
     this.adminService.createModifierOption(groupId, {
       nameAr: optName,
+      nameEn: this.quickExistingOptionNameEn.trim() || undefined,
       price: Number(this.quickExistingOptionPrice) || 0,
       displayOrder: 99,
       isAvailable: true
@@ -948,13 +1006,17 @@ export class AdminCatalogComponent implements OnInit {
       .map((v: any) => {
         const mode = v.variantMode || (v.color?.trim() && v.size?.trim() ? 'both' : v.size?.trim() ? 'size' : 'color');
         const color = mode === 'size' ? '' : (v.color || '').trim();
+        const colorEn = mode === 'size' ? undefined : (v.colorEn || '').trim() || undefined;
         const size = mode === 'color' ? '' : (v.size || '').trim();
+        const sizeEn = mode === 'color' ? undefined : (v.sizeEn || '').trim() || undefined;
         return {
           id: v.id || crypto.randomUUID(),
           color,
+          colorEn,
           colorId: color ? (v.colorId && v.colorId !== 'size-only' ? v.colorId : crypto.randomUUID()) : 'size-only',
           colorHex: color ? (v.colorHex || '#171717') : null,
           size,
+          sizeEn,
           sku: v.sku?.trim() || null,
           price: v.price !== null && v.price !== undefined && v.price !== '' ? Number(v.price) : null,
           stockQuantity: v.stockQuantity !== null && v.stockQuantity !== undefined && v.stockQuantity !== '' ? Number(v.stockQuantity) : null,

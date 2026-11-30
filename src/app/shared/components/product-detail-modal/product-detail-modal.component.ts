@@ -110,100 +110,28 @@ export class ProductDetailModalComponent implements OnInit {
   }
 
   get parsedKeySpecs(): { label: string; value: string; fullValue?: string; icon?: string }[] {
-    const items: { label: string; value: string; fullValue?: string; icon?: string }[] = [];
-
-    // 1. Parse structured specificationsJson if available (Carrefour / seeded products)
-    let specsObj: { [key: string]: any } | null = null;
-    if (this.product.specificationsJson) {
-      try {
-        specsObj = JSON.parse(this.product.specificationsJson);
-      } catch { specsObj = null; }
-    }
-
-    if (specsObj) {
-      const specMap: { [key: string]: { label: string; icon: string } } = {
-        brand: { label: 'الماركة', icon: 'bi-award-fill' },
-        brand_ar: { label: 'الماركة', icon: 'bi-award-fill' },
-        origin: { label: 'بلد المنشأ', icon: 'bi-geo-alt-fill' },
-        origin_ar: { label: 'بلد المنشأ', icon: 'bi-geo-alt-fill' },
-        originCountry: { label: 'بلد المنشأ', icon: 'bi-geo-alt-fill' },
-        weight: { label: 'الوزن / الحجم', icon: 'bi-speedometer' },
-        weight_ar: { label: 'الوزن / الحجم', icon: 'bi-speedometer' },
-        size: { label: 'الحجم / الكمية', icon: 'bi-box' },
-        size_ar: { label: 'الحجم / الكمية', icon: 'bi-box' },
-        unitSize: { label: 'حجم الوحدة', icon: 'bi-box' },
-        warrantyYears: { label: 'فترة الضمان', icon: 'bi-shield-check' },
-        powerVoltage: { label: 'القدرة / الجهد', icon: 'bi-lightning-charge-fill' },
-        storageType: { label: 'طريقة التخزين', icon: 'bi-thermometer-half' },
-        storage: { label: 'طريقة التخزين', icon: 'bi-thermometer-half' },
-        activeIngredient: { label: 'المادة الفعالة', icon: 'bi-capsule' },
-        dosageForm: { label: 'الشكل الدوائي', icon: 'bi-prescription2' },
-        requiresPrescription: { label: 'الوصفة الطبية', icon: 'bi-file-earmark-medical' },
-        partCondition: { label: 'حالة القطعة', icon: 'bi-patch-check' },
-        oemNumber: { label: 'رقم القطعة الأصلي (OEM)', icon: 'bi-upc' },
-        compatibleVehicles: { label: 'الموديلات المتوافقة', icon: 'bi-truck' },
-        caloriesper100g: { label: 'السعرات لكل 100 جرام', icon: 'bi-fire' },
-        calories: { label: 'السعرات الحرارية', icon: 'bi-fire' },
-        ingredients: { label: 'المكونات الرئيسية', icon: 'bi-list-ul' },
-        ingredients_ar: { label: 'المكونات', icon: 'bi-list-ul' },
-        category: { label: 'التصنيف', icon: 'bi-tag-fill' },
-        type: { label: 'النوع', icon: 'bi-grid-fill' },
-        flavor: { label: 'النكهة', icon: 'bi-stars' },
-        flavor_ar: { label: 'النكهة', icon: 'bi-stars' },
-        packSize: { label: 'عبوة / عدد القطع', icon: 'bi-stack' },
-        sku: { label: 'الرقم المرجعي', icon: 'bi-upc' },
-        barcode: { label: 'الباركود', icon: 'bi-upc-scan' },
-      };
-
-      const addedLabels = new Set<string>();
-      for (const [key, meta] of Object.entries(specMap)) {
-        // skip _ar duplicate if non-ar base key already exists in object
-        if (key.endsWith('_ar')) {
-          const base = key.replace('_ar', '');
-          if (specsObj[base]) continue;
-        }
-        const val = specsObj[key];
-        if (val !== undefined && val !== null && String(val).trim() && !addedLabels.has(meta.label)) {
-          items.push({ label: meta.label, value: String(val).trim(), icon: meta.icon });
-          addedLabels.add(meta.label);
-        }
-      }
-
-      // Custom/dynamic key-value specifications
-      for (const [key, val] of Object.entries(specsObj)) {
-        if (!specMap[key] && val !== undefined && val !== null && String(val).trim() && !addedLabels.has(key)) {
-          items.push({ label: key, value: String(val).trim(), icon: 'bi-info-circle-fill' });
-          addedLabels.add(key);
-        }
-        if (items.length >= 16) break;
-      }
-    }
-
-    // Also add brand from product model if not in specs
-    if (this.product.brand && !items.some(i => i.label === 'الماركة')) {
-      items.unshift({ label: 'الماركة', value: this.product.brand, icon: 'bi-award-fill' });
-    }
+    const items: { label: string; value: string; fullValue?: string; icon?: string }[] = this.languageService.parseProductSpecs(this.product);
 
     // 2. Fallback: parse from description text (rich text products)
     if (items.length === 0 && this.product.description) {
       const text = this.product.description.replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
 
       const capM = text.match(/(?:[-–—•\s]|^)السعة\s*:\s*([^-\n•]+?)(?=\s*(?:[-–—•\s]*(?:النوع|الأبعاد|الوزن|الصناعة|تصنيف|الاسعار|الأسعار))|$)/i);
-      if (capM && capM[1].trim()) items.push({ label: 'السعة والنوع', value: capM[1].trim(), icon: 'bi-droplet-half' });
+      if (capM && capM[1].trim()) items.push({ label: this.languageService.text('السعة والنوع', 'Capacity'), value: capM[1].trim(), icon: 'bi-droplet-half' });
 
       const dimM = text.match(/(?:[-–—•\s]|^)الأبعاد\s*:\s*([^•]+?)(?=\s*(?:[-–—•\s]*(?:الوزن|الصناعة|تصنيف|الاسعار|الأسعار|ما هو))|$)/i);
       if (dimM && dimM[1].trim()) {
         const cleanDim = dimM[1].replace(/^-+\s*|-+\s*$/g, '').trim();
-        items.push({ label: 'الأبعاد والمقاسات', value: cleanDim, icon: 'bi-aspect-ratio' });
+        items.push({ label: this.languageService.text('الأبعاد والمقاسات', 'Dimensions'), value: cleanDim, icon: 'bi-aspect-ratio' });
       }
 
       const wM = text.match(/(?:[-–—•\s]|^)الوزن\s*:\s*([^-\n•]+?)(?=\s*(?:[-–—•\s]*(?:الصناعة|تصنيف|الاسعار|الأسعار|الأبعاد|ما هو))|$)/i);
-      if (wM && wM[1].trim()) items.push({ label: 'الوزن التقريبي', value: wM[1].trim(), icon: 'bi-speedometer' });
+      if (wM && wM[1].trim()) items.push({ label: this.languageService.text('الوزن التقريبي', 'Approx. Weight'), value: wM[1].trim(), icon: 'bi-speedometer' });
 
       const orgM = text.match(/(?:[-–—•\s]|^)الصناعة\s*:\s*([^-\n•]+?)(?=\s*(?:[-–—•\s]*(?:الاسعار|الأسعار|ما هو|الضمان))|$)/i);
       if (orgM && orgM[1].trim()) {
         const cleanOrg = orgM[1].trim();
-        items.push({ label: 'بلد الصنع', value: cleanOrg, icon: 'bi-patch-check-fill' });
+        items.push({ label: this.languageService.text('بلد الصنع', 'Origin'), value: cleanOrg, icon: 'bi-patch-check-fill' });
       }
     }
 
