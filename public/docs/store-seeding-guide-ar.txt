@@ -132,7 +132,7 @@ my_store_package.zip (Root)
     "preparationTimeMinutes": 0,
     "allergyNotice": null,
     "activityPreset": "furniture",
-    "specificationsJson": "[{\"key\":\"الأبعاد\",\"value\":\"120x60 سم\"}]",
+    "specificationsJson": "{\"unitSize\":\"120x60 سم\",\"unitSizeEn\":\"120x60 cm\",\"الخامة\":\"خشب زان\",\"__customEn\":{\"الخامة\":{\"keyEn\":\"Material\",\"valueEn\":\"Beech Wood\"}}}",
     "displayOrder": 1,
     "isAvailable": true,
     "stockQuantity": 15,
@@ -151,9 +151,11 @@ my_store_package.zip (Root)
       {
         "id": "v-white-120",
         "color": "أبيض كرارا",
+        "colorEn": "Carrara White",
         "colorId": "color-white",
         "colorHex": "#FFFFFF",
         "size": "120x60 سم",
+        "sizeEn": "120x60 cm",
         "sku": "TBL-001-W",
         "price": 4500.00,
         "stockQuantity": 10,
@@ -190,6 +192,7 @@ my_store_package.zip (Root)
   {
     "id": 1,
     "name": "محافظة الجيزة",
+    "nameEn": "Giza",
     "city": "الجيزة",
     "parentZoneId": null,
     "level": "Macro",
