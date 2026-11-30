@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { OrderService } from '../../core/services/order.service';
 import { SettingsService } from '../../core/services/settings.service';
+import { LanguageService } from '../../core/services/language.service';
 import { StatusTimelineComponent } from '../../shared/components/status-timeline/status-timeline.component';
 import { Order } from '../../core/models/models';
 
@@ -17,9 +18,16 @@ import { Order } from '../../core/models/models';
 export class OrderTrackingComponent implements OnInit {
   private readonly orderService = inject(OrderService);
   readonly settingsService = inject(SettingsService);
+  readonly languageService = inject(LanguageService);
 
   get currencySymbol(): string {
-    return this.settingsService.settings().currencySymbol || 'ج.م';
+    return this.languageService.currencySymbol;
+  }
+
+  getLineProductName(line: { productNameAr: string; productNameEn?: string }): string {
+    return this.languageService.currentLang() === 'en' && line.productNameEn
+      ? line.productNameEn
+      : line.productNameAr;
   }
   private readonly route = inject(ActivatedRoute);
 
@@ -52,7 +60,7 @@ export class OrderTrackingComponent implements OnInit {
       },
       error: (_err: unknown) => {
         this.order.set(null);
-        this.errorMessage.set('لم يتم العثور على الطلب بالرمز المدخل. يرجى التأكد من الرمز.');
+        this.errorMessage.set(this.languageService.text('لم يتم العثور على الطلب بالرمز المدخل. يرجى التأكد من الرمز.', 'Order not found with the entered tracking code. Please check the code.'));
         this.isLoading.set(false);
       }
     });

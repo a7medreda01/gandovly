@@ -14,6 +14,7 @@ import { NotificationService } from '../../core/services/notification.service';
 import { OrderService } from '../../core/services/order.service';
 import { CartService } from '../../core/services/cart.service';
 import { SettingsService } from '../../core/services/settings.service';
+import { LanguageService } from '../../core/services/language.service';
 import { CustomerAddress, CustomerProfile, DeliveryZone, Order, OrderStatus, Product, PreparationOption } from '../../core/models/models';
 import { LoadingStateComponent } from '../../shared/components/loading-state/loading-state.component';
 import { PhoneInputComponent } from '../../shared/components/phone-input/phone-input.component';
@@ -34,9 +35,10 @@ export class AccountComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   readonly settingsService = inject(SettingsService);
+  readonly languageService = inject(LanguageService);
 
   get currencySymbol(): string {
-    return this.settingsService.settings().currencySymbol || 'ج.م';
+    return this.languageService.currencySymbol;
   }
 
   readonly guestOrders=inject(GuestOrdersService);
@@ -203,9 +205,16 @@ export class AccountComponent implements OnInit, OnDestroy {
     });
   }
 
+  getLineProductName(line: { productNameAr: string; productNameEn?: string }): string {
+    return this.languageService.currentLang() === 'en' && line.productNameEn
+      ? line.productNameEn
+      : line.productNameAr;
+  }
+
   getOrderItemsSummary(ord: Order): string {
-    if (!ord || !ord.orderLines || ord.orderLines.length === 0) return 'لا توجد أصناف';
-    return ord.orderLines.map(l => `${l.productNameAr} (×${l.quantityUnits})`).join('، ');
+    if (!ord || !ord.orderLines || ord.orderLines.length === 0) return this.languageService.text('لا توجد أصناف', 'No items');
+    const sep = this.languageService.currentLang() === 'en' ? ', ' : '، ';
+    return ord.orderLines.map(l => `${this.getLineProductName(l)} (×${l.quantityUnits})`).join(sep);
   }
 
   getStatusStepIndex(status: OrderStatus | string): number {
@@ -230,14 +239,14 @@ export class AccountComponent implements OnInit, OnDestroy {
 
   getStatusLabel(status: OrderStatus | string): string {
     switch (status) {
-      case 'Placed': return 'تم استلام الطلب';
-      case 'AwaitingConfirmation': return 'بانتظار التأكيد';
-      case 'Confirmed': return 'تم التأكيد';
-      case 'Preparing': return 'قيد التجهيز والتعبئة 📦';
-      case 'ReadyForPickup': return 'جاهز للاستلام';
-      case 'OutForDelivery': return 'خرج للتوصيل 🚚';
-      case 'Completed': return 'تم التسليم بنجاح ✅';
-      case 'Cancelled': return 'تم إلغاء الطلب ❌';
+      case 'Placed': return this.languageService.text('تم استلام الطلب', 'Order Placed');
+      case 'AwaitingConfirmation': return this.languageService.text('بانتظار التأكيد', 'Awaiting Confirmation');
+      case 'Confirmed': return this.languageService.text('تم التأكيد', 'Confirmed');
+      case 'Preparing': return this.languageService.text('قيد التجهيز والتعبئة 📦', 'Preparing 📦');
+      case 'ReadyForPickup': return this.languageService.text('جاهز للاستلام', 'Ready for Pickup');
+      case 'OutForDelivery': return this.languageService.text('خرج للتوصيل 🚚', 'Out for Delivery 🚚');
+      case 'Completed': return this.languageService.text('تم التسليم بنجاح ✅', 'Completed ✅');
+      case 'Cancelled': return this.languageService.text('تم إلغاء الطلب ❌', 'Cancelled ❌');
       default: return status;
     }
   }

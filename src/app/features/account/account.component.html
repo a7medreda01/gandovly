@@ -1,47 +1,47 @@
-<div class="account-page container">@if(inquiries.length){<section class="guest-orders-panel"><h2>طلبات المعاينة والعروض على هذا الجهاز</h2>@for(i of inquiries;track i.id){<button type="button" class="guest-order-row" (click)="trackedInquiryToken=i.token">طلب #{{i.id}} — {{i.action}} — {{i.status}}</button>}</section>}<app-order-commerce [inquiryToken]="trackedInquiryToken"></app-order-commerce>
+<div class="account-page container">@if(inquiries.length){<section class="guest-orders-panel"><h2>{{ languageService.text('طلبات المعاينة والعروض على هذا الجهاز', 'Preview & Quote Requests on this Device') }}</h2>@for(i of inquiries;track i.id){<button type="button" class="guest-order-row" (click)="trackedInquiryToken=i.token">{{ languageService.text('طلب', 'Order') }} #{{i.id}} — {{i.action}} — {{i.status}}</button>}</section>}<app-order-commerce [inquiryToken]="trackedInquiryToken"></app-order-commerce>
   @if (!authService.currentCustomer()) {
     <section class="guest-orders-panel guest-orders-list">
       <header class="guest-orders-heading">
-        <div><h1>طلباتي</h1><p>تابع الطلبات المحفوظة على هذا الجهاز.</p></div>
-        <button type="button" class="guest-refresh" aria-label="تحديث حالة الطلبات" (click)="loadGuestOrders()" [disabled]="guestOrdersLoading()">
+        <div><h1>{{ languageService.text('طلباتي', 'My Orders') }}</h1><p>{{ languageService.text('تابع الطلبات المحفوظة على هذا الجهاز.', 'Track orders saved on this device.') }}</p></div>
+        <button type="button" class="guest-refresh" [attr.aria-label]="languageService.text('تحديث حالة الطلبات', 'Refresh order status')" (click)="loadGuestOrders()" [disabled]="guestOrdersLoading()">
           <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
         </button>
       </header>
-      @if (guestOrdersLoading()) { <p role="status">جاري تحميل الطلبات…</p> }
-      @if (guestOrdersError()) { <p role="alert">تعذر تحديث بعض الطلبات. حاول التحديث مرة تانية.</p> }
+      @if (guestOrdersLoading()) { <p role="status">{{ languageService.text('جاري تحميل الطلبات…', 'Loading orders…') }}</p> }
+      @if (guestOrdersError()) { <p role="alert">{{ languageService.text('تعذر تحديث بعض الطلبات. حاول التحديث مرة تانية.', 'Could not refresh some orders. Please try again.') }}</p> }
       @for (order of guestOrderList(); track order.id) {
         <article class="guest-order-card">
-          <button class="guest-order-hit" type="button" (click)="openOrderDetails(order)" [attr.aria-label]="'تفاصيل الطلب ' + order.orderNumber"></button>
+          <button class="guest-order-hit" type="button" (click)="openOrderDetails(order)" [attr.aria-label]="languageService.text('تفاصيل الطلب ', 'Order details ') + order.orderNumber"></button>
           <div class="guest-order-top">
-            <div><strong>طلب <bdi>#{{ order.orderNumber }}</bdi></strong><small>{{ order.createdAt | date:'mediumDate' }} · {{ order.createdAt | date:'shortTime' }}</small></div>
+            <div><strong>{{ languageService.text('طلب', 'Order') }} <bdi>#{{ order.orderNumber }}</bdi></strong><small>{{ order.createdAt | date:'mediumDate' }} · {{ order.createdAt | date:'shortTime' }}</small></div>
             <span class="guest-order-status">{{ getStatusLabel(order.status) }}</span>
           </div>
           <div class="guest-order-actions">
             <strong class="guest-order-total"><bdi>{{ (order.finalTotal ?? order.estimatedTotal) | number:'1.0-2' }}</bdi> {{ currencySymbol }}</strong>
-            <a class="guest-track-link" [href]="guestTrackingUrl(order)">رابط المتابعة</a>
-            <i class="bi bi-chevron-left guest-order-arrow" aria-hidden="true"></i>
+            <a class="guest-track-link" [href]="guestTrackingUrl(order)">{{ languageService.text('رابط المتابعة', 'Tracking Link') }}</a>
+            <i class="bi guest-order-arrow" [class.bi-chevron-left]="languageService.isRtl()" [class.bi-chevron-right]="!languageService.isRtl()" aria-hidden="true"></i>
           </div>
         </article>
       }
       @if (!guestOrdersLoading() && !guestOrdersError() && !guestOrderList().length) {
-        <div class="guest-orders-empty"><i class="bi bi-receipt" aria-hidden="true"></i><p>لسه مفيش طلبات على الجهاز ده.</p><a routerLink="/menu">تصفح المنتجات</a></div>
+        <div class="guest-orders-empty"><i class="bi bi-receipt" aria-hidden="true"></i><p>{{ languageService.text('لسه مفيش طلبات على الجهاز ده.', 'No orders on this device yet.') }}</p><a routerLink="/menu">{{ languageService.text('تصفح المنتجات', 'Browse Products') }}</a></div>
       }
-      @if (guestOrderList().length) { <p class="guest-orders-hint">احتفظ برابط المتابعة عشان تفتح الطلب من أي جهاز.</p> }
+      @if (guestOrderList().length) { <p class="guest-orders-hint">{{ languageService.text('احتفظ برابط المتابعة عشان تفتح الطلب من أي جهاز.', 'Keep the tracking link to open your order from any device.') }}</p> }
     </section>
     <!-- Guest Must Authenticate with Mobile Phone -->
     <button type="button" class="guest-login-trigger" (click)="showGuestLogin.set(true)">
-      <i class="bi bi-person" aria-hidden="true"></i> تسجيل الدخول
+      <i class="bi bi-person" aria-hidden="true"></i> {{ languageService.text('تسجيل الدخول', 'Sign In') }}
     </button>
     @if (showGuestLogin()) {
       <div class="modal-backdrop" (click)="showGuestLogin.set(false)">
-        <section class="guest-auth-card guest-login-dialog" appStoreDialog aria-label="تسجيل الدخول"
+        <section class="guest-auth-card guest-login-dialog" appStoreDialog [attr.aria-label]="languageService.text('تسجيل الدخول', 'Sign In')"
           (dialogDismiss)="showGuestLogin.set(false)" (click)="$event.stopPropagation()">
           <header class="guest-login-header">
             <div>
-              <h2>{{ isOtpSent() ? 'رمز التحقق' : 'تسجيل الدخول' }}</h2>
-              <p>{{ isOtpSent() ? 'أدخل الرمز المكوّن من ٦ أرقام.' : (requireWhatsAppOtp ? 'أدخل اسمك ورقم موبايلك لاستلام رمز الدخول على واتساب.' : 'أدخل اسمك ورقم موبايلك لتسجيل الدخول.') }}</p>
+              <h2>{{ isOtpSent() ? languageService.text('رمز التحقق', 'Verification Code') : languageService.text('تسجيل الدخول', 'Sign In') }}</h2>
+              <p>{{ isOtpSent() ? languageService.text('أدخل الرمز المكوّن من ٦ أرقام.', 'Enter the 6-digit code.') : (requireWhatsAppOtp ? languageService.text('أدخل اسمك ورقم موبايلك لاستلام رمز الدخول على واتساب.', 'Enter your name and mobile number to receive a login code on WhatsApp.') : languageService.text('أدخل اسمك ورقم موبايلك لتسجيل الدخول.', 'Enter your name and mobile number to sign in.')) }}</p>
             </div>
-            <button type="button" class="guest-refresh" aria-label="إغلاق" (click)="showGuestLogin.set(false)">
+            <button type="button" class="guest-refresh" [attr.aria-label]="languageService.text('إغلاق', 'Close')" (click)="showGuestLogin.set(false)">
               <i class="bi bi-x-lg" aria-hidden="true"></i>
             </button>
           </header>
@@ -51,14 +51,14 @@
             <div class="form-group mb-3">
               <label for="pFullName" class="auth-input-label text-end d-flex align-items-center justify-content-between mb-2">
                 <span>
-                  <i class="bi bi-person-fill me-1 text-primary"></i> الاسم بالكامل <span class="text-danger">*</span>
+                  <i class="bi bi-person-fill me-1 text-primary"></i> {{ languageService.text('الاسم بالكامل', 'Full Name') }} <span class="text-danger">*</span>
                 </span>
               </label>
               <input
                 id="pFullName"
                 type="text"
                 class="form-control auth-text-input"
-                placeholder="اكتب اسمك بالكامل..."
+                [placeholder]="languageService.text('اكتب اسمك بالكامل...', 'Enter your full name...')"
                 [(ngModel)]="fullName"
                 autocomplete="name"
               />
@@ -67,7 +67,7 @@
             <div class="form-group mb-4">
               <label for="pPhone" class="auth-input-label text-end d-flex align-items-center justify-content-between mb-2">
                 <span>
-                  <i class="bi bi-phone-fill me-1 text-primary"></i> رقم الهاتف المحمول <span class="text-danger">*</span>
+                  <i class="bi bi-phone-fill me-1 text-primary"></i> {{ languageService.text('رقم الهاتف المحمول', 'Mobile Number') }} <span class="text-danger">*</span>
                 </span>
 
               </label>
@@ -83,12 +83,12 @@
               @if (isLoading()) { 
                 <span class="d-flex align-items-center justify-content-center gap-2">
                   <span class="spinner-border spinner-border-sm" role="status"></span>
-                  {{ requireWhatsAppOtp ? 'جاري إرسال رمز التحقق...' : 'جاري تسجيل الدخول...' }}
+                  {{ requireWhatsAppOtp ? languageService.text('جاري إرسال رمز التحقق...', 'Sending verification code...') : languageService.text('جاري تسجيل الدخول...', 'Signing in...') }}
                 </span> 
               } @else { 
                 <span class="d-flex align-items-center justify-content-center gap-2">
-                  <span>{{ requireWhatsAppOtp ? 'إرسال كود التحقق' : 'تسجيل الدخول' }}</span>
-                  <i class="bi bi-arrow-left"></i>
+                  <span>{{ requireWhatsAppOtp ? languageService.text('إرسال كود التحقق', 'Send Verification Code') : languageService.text('تسجيل الدخول', 'Sign In') }}</span>
+                  <i class="bi" [class.bi-arrow-left]="languageService.isRtl()" [class.bi-arrow-right]="!languageService.isRtl()"></i>
                 </span> 
               }
             </button>
@@ -98,25 +98,25 @@
             <!-- Modern Phone Notice Card -->
             <div class="phone-info-card mb-3">
               <div class="phone-info-text">
-                <span class="phone-info-label">رقم الهاتف</span>
+                <span class="phone-info-label">{{ languageService.text('رقم الهاتف', 'Phone Number') }}</span>
                 <strong class="phone-info-number" dir="ltr">{{ phoneNumber }}</strong>
               </div>
-              <button class="btn-change-phone" (click)="changePhone()" type="button" title="تعديل رقم الهاتف">
-                <i class="bi bi-pencil-square me-1"></i>تغيير
+              <button class="btn-change-phone" (click)="changePhone()" type="button" [title]="languageService.text('تعديل رقم الهاتف', 'Edit phone number')">
+                <i class="bi bi-pencil-square me-1"></i>{{ languageService.text('تغيير', 'Change') }}
               </button>
             </div>
 
             <!-- Optional Name Input for New Customers -->
             <div class="form-group mb-3">
               <label for="uName" class="auth-input-label text-end d-block">
-                <i class="bi bi-person me-1 text-primary"></i> الاسم بالكامل
-                <span class="optional-tag">(اختياري للعملاء الجدد)</span>
+                <i class="bi bi-person me-1 text-primary"></i> {{ languageService.text('الاسم بالكامل', 'Full Name') }}
+                <span class="optional-tag">{{ languageService.text('(اختياري للعملاء الجدد)', '(Optional for new customers)') }}</span>
               </label>
               <input
                 id="uName"
                 type="text"
                 class="form-control auth-text-input text-center"
-                placeholder="اسمك الكريم..."
+                [placeholder]="languageService.text('اسمك الكريم...', 'Your full name...')"
                 [(ngModel)]="fullName"
               />
             </div>
@@ -125,16 +125,16 @@
             @if (fallbackOtpCode()) {
               <div class="fallback-code-box alert alert-warning text-center p-3 mb-3 border-warning rounded-3 animate-fade-in">
                 <div class="fw-bold mb-1 text-dark">
-                  <i class="bi bi-shield-check text-warning fs-5 me-1"></i> كود التأكيد المباشر:
+                  <i class="bi bi-shield-check text-warning fs-5 me-1"></i> {{ languageService.text('كود التأكيد المباشر:', 'Direct Verification Code:') }}
                 </div>
                 <div class="display-6 fw-bold text-primary my-2" dir="ltr" style="letter-spacing: 6px;">
                   {{ fallbackOtpCode() }}
                 </div>
                 <p class="small text-muted mb-2">
-                  تعذر إرسال الواتساب حالياً. يمكنك استخدام هذا الكود لتأكيد الدخول فوراً دون أي تأخير.
+                  {{ languageService.text('تعذر إرسال الواتساب حالياً. يمكنك استخدام هذا الكود لتأكيد الدخول فوراً دون أي تأخير.', 'WhatsApp delivery is currently unavailable. Use this code to sign in immediately.') }}
                 </p>
                 <button type="button" class="btn btn-sm btn-outline-primary fw-bold px-3 py-1" (click)="useFallbackCode()">
-                  <i class="bi bi-check-circle-fill me-1"></i> استخدام الكود وتأكيد الدخول فوراً
+                  <i class="bi bi-check-circle-fill me-1"></i> {{ languageService.text('استخدام الكود وتأكيد الدخول فوراً', 'Use Code & Sign In Now') }}
                 </button>
               </div>
             } @else if (otpNoticeMessage()) {
@@ -147,16 +147,16 @@
             <div class="otp-section mb-3">
               <div class="d-flex justify-content-between align-items-center mb-2 px-1">
                 <label class="auth-input-label mb-0">
-                  <i class="bi bi-key-fill text-primary me-1"></i> أدخل رمز التحقق (6 أرقام):
+                  <i class="bi bi-key-fill text-primary me-1"></i> {{ languageService.text('أدخل رمز التحقق (6 أرقام):', 'Enter Verification Code (6 digits):') }}
                 </label>
-                <button type="button" class="btn btn-sm btn-link text-primary text-decoration-none p-0" (click)="pasteFromClipboard()" title="لصق الكود من الحافظة">
-                  <i class="bi bi-clipboard-check me-1"></i> لصق الكود
+                <button type="button" class="btn btn-sm btn-link text-primary text-decoration-none p-0" (click)="pasteFromClipboard()" [title]="languageService.text('لصق الكود من الحافظة', 'Paste code from clipboard')">
+                  <i class="bi bi-clipboard-check me-1"></i> {{ languageService.text('لصق الكود', 'Paste Code') }}
                 </button>
               </div>
 
               <input type="text" class="form-control otp-single-input text-center" inputmode="numeric"
                 autocomplete="one-time-code" dir="ltr" maxlength="6" placeholder="• • • • • •"
-                aria-label="رمز التحقق المكون من ستة أرقام"
+                [attr.aria-label]="languageService.text('رمز التحقق المكون من ستة أرقام', '6-digit verification code')"
                 [ngModel]="otpCode" (ngModelChange)="setDigitsFromCode($event)"
                 (keyup.enter)="verifyOtp()" />
 
@@ -165,12 +165,12 @@
                 @if (resendCountdown() > 0) {
                   <button type="button" class="btn-resend-countdown" disabled>
                     <i class="bi bi-clock-history me-1 text-warning"></i>
-                    <span>إعادة إرسال الرمز خلال <strong>{{ resendCountdown() }} ثانية</strong></span>
+                    <span>{{ languageService.text('إعادة إرسال الرمز خلال', 'Resend code in') }} <strong>{{ resendCountdown() }} {{ languageService.text('ثانية', 's') }}</strong></span>
                   </button>
                 } @else {
                   <button type="button" class="btn-resend-active" (click)="resendOtp()" [disabled]="isLoading()">
                     <i class="bi bi-arrow-clockwise me-1"></i>
-                    <span>إعادة إرسال الرمز الآن 📲</span>
+                    <span>{{ languageService.text('إعادة إرسال الرمز الآن 📲', 'Resend Code Now 📲') }}</span>
                   </button>
                 }
               </div>
@@ -178,16 +178,16 @@
 
             <div class="auth-action-buttons-row mt-4">
               <button class="btn-auth-back" (click)="changePhone()" type="button">
-                رجوع
+                {{ languageService.text('رجوع', 'Back') }}
               </button>
               <button class="btn-auth-submit" (click)="verifyOtp()" [disabled]="isLoading() || otpCode.length < 6">
                 @if (isLoading()) { 
                   <span class="d-flex align-items-center justify-content-center gap-2">
                     <span class="spinner-border spinner-border-sm" role="status"></span>
-                    جاري التحقق...
+                    {{ languageService.text('جاري التحقق...', 'Verifying...') }}
                   </span> 
                 } @else { 
-                  <span>تأكيد وتسجيل الدخول</span> 
+                  <span>{{ languageService.text('تأكيد وتسجيل الدخول', 'Verify & Sign In') }}</span> 
                 }
               </button>
             </div>
@@ -205,22 +205,22 @@
         <div class="user-info d-flex align-items-center gap-3">
           <div class="user-avatar-circle"></div>
           <div>
-            <h1 class="user-name mb-1">{{ authService.currentCustomer()!.fullName || 'حسابي' }}</h1>
+            <h1 class="user-name mb-1">{{ authService.currentCustomer()!.fullName || languageService.text('حسابي', 'My Account') }}</h1>
             <span class="phone-badge" dir="ltr"> {{ authService.currentCustomer()!.usernameOrPhone }}</span>
           </div>
         </div>
-        <button class="btn-logout" (click)="logout()" title="تسجيل الخروج">
-          <i class="bi bi-box-arrow-right me-1"></i> تسجيل الخروج
+        <button class="btn-logout" (click)="logout()" [title]="languageService.text('تسجيل الخروج', 'Sign Out')">
+          <i class="bi bi-box-arrow-right me-1"></i> {{ languageService.text('تسجيل الخروج', 'Sign Out') }}
         </button>
       </div>
 
       <!-- Navigation Tabs -->
       <div class="account-nav-tabs flex-center">
         <button class="tab-btn" [class.active]="activeTab() === 'orders'" (click)="activeTab.set('orders')">
-          <i class="bi bi-bag-check-fill me-1"></i> طلباتي ({{ customerOrders().length }})
+          <i class="bi bi-bag-check-fill me-1"></i> {{ languageService.text('طلباتي', 'My Orders') }} ({{ customerOrders().length }})
         </button>
         <button class="tab-btn" [class.active]="activeTab() === 'addresses'" (click)="activeTab.set('addresses')">
-          <i class="bi bi-geo-alt-fill me-1"></i> عناويني المحفوظة ({{ profile()?.addresses?.length || 0 }})
+          <i class="bi bi-geo-alt-fill me-1"></i> {{ languageService.text('عناويني المحفوظة', 'Saved Addresses') }} ({{ profile()?.addresses?.length || 0 }})
         </button>
       </div>
 
@@ -228,17 +228,17 @@
       @if (activeTab() === 'orders') {
         <div class="customer-orders-section">
           <div class="section-top flex-between mb-3">
-            <h3 class="section-title mb-0"><i class="bi bi-clock-history me-2 text-primary"></i> سجل طلباتي ومراحل التجهيز</h3>
+            <h3 class="section-title mb-0"><i class="bi bi-clock-history me-2 text-primary"></i> {{ languageService.text('سجل طلباتي ومراحل التجهيز', 'My Order History & Status') }}</h3>
             <button class="btn-refresh-orders" (click)="loadUserOrders()" [disabled]="isLoadingOrders()">
-              <i class="bi bi-arrow-clockwise me-1" [class.spin]="isLoadingOrders()"></i> تحديث
+              <i class="bi bi-arrow-clockwise me-1" [class.spin]="isLoadingOrders()"></i> {{ languageService.text('تحديث', 'Refresh') }}
             </button>
           </div>
 
           @if (isLoadingOrders()) {
             <app-loading-state
               mode="orders"
-              title="جاري جلب وتحديث قائمة طلباتك..."
-              subtitle="لحظات وسيتم عرض تفاصيل الطلبات ومراحل التجهيز الحالية"
+              [title]="languageService.text('جاري جلب وتحديث قائمة طلباتك...', 'Loading your orders...')"
+              [subtitle]="languageService.text('لحظات وسيتم عرض تفاصيل الطلبات ومراحل التجهيز الحالية', 'Order details and current preparation stages will appear shortly')"
               [count]="3"
             ></app-loading-state>
           } @else if (customerOrders().length > 0) {
@@ -277,16 +277,16 @@
                   <!-- Bottom Row: Total & Actions -->
                   <div class="card-bottom-row">
                     <div class="price-box">
-                      <span class="price-label">الإجمالي:</span>
+                      <span class="price-label">{{ languageService.text('الإجمالي:', 'Total:') }}</span>
                       <strong class="total-amount">{{ ord.finalTotal || ord.estimatedTotal }} {{ currencySymbol }}</strong>
                     </div>
 
                     <div class="card-actions-group">
                       <button class="btn-view-details" type="button" (click)="$event.stopPropagation(); openOrderDetails(ord)">
                         <i class="bi bi-eye"></i>
-                        <span>التفاصيل والتتبع</span>
+                        <span>{{ languageService.text('التفاصيل والتتبع', 'Details & Track') }}</span>
                       </button>
-                      <button [hidden]="settingsService.settings().storeLayout?.onlineOrdering === false" class="btn-reorder-icon" type="button" (click)="$event.stopPropagation(); reorder(ord)" title="تكرار الطلب">
+                      <button [hidden]="settingsService.settings().storeLayout?.onlineOrdering === false" class="btn-reorder-icon" type="button" (click)="$event.stopPropagation(); reorder(ord)" [title]="languageService.text('تكرار الطلب', 'Reorder')">
                         <i class="bi bi-arrow-repeat"></i>
                       </button>
                     </div>
@@ -299,11 +299,11 @@
               <div class="empty-icon-ring">
                 <i class="bi bi-bag-x"></i>
               </div>
-              <h4 class="empty-title">لا توجد طلبات سابقة حتى الآن</h4>
-              <p class="empty-desc">استكشف كتالوج المنتجات والعروض المميزة واطلب احتياجاتك الآن!</p>
+              <h4 class="empty-title">{{ languageService.text('لا توجد طلبات سابقة حتى الآن', 'No previous orders yet') }}</h4>
+              <p class="empty-desc">{{ languageService.text('استكشف كتالوج المنتجات والعروض المميزة واطلب احتياجاتك الآن!', 'Explore our product catalog and special offers and place your order now!') }}</p>
               <a routerLink="/menu" class="btn-menu-cta">
-                <span>تصفح المنتجات واطلب الآن</span>
-                <i class="bi bi-arrow-left"></i>
+                <span>{{ languageService.text('تصفح المنتجات واطلب الآن', 'Browse Products & Order Now') }}</span>
+                <i class="bi" [class.bi-arrow-left]="languageService.isRtl()" [class.bi-arrow-right]="!languageService.isRtl()"></i>
               </a>
             </div>
           }
@@ -312,9 +312,9 @@
         <!-- Saved Addresses Tab -->
         <div class="addresses-section glass-panel">
           <div class="section-top flex-between mb-3">
-            <h3 class="section-title mb-0"><i class="bi bi-geo-alt-fill me-2 text-primary"></i> العناوين</h3>
+            <h3 class="section-title mb-0"><i class="bi bi-geo-alt-fill me-2 text-primary"></i> {{ languageService.text('العناوين', 'Addresses') }}</h3>
             <button class="btn-primary btn-sm" (click)="showAddressModal.set(true)">
-              <i class="bi bi-plus-lg me-1"></i> إضافة جديد
+              <i class="bi bi-plus-lg me-1"></i> {{ languageService.text('إضافة جديد', 'Add New') }}
             </button>
           </div>
 
@@ -324,13 +324,13 @@
                 <div class="address-card">
                   <div class="addr-header flex-between mb-2">
                     <span class="addr-label"><i class="bi bi-house-door me-1"></i> {{ addr.label }}</span>
-                    <button class="btn-del" (click)="deleteAddress(addr.id)" title="حذف العنوان">
+                    <button class="btn-del" (click)="deleteAddress(addr.id)" [title]="languageService.text('حذف العنوان', 'Delete address')">
                       <i class="bi bi-trash text-danger"></i>
                     </button>
                   </div>
                   <p class="addr-text mb-1">{{ addr.city }} - {{ addr.district }} - {{ addr.streetAddress }}</p>
                   @if (addr.buildingNumber || addr.floor || addr.apartment) {
-                    <small class="addr-sub text-muted">عمارة {{ addr.buildingNumber }} - دور {{ addr.floor }} - شقة {{ addr.apartment }}</small>
+                    <small class="addr-sub text-muted">{{ languageService.text('عمارة', 'Bldg') }} {{ addr.buildingNumber }} - {{ languageService.text('دور', 'Floor') }} {{ addr.floor }} - {{ languageService.text('شقة', 'Apt') }} {{ addr.apartment }}</small>
                   }
                 </div>
               }
@@ -340,11 +340,11 @@
               <div class="empty-icon-ring">
                 <i class="bi bi-pin-map"></i>
               </div>
-              <h4 class="empty-title">لم تقم بحفظ أي عناوين بعد</h4>
-              <p class="empty-desc">احفظ عنوان منزلك أو عملك لتسهيل إتمام طلباتك القادمة.</p>
+              <h4 class="empty-title">{{ languageService.text('لم تقم بحفظ أي عناوين بعد', 'No saved addresses yet') }}</h4>
+              <p class="empty-desc">{{ languageService.text('احفظ عنوان منزلك أو عملك لتسهيل إتمام طلباتك القادمة.', 'Save your home or work address for faster checkout.') }}</p>
               <button class="btn-add-first-addr" (click)="showAddressModal.set(true)" type="button">
                 <i class="bi bi-plus-lg me-1"></i>
-                <span>إضافة عنوانك الأول</span>
+                <span>{{ languageService.text('إضافة عنوانك الأول', 'Add Your First Address') }}</span>
               </button>
             </div>
           }
@@ -356,31 +356,31 @@
   <!-- Add Address Modal (Streamlined & Clean) -->
   @if (showAddressModal()) {
     <div class="modal-backdrop" (click)="showAddressModal.set(false)">
-      <div class="modal-dialog address-modern-modal" appStoreDialog aria-label="إضافة عنوان جديد" (dialogDismiss)="showAddressModal.set(false)" (click)="$event.stopPropagation()">
+      <div class="modal-dialog address-modern-modal" appStoreDialog [attr.aria-label]="languageService.text('إضافة عنوان جديد', 'Add New Address')" (dialogDismiss)="showAddressModal.set(false)" (click)="$event.stopPropagation()">
         <div class="modal-header">
           <div class="d-flex align-items-center gap-2">
             <div class="modal-icon-badge">
               <i class="bi bi-geo-alt-fill text-primary"></i>
             </div>
             <div>
-              <h3 class="modal-title mb-0">إضافة عنوان جديد</h3>
-              <p class="modal-subtitle mb-0">لحفظ العنوان وسرعة إتمام الطلبات القادمة</p>
+              <h3 class="modal-title mb-0">{{ languageService.text('إضافة عنوان جديد', 'Add New Address') }}</h3>
+              <p class="modal-subtitle mb-0">{{ languageService.text('لحفظ العنوان وسرعة إتمام الطلبات القادمة', 'Save your address for faster future orders') }}</p>
             </div>
           </div>
-          <button class="btn-close-modal" (click)="showAddressModal.set(false)" type="button" aria-label="إغلاق">✕</button>
+          <button class="btn-close-modal" (click)="showAddressModal.set(false)" type="button" [attr.aria-label]="languageService.text('إغلاق', 'Close')">✕</button>
         </div>
 
         <div class="modal-body">
           <!-- Full Street Details (All-in-one convenient field) -->
           <div class="form-field-group mb-3">
-            <label class="field-label" for="savedAddressStreet">تفاصيل العنوان بالكامل *:</label>
+            <label class="field-label" for="savedAddressStreet">{{ languageService.text('تفاصيل العنوان بالكامل *:', 'Full Address Details *:') }}</label>
             <div class="input-with-icon">
               <i class="bi bi-signpost-2-fill input-icon"></i>
               <textarea
                 id="savedAddressStreet"
                 rows="2"
                 class="modern-input modern-textarea"
-                placeholder="اسم الشارع، رقم العمارة، الدور، الشقة، وأي علامة مميزة..."
+                [placeholder]="languageService.text('اسم الشارع، رقم العمارة، الدور، الشقة، وأي علامة مميزة...', 'Street name, building, floor, apartment, and nearby landmark...')"
                 [(ngModel)]="newAddress.streetAddress"
                 (input)="onAddressChange()"
                 (blur)="onAddressChange()"
@@ -392,7 +392,7 @@
           <!-- 3. Auto Zone Resolution Status -->
           @if (isResolvingZone()) {
             <div class="zone-status-pill resolving mb-3">
-              <i class="bi bi-hourglass-split me-1"></i> جاري التعرف على منطقة التوصيل من العنوان...
+              <i class="bi bi-hourglass-split me-1"></i> {{ languageService.text('جاري التعرف على منطقة التوصيل من العنوان...', 'Detecting delivery zone from address...') }}
             </div>
           } @else if (zoneResolutionMessage()) {
             <div class="zone-status-pill mb-3" [class.success]="resolvedZoneName()" [class.warning]="!resolvedZoneName()">
@@ -403,7 +403,7 @@
 
           <!-- 4. Delivery Zone Selector Dropdown -->
           <div class="form-field-group mb-3">
-            <label class="field-label" for="savedAddressZone">تأكيد منطقة التوصيل *:</label>
+            <label class="field-label" for="savedAddressZone">{{ languageService.text('تأكيد منطقة التوصيل *:', 'Confirm Delivery Zone *:') }}</label>
             <div class="input-with-icon">
               <i class="bi bi-pin-map-fill input-icon"></i>
               <select
@@ -422,15 +422,15 @@
 
         <div class="modal-actions-row">
           <button class="btn-cancel-modal" (click)="showAddressModal.set(false)" type="button">
-            إلغاء
+            {{ languageService.text('إلغاء', 'Cancel') }}
           </button>
           <button class="btn-save-address" (click)="saveAddress()" type="button" [disabled]="!newAddress.streetAddress.trim() || isSavingAddress()">
             @if (isSavingAddress()) {
               <i class="bi bi-hourglass-split spin me-1"></i>
-              <span>جاري الحفظ...</span>
+              <span>{{ languageService.text('جاري الحفظ...', 'Saving...') }}</span>
             } @else {
               <i class="bi bi-check-lg me-1"></i>
-              <span>حفظ العنوان</span>
+              <span>{{ languageService.text('حفظ العنوان', 'Save Address') }}</span>
             }
           </button>
         </div>
@@ -441,15 +441,15 @@
   <!-- Order Details & Tracking Modal -->
   @if (selectedOrder()) {
     <div class="modal-backdrop" (click)="closeOrderDetails()">
-      <div class="order-details-modal glass-panel animate-scale-up" appStoreDialog aria-label="تفاصيل الطلب وتتبعه" (dialogDismiss)="closeOrderDetails()" (click)="$event.stopPropagation()">
+      <div class="order-details-modal glass-panel animate-scale-up" appStoreDialog [attr.aria-label]="languageService.text('تفاصيل الطلب وتتبعه', 'Order Details & Tracking')" (dialogDismiss)="closeOrderDetails()" (click)="$event.stopPropagation()">
 
         <!-- Modal Header -->
         <div class="modal-header flex-between">
           <div>
-            <span class="modal-subtitle text-muted small d-block">تفاصيل الطلب</span>
+            <span class="modal-subtitle text-muted small d-block">{{ languageService.text('تفاصيل الطلب', 'Order Details') }}</span>
             <h3 class="modal-title mb-0" dir="ltr">#{{ selectedOrder()!.orderNumber }}</h3>
           </div>
-          <button class="btn-close-modal" (click)="closeOrderDetails()" type="button" aria-label="إغلاق">✕</button>
+          <button class="btn-close-modal" (click)="closeOrderDetails()" type="button" [attr.aria-label]="languageService.text('إغلاق', 'Close')">✕</button>
         </div>
 
         <div class="modal-body py-3">
@@ -468,26 +468,26 @@
 
           <!-- 4-Step Visual Tracker / Stepper -->
           <div class="modal-stepper-box mb-3">
-            <h5 class="stepper-title mb-2"><i class="bi bi-geo-alt me-1 text-primary"></i> مراحل طلبك</h5>
+            <h5 class="stepper-title mb-2"><i class="bi bi-geo-alt me-1 text-primary"></i> {{ languageService.text('مراحل طلبك', 'Order Progress') }}</h5>
             <div class="order-stepper">
               <div class="step-node" [class.done]="getStatusStepIndex(selectedOrder()!.status) >= 1">
                 <div class="node-circle"><i class="bi bi-receipt"></i></div>
-                <span class="node-label">استلام الطلب</span>
+                <span class="node-label">{{ languageService.text('استلام الطلب', 'Placed') }}</span>
               </div>
               <div class="step-line" [class.done]="getStatusStepIndex(selectedOrder()!.status) >= 2"></div>
               <div class="step-node" [class.done]="getStatusStepIndex(selectedOrder()!.status) >= 2">
                 <div class="node-circle"><i class="bi bi-gear-wide-connected"></i></div>
-                <span class="node-label">التجهيز</span>
+                <span class="node-label">{{ languageService.text('التجهيز', 'Preparing') }}</span>
               </div>
               <div class="step-line" [class.done]="getStatusStepIndex(selectedOrder()!.status) >= 3"></div>
               <div class="step-node" [class.done]="getStatusStepIndex(selectedOrder()!.status) >= 3">
                 <div class="node-circle"><i class="bi bi-scooter"></i></div>
-                <span class="node-label">{{ selectedOrder()!.orderType === 'Pickup' ? 'جاهز للاستلام' : 'في الطريق' }}</span>
+                <span class="node-label">{{ selectedOrder()!.orderType === 'Pickup' ? languageService.text('جاهز للاستلام', 'Ready for Pickup') : languageService.text('في الطريق', 'Out for Delivery') }}</span>
               </div>
               <div class="step-line" [class.done]="getStatusStepIndex(selectedOrder()!.status) >= 4"></div>
               <div class="step-node" [class.done]="getStatusStepIndex(selectedOrder()!.status) >= 4">
                 <div class="node-circle"><i class="bi bi-check2-all"></i></div>
-                <span class="node-label">مكتمل</span>
+                <span class="node-label">{{ languageService.text('مكتمل', 'Completed') }}</span>
               </div>
             </div>
           </div>
@@ -496,26 +496,26 @@
           <div class="modal-info-tile mb-3">
             <i class="bi bi-geo-alt-fill text-danger fs-5 me-2"></i>
             <div>
-              <span class="tile-label d-block text-muted small">{{ selectedOrder()!.orderType === 'Pickup' ? 'طريقة الاستلام' : 'عنوان التوصيل' }}</span>
-              <strong class="tile-val">{{ selectedOrder()!.deliveryAddress || selectedOrder()!.deliveryZoneName || 'استلام من الفرع' }}</strong>
+              <span class="tile-label d-block text-muted small">{{ selectedOrder()!.orderType === 'Pickup' ? languageService.text('طريقة الاستلام', 'Pickup Method') : languageService.text('عنوان التوصيل', 'Delivery Address') }}</span>
+              <strong class="tile-val">{{ selectedOrder()!.deliveryAddress || selectedOrder()!.deliveryZoneName || languageService.text('استلام من الفرع', 'Store Pickup') }}</strong>
             </div>
           </div>
 
           <!-- Order Items List -->
           <div class="modal-items-section mb-3">
-            <h5 class="items-title mb-2"><i class="bi bi-basket2 me-1 text-primary"></i> الأصناف ({{ selectedOrder()!.orderLines.length }})</h5>
+            <h5 class="items-title mb-2"><i class="bi bi-basket2 me-1 text-primary"></i> {{ languageService.text('الأصناف', 'Items') }} ({{ selectedOrder()!.orderLines.length }})</h5>
             <div class="items-list-box">
               @for (line of selectedOrder()!.orderLines; track line.id) {
                 <div class="item-detail-row">
                   <div class="item-main">
-                    <strong class="item-name">{{ line.productNameAr }}</strong>
+                    <strong class="item-name">{{ getLineProductName(line) }}</strong>
                     <div class="item-meta">
                       @if (line.preparationOptionNameAr) {
                         <span class="prep-pill">{{ line.preparationOptionNameAr }}</span>
                       }
-                      <span class="qty-pill">الكمية: ×{{ line.quantityUnits }}</span>
+                      <span class="qty-pill">{{ languageService.text('الكمية:', 'Qty:') }} ×{{ line.quantityUnits }}</span>
                       @if (line.actualWeightGrams) {
-                        <span class="weight-pill">{{ line.actualWeightGrams / 1000 }} كجم (وزن فعلي)</span>
+                        <span class="weight-pill">{{ line.actualWeightGrams / 1000 }} {{ languageService.text('كجم (وزن فعلي)', 'kg (actual weight)') }}</span>
                       }
                     </div>
                   </div>
@@ -528,17 +528,17 @@
           <!-- Price Summary -->
           <div class="price-summary-box mb-2">
             <div class="summary-line">
-              <span>إجمالي الأصناف:</span>
+              <span>{{ languageService.text('إجمالي الأصناف:', 'Items Subtotal:') }}</span>
               <span>{{ selectedOrder()!.finalSubtotal ?? selectedOrder()!.estimatedSubtotal }} {{ currencySymbol }}</span>
             </div>
             @if (selectedOrder()!.deliveryFee > 0) {
               <div class="summary-line">
-                <span>رسوم التوصيل:</span>
+                <span>{{ languageService.text('رسوم التوصيل:', 'Delivery Fee:') }}</span>
                 <span>{{ selectedOrder()!.deliveryFee }} {{ currencySymbol }}</span>
               </div>
             }
             <div class="summary-line total-line">
-              <strong>إجمالي الطلب</strong>
+              <strong>{{ languageService.text('إجمالي الطلب', 'Order Total') }}</strong>
               <strong class="total-number">{{ selectedOrder()!.finalTotal ?? selectedOrder()!.estimatedTotal }} {{ currencySymbol }}</strong>
             </div>
           </div>
@@ -547,10 +547,10 @@
         <!-- Modal Footer -->
         <div class="modal-footer flex-between">
           <button class="btn-modal-close" (click)="closeOrderDetails()" type="button">
-            إغلاق
+            {{ languageService.text('إغلاق', 'Close') }}
           </button>
           <button [hidden]="settingsService.settings().storeLayout?.onlineOrdering === false" class="btn-modal-reorder" (click)="reorder(selectedOrder()!); closeOrderDetails()" type="button">
-            <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i> إعادة الطلب
+            <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i> {{ languageService.text('إعادة الطلب', 'Reorder') }}
           </button>
         </div>
       </div>

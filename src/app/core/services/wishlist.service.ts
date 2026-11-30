@@ -32,6 +32,15 @@ export class WishlistService {
     this.saveToStorage();
   }
 
+  retainExisting(validIds: Set<number>): void {
+    const current = this.items();
+    const filtered = current.filter(id => validIds.has(id));
+    if (filtered.length !== current.length) {
+      this.items.set(filtered);
+      this.saveToStorage();
+    }
+  }
+
   clear(): void {
     this.items.set([]);
     if (typeof localStorage !== 'undefined') {

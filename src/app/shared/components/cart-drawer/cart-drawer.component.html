@@ -8,7 +8,7 @@
     <div
       class="drawer-panel"
       appStoreDialog
-      aria-label="سلة طلباتك"
+      [attr.aria-label]="languageService.text('سلة طلباتك', 'Your Cart')"
       (dialogDismiss)="dismissDrawer()"
       (click)="$event.stopPropagation()"
       [class.is-closing]="isClosing"
@@ -24,7 +24,7 @@
         (touchend)="onTouchEnd()"
         (touchcancel)="onTouchEnd()"
       >
-        <div class="sheet-drag-handle d-md-none" (click)="dismissDrawer()" title="مرر لأسفل للإغلاق"></div>
+        <div class="sheet-drag-handle d-md-none" (click)="dismissDrawer()" [title]="languageService.text('مرر لأسفل للإغلاق', 'Swipe down to close')"></div>
 
         <!-- Header -->
         <div class="drawer-header flex-between">
@@ -72,7 +72,7 @@
                   <div class="item-thumb-box">
                     <img
                       [src]="item.product.imageUrl | imageUrl:'product'"
-                      [alt]="item.product.nameAr"
+                      [alt]="displayName(item)"
                       class="cart-item-thumb"
                       loading="lazy"
                     />
@@ -82,17 +82,17 @@
                   <div class="item-details-box">
                     <div class="item-title-row flex-between">
                       <h4 class="item-name" [title]="displayName(item)">{{ displayName(item) }}</h4>
-                      <button class="btn-remove-item" (click)="cartService.removeItem(item.id)" title="حذف الصنف" aria-label="حذف">
+                      <button class="btn-remove-item" (click)="cartService.removeItem(item.id)" [title]="languageService.text('حذف الصنف', 'Remove item')" [attr.aria-label]="languageService.text('حذف', 'Remove')">
                         <i class="bi bi-trash3"></i>
                       </button>
                     </div>
 
-                    @if(item.selectedVariant){<div class="variant-summary">@if(item.selectedVariant.color){<span class="variant-tag">@if(item.selectedVariant.colorHex){<span class="variant-swatch" [style.background-color]="item.selectedVariant.colorHex"></span>}<span class="variant-label">اللون:</span> {{item.selectedVariant.color}}</span>}@if(item.selectedVariant.size){<span class="variant-tag"><span class="variant-label">المقاس:</span> <bdi>{{item.selectedVariant.size}}</bdi></span>}</div>}
+                    @if(item.selectedVariant){<div class="variant-summary">@if(item.selectedVariant.color){<span class="variant-tag">@if(item.selectedVariant.colorHex){<span class="variant-swatch" [style.background-color]="item.selectedVariant.colorHex"></span>}<span class="variant-label">{{ languageService.text('اللون:', 'Color:') }}</span> {{item.selectedVariant.color}}</span>}@if(item.selectedVariant.size){<span class="variant-tag"><span class="variant-label">{{ languageService.text('المقاس:', 'Size:') }}</span> <bdi>{{item.selectedVariant.size}}</bdi></span>}</div>}
                     <!-- Prep Option & Sub-Badges -->
                     <div class="item-badges-row">
                       @if (item.selectedPrepOption) {
                         <span class="item-prep-badge">
-                          <i class="bi bi-fire"></i> {{ item.selectedPrepOption.nameAr }}
+                          <i class="bi bi-fire"></i> {{ languageService.getLocalizedName(item.selectedPrepOption) }}
                         </span>
                       }
 
@@ -106,7 +106,7 @@
                       <!-- If ordered by weight and allows pieces: show estimated pieces badge -->
                       @if (item.orderMode === 'weight' && item.product.allowOrderByPieces) {
                         <span class="item-weight-badge">
-                          <i class="bi bi-box-seam"></i> ≈ {{ item.quantityUnits }} قطعة
+                          <i class="bi bi-box-seam"></i> ≈ {{ item.quantityUnits }} {{ languageService.text('قطعة', 'pcs') }}
                         </span>
                       }
                     </div>
@@ -135,7 +135,7 @@
                             class="btn-qty"
                             (click)="cartService.adjustWeight(item.id, -1)"
                             [disabled]="(item.estimatedWeightGrams || 500) <= (item.product.averageUnitWeightGrams || 250)"
-                            aria-label="تقليل الوزن"
+                            [attr.aria-label]="languageService.text('تقليل الوزن', 'Decrease weight')"
                           >
                             <i class="bi bi-dash"></i>
                           </button>
@@ -144,7 +144,7 @@
                             type="button"
                             class="btn-qty"
                             (click)="cartService.adjustWeight(item.id, 1)"
-                            aria-label="زيادة الوزن"
+                            [attr.aria-label]="languageService.text('زيادة الوزن', 'Increase weight')"
                           >
                             <i class="bi bi-plus"></i>
                           </button>
@@ -158,16 +158,16 @@
                             class="btn-qty"
                             (click)="cartService.updateQuantity(item.id, item.quantityUnits - 1)"
                             [disabled]="item.quantityUnits <= 1"
-                            aria-label="تقليل الكمية"
+                            [attr.aria-label]="languageService.text('تقليل الكمية', 'Decrease quantity')"
                           >
                             <i class="bi bi-dash"></i>
                           </button>
-                          <span class="qty-val">{{ item.quantityUnits }} <small class="unit-sub">قطعة</small></span>
+                          <span class="qty-val">{{ item.quantityUnits }} <small class="unit-sub">{{ languageService.text('قطعة', 'pcs') }}</small></span>
                           <button
                             type="button"
                             class="btn-qty"
                             (click)="cartService.updateQuantity(item.id, item.quantityUnits + 1)"
-                            aria-label="زيادة الكمية"
+                            [attr.aria-label]="languageService.text('زيادة الكمية', 'Increase quantity')"
                           >
                             <i class="bi bi-plus"></i>
                           </button>
@@ -180,7 +180,7 @@
                             type="button"
                             class="btn-qty"
                             (click)="cartService.updateQuantity(item.id, item.quantityUnits - 1)"
-                            aria-label="تقليل الكمية" [disabled]="item.quantityUnits <= 1"
+                            [attr.aria-label]="languageService.text('تقليل الكمية', 'Decrease quantity')" [disabled]="item.quantityUnits <= 1"
                           >
                             <i class="bi bi-dash"></i>
                           </button>
@@ -189,7 +189,7 @@
                             type="button"
                             class="btn-qty"
                             (click)="cartService.updateQuantity(item.id, item.quantityUnits + 1)"
-                            aria-label="زيادة الكمية"
+                            [attr.aria-label]="languageService.text('زيادة الكمية', 'Increase quantity')"
                           >
                             <i class="bi bi-plus"></i>
                           </button>
@@ -234,7 +234,7 @@
 
           <button class="btn-checkout w-100" (click)="onCheckout()">
             <span>{{ languageService.text('المتابعة لإتمام الطلب', 'Proceed to Checkout') }}</span>
-            <i class="bi bi-arrow-left"></i>
+            <i class="bi" [class.bi-arrow-left]="languageService.isRtl()" [class.bi-arrow-right]="!languageService.isRtl()"></i>
           </button>
         </div>
       }

@@ -4,7 +4,7 @@
     class="mobile-menu-content ios-dropdown-sheet"
     id="store-mobile-menu"
     appStoreDialog
-    aria-label="قائمة المتجر"
+    [attr.aria-label]="languageService.text('قائمة المتجر', 'Store menu')"
     (dialogDismiss)="close()"
     (click)="$event.stopPropagation()"
   >
@@ -54,7 +54,7 @@
           </div>
         }
       </div>
-      <button type="button" class="drawer-close-btn" (click)="close()" aria-label="إغلاق">
+      <button type="button" class="drawer-close-btn" (click)="close()" [attr.aria-label]="languageService.text('إغلاق', 'Close')">
         <i class="bi bi-x-lg"></i>
       </button>
     </div>
@@ -72,9 +72,9 @@
         >
           <div class="link-left">
             <div class="link-icon-box icon-home"><i class="bi bi-house-door-fill"></i></div>
-            <span class="link-title">الرئيسية</span>
+            <span class="link-title">{{ languageService.text('الرئيسية', 'Home') }}</span>
           </div>
-          <i class="bi bi-chevron-left link-arrow"></i>
+          <i class="bi link-arrow" [class.bi-chevron-left]="languageService.currentLang() === 'ar'" [class.bi-chevron-right]="languageService.currentLang() === 'en'"></i>
         </a>
 
         <a
@@ -85,9 +85,9 @@
         >
           <div class="link-left">
             <div class="link-icon-box icon-menu"><i class="bi bi-grid-fill"></i></div>
-            <span class="link-title">{{ settingsService.settings().labelProducts || 'كتالوج وتصنيفات المنتجات' }}</span>
+            <span class="link-title">{{ languageService.text(settingsService.settings().labelProducts || 'كتالوج وتصنيفات المنتجات', 'Products') }}</span>
           </div>
-          <i class="bi bi-chevron-left link-arrow"></i>
+          <i class="bi link-arrow" [class.bi-chevron-left]="languageService.currentLang() === 'ar'" [class.bi-chevron-right]="languageService.currentLang() === 'en'"></i>
         </a>
 
         @if (settingsService.settings().enableWishlist && settingsService.settings().showWishlistInSidebar !== false) {
@@ -99,13 +99,13 @@
           >
             <div class="link-left">
               <div class="link-icon-box icon-wishlist"><i class="bi bi-heart-fill"></i></div>
-              <span class="link-title">{{ settingsService.settings().labelWishlist || 'قائمة المفضلة' }}</span>
+              <span class="link-title">{{ languageService.text(settingsService.settings().labelWishlist || 'قائمة المفضلة', 'Wishlist') }}</span>
             </div>
             <div class="link-right-meta">
               @if (wishlistService.count() > 0) {
                 <span class="wishlist-counter-pill">{{ wishlistService.count() }}</span>
               }
-              <i class="bi bi-chevron-left link-arrow"></i>
+              <i class="bi link-arrow" [class.bi-chevron-left]="languageService.currentLang() === 'ar'" [class.bi-chevron-right]="languageService.currentLang() === 'en'"></i>
             </div>
           </a>
         }
@@ -123,9 +123,9 @@
             >
               <div class="link-left">
                 <div class="link-icon-box icon-account"><i class="bi bi-person-fill"></i></div>
-                <span class="link-title">{{ settingsService.settings().labelOrders || 'حسابي وطلباتي' }}</span>
+                <span class="link-title">{{ languageService.text(settingsService.settings().labelOrders || 'حسابي وطلباتي', 'My Account & Orders') }}</span>
               </div>
-              <i class="bi bi-chevron-left link-arrow"></i>
+              <i class="bi link-arrow" [class.bi-chevron-left]="languageService.currentLang() === 'ar'" [class.bi-chevron-right]="languageService.currentLang() === 'en'"></i>
             </a>
           }
 
@@ -133,7 +133,7 @@
             <div class="mobile-link-item ios-lang-row">
               <div class="link-left">
                 <div class="link-icon-box icon-lang"><i class="bi bi-globe2"></i></div>
-                <span class="link-title">لغة العرض</span>
+                <span class="link-title">{{ languageService.text('لغة العرض', 'Display Language') }}</span>
               </div>
               <button
                 type="button"
@@ -161,9 +161,9 @@
             >
               <div class="link-left">
                 <div class="link-icon-box icon-kitchen"><i class="bi bi-receipt-cutoff"></i></div>
-                <span class="link-title">إدارة الطلبات</span>
+                <span class="link-title">{{ languageService.text('إدارة الطلبات', 'Order Management') }}</span>
               </div>
-              <i class="bi bi-chevron-left link-arrow"></i>
+              <i class="bi link-arrow" [class.bi-chevron-left]="languageService.currentLang() === 'ar'" [class.bi-chevron-right]="languageService.currentLang() === 'en'"></i>
             </a>
           }
 
@@ -176,9 +176,9 @@
             >
               <div class="link-left">
                 <div class="link-icon-box icon-admin"><i class="bi bi-sliders2"></i></div>
-                <span class="link-title">لوحة الإدارة</span>
+                <span class="link-title">{{ languageService.text('لوحة الإدارة', 'Admin Dashboard') }}</span>
               </div>
-              <i class="bi bi-chevron-left link-arrow"></i>
+              <i class="bi link-arrow" [class.bi-chevron-left]="languageService.currentLang() === 'ar'" [class.bi-chevron-right]="languageService.currentLang() === 'en'"></i>
             </a>
           }
         </div>

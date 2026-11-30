@@ -84,12 +84,14 @@ export class CheckoutComponent implements OnInit {
   customerPhone: string = '';
   orderType: OrderType = 'Delivery';
   paymentMethod: PaymentMethod = 'CashOnDelivery';
-  readonly paymentLabels: Record<PaymentMethod, string> = {
-    CashOnDelivery: 'الدفع عند الاستلام',
-    CardOnDelivery: 'بطاقة عند الاستلام',
-    OnlinePayment: 'الدفع الإلكتروني',
-    WalletTransfer: 'تحويل إلكتروني'
-  };
+  get paymentLabels(): Record<PaymentMethod, string> {
+    return {
+      CashOnDelivery: this.languageService.text('الدفع عند الاستلام', 'Cash on Delivery'),
+      CardOnDelivery: this.languageService.text('بطاقة عند الاستلام', 'Card on Delivery'),
+      OnlinePayment: this.languageService.text('الدفع الإلكتروني', 'Online Payment'),
+      WalletTransfer: this.languageService.text('تحويل إلكتروني', 'E-Wallet / Transfer')
+    };
+  }
   get canPayByTransfer(): boolean {
     const settings = this.settingsService.settings();
     return settings.paymentEnableWalletTransfer !== false && Boolean(settings.vodafoneCashNumber?.trim() || settings.instaPayAccount?.trim());
@@ -392,11 +394,11 @@ export class CheckoutComponent implements OnInit {
       
       if (itemTime > maxTime) {
         maxTime = itemTime;
-        maxItemName = item.product.nameAr;
+        maxItemName = this.languageService.getLocalizedName(item.product);
       }
     }
 
-    return { minutes: maxTime || 25, productName: maxItemName || items[0].product.nameAr };
+    return { minutes: maxTime || 25, productName: maxItemName || this.languageService.getLocalizedName(items[0].product) };
   }
 
   get deliveryDurationMinutes(): number {

@@ -25,14 +25,14 @@ import { Product, PagedResult } from '../../../core/models/models';
             <h1 class="page-title mb-0">
               {{ languageService.text(settingsService.settings().labelWishlist || 'قائمة المفضلة', 'Wishlist') }}
             </h1>
-            <span class="count-badge">{{ wishlistService.count() }} {{ wishlistService.count() === 1 ? languageService.text('منتج', 'item') : languageService.text('منتجات', 'items') }}</span>
+            <span class="count-badge">{{ wishlistedProducts().length }} {{ wishlistedProducts().length === 1 ? languageService.text('منتج', 'item') : languageService.text('منتجات', 'items') }}</span>
           </div>
           <p class="page-subtitle text-muted mb-0 mt-1">
             {{ languageService.text('الأصناف والمنتجات المحفوظة لتسهيل العودة إليها وطلبها لاحقاً', 'Saved products to easily find and order them later') }}
           </p>
         </div>
 
-        @if (wishlistService.hasItems()) {
+        @if (wishlistedProducts().length > 0) {
           <button type="button" class="btn-clear-wishlist flex-center" (click)="clearAll()" [title]="languageService.text('إفراغ المفضلة', 'Clear Wishlist')">
             <i class="bi bi-trash3 me-1"></i>
             <span>{{ languageService.text('مسح الكل', 'Clear All') }}</span>
@@ -75,8 +75,8 @@ import { Product, PagedResult } from '../../../core/models/models';
                 type="button"
                 class="btn-quick-remove"
                 (click)="removeFromWishlist(prod.id, $event)"
-                title="إزالة من المفضلة"
-                aria-label="إزالة من المفضلة"
+                [title]="languageService.text('إزالة من المفضلة', 'Remove from wishlist')"
+                [attr.aria-label]="languageService.text('إزالة من المفضلة', 'Remove from wishlist')"
               >
                 <i class="bi bi-x-lg"></i>
               </button>
@@ -287,7 +287,11 @@ export class WishlistComponent implements OnInit {
     this.isLoading.set(true);
     this.catalogService.getProducts({ pageSize: 150 }).subscribe({
       next: (res: PagedResult<Product>) => {
-        this.allProducts.set(res.items || []);
+        const items = res.items || [];
+        this.allProducts.set(items);
+        if (res.totalCount <= items.length) {
+          this.wishlistService.retainExisting(new Set(items.map(p => p.id)));
+        }
         this.isLoading.set(false);
       },
       error: () => {
@@ -311,8 +315,6 @@ export class WishlistComponent implements OnInit {
   }
 
   clearAll(): void {
-    if (confirm('هل أنت متأكد من مسح جميع الأصناف من المفضلة؟')) {
-      this.wishlistService.clear();
-    }
+    this.wishlistService.clear();
   }
 }

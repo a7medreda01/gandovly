@@ -2,9 +2,9 @@
   <!-- Top Breadcrumbs & Back Navigation -->
   <div class="product-page-top-nav d-flex align-items-center justify-content-between">
     <div class="d-flex align-items-center gap-2 flex-wrap">
-      <button type="button" class="btn-back-nav flex-center" (click)="goBack()" title="رجوع">
-        <i class="bi bi-arrow-right"></i>
-        <span class="ms-1">رجوع</span>
+      <button type="button" class="btn-back-nav flex-center" (click)="goBack()" [title]="languageService.text('رجوع', 'Back')">
+        <i class="bi" [class.bi-arrow-right]="languageService.isRtl()" [class.bi-arrow-left]="!languageService.isRtl()"></i>
+        <span class="ms-1">{{ languageService.text('رجوع', 'Back') }}</span>
       </button>
     </div>
 
@@ -16,10 +16,10 @@
           class="btn-action-pill btn-wishlist-action"
           [class.active]="wishlistService.isInWishlist(product()!.id)"
           (click)="toggleWishlist()"
-          [title]="wishlistService.isInWishlist(product()!.id) ? 'إزالة من المفضلة' : 'إضافة للمفضلة'"
+          [title]="wishlistService.isInWishlist(product()!.id) ? languageService.text('إزالة من المفضلة', 'Remove from wishlist') : languageService.text('إضافة للمفضلة', 'Add to wishlist')"
         >
           <i class="bi" [class.bi-heart-fill]="wishlistService.isInWishlist(product()!.id)" [class.bi-heart]="!wishlistService.isInWishlist(product()!.id)"></i>
-          <span class="d-none d-sm-inline ms-1">{{ wishlistService.isInWishlist(product()!.id) ? 'في المفضلة' : 'أضف للمفضلة' }}</span>
+          <span class="d-none d-sm-inline ms-1">{{ wishlistService.isInWishlist(product()!.id) ? languageService.text('في المفضلة', 'In Wishlist') : languageService.text('أضف للمفضلة', 'Add to Wishlist') }}</span>
         </button>
       }
 
@@ -27,14 +27,14 @@
         type="button"
         class="btn-action-pill btn-share-action"
         (click)="onShareProduct()"
-        title="مشاركة الرابط"
+        [title]="languageService.text('مشاركة الرابط', 'Share link')"
       >
         @if (isCopied()) {
           <i class="bi bi-check2 text-success"></i>
-          <span class="d-none d-sm-inline ms-1">تم النسخ</span>
+          <span class="d-none d-sm-inline ms-1">{{ languageService.text('تم النسخ', 'Copied') }}</span>
         } @else {
           <i class="bi bi-share-fill"></i>
-          <span class="d-none d-sm-inline ms-1">مشاركة</span>
+          <span class="d-none d-sm-inline ms-1">{{ languageService.text('مشاركة', 'Share') }}</span>
         }
       </button>
     </div>
@@ -42,7 +42,7 @@
 
   <!-- Skeleton Loading State -->
   @if (isLoading()) {
-    <div class="product-page-grid skeleton-loading-layout animate-fade-in" role="status" aria-label="جاري تحميل المنتج">
+    <div class="product-page-grid skeleton-loading-layout animate-fade-in" role="status" [attr.aria-label]="languageService.text('جاري تحميل المنتج', 'Loading product')">
       <!-- Gallery Column Skeleton -->
       <div class="gallery-column">
         <div class="gallery-main-card glass-panel">
@@ -101,7 +101,7 @@
 
   <!-- Main Product Detail Grid -->
   @else if (!product()) {
-    <section class="store-load-error"><i class="bi bi-box" aria-hidden="true"></i><h1>المنتج غير متاح</h1><p>قد يكون الرابط غير صحيح، أو تعذر تحميل المنتج حاليًا.</p><a routerLink="/menu" class="btn btn-primary">تصفح المنتجات</a></section>
+    <section class="store-load-error"><i class="bi bi-box" aria-hidden="true"></i><h1>{{ languageService.text('المنتج غير متاح', 'Product unavailable') }}</h1><p>{{ languageService.text('قد يكون الرابط غير صحيح، أو تعذر تحميل المنتج حاليًا.', 'The link may be incorrect, or the product could not be loaded.') }}</p><a routerLink="/menu" class="btn btn-primary">{{ languageService.text('تصفح المنتجات', 'Browse Products') }}</a></section>
   }
   @else if (product()) {
     <div class="product-page-grid">
@@ -114,18 +114,18 @@
             (touchmove)="onTouchMove($event)"
             (touchend)="onTouchEnd($event)"
           >
-            <button type="button" class="image-open-btn" aria-label="تكبير الصورة" (click)="showImageViewer.set(true)">
+            <button type="button" class="image-open-btn" [attr.aria-label]="languageService.text('تكبير الصورة', 'Zoom image')" (click)="showImageViewer.set(true)">
             <img
               [src]="currentImageUrl | imageUrl:'product':(product()!.updatedAt || product()!.id)"
-              [alt]="product()!.nameAr"
+              [alt]="languageService.getLocalizedName(product()!)"
               class="hero-img" fetchpriority="high" decoding="async"
             />
             </button>
 
             <!-- Floating Glass Top Controls (Mobile & Hero Overlay) -->
             <div class="hero-floating-nav">
-              <button type="button" class="hero-glass-btn" (click)="goBack()" [attr.aria-label]="languageService.text('رجوع', 'Back')" title="رجوع">
-                <i class="bi bi-arrow-right"></i>
+              <button type="button" class="hero-glass-btn" (click)="goBack()" [attr.aria-label]="languageService.text('رجوع', 'Back')" [title]="languageService.text('رجوع', 'Back')">
+                <i class="bi" [class.bi-arrow-right]="languageService.isRtl()" [class.bi-arrow-left]="!languageService.isRtl()"></i>
               </button>
               <div class="hero-floating-actions">
                 @if (settingsService.settings().enableWishlist && product()) {
@@ -135,7 +135,7 @@
                     [class.is-wishlisted]="wishlistService.isInWishlist(product()!.id)"
                     (click)="toggleWishlist()"
                     [attr.aria-label]="languageService.text('المفضلة', 'Wishlist')"
-                    [title]="wishlistService.isInWishlist(product()!.id) ? 'إزالة من المفضلة' : 'إضافة للمفضلة'"
+                    [title]="wishlistService.isInWishlist(product()!.id) ? languageService.text('إزالة من المفضلة', 'Remove from wishlist') : languageService.text('إضافة للمفضلة', 'Add to wishlist')"
                   >
                     <i class="bi" [class.bi-heart-fill]="wishlistService.isInWishlist(product()!.id)" [class.bi-heart]="!wishlistService.isInWishlist(product()!.id)"></i>
                   </button>
@@ -145,7 +145,7 @@
                   class="hero-glass-btn"
                   (click)="onShareProduct()"
                   [attr.aria-label]="languageService.text('مشاركة', 'Share')"
-                  title="مشاركة الرابط"
+                  [title]="languageService.text('مشاركة الرابط', 'Share link')"
                 >
                   @if (isCopied()) {
                     <i class="bi bi-check2 text-success"></i>
@@ -168,15 +168,15 @@
 
             <!-- Arrows & Dots -->
             @if (galleryImages.length > 1) {
-              <button type="button" class="btn-gallery-arrow prev-arrow flex-center" aria-label="الصورة السابقة" (click)="prevImage()">
+              <button type="button" class="btn-gallery-arrow prev-arrow flex-center" [attr.aria-label]="languageService.text('الصورة السابقة', 'Previous image')" (click)="prevImage()">
                 <i class="bi bi-chevron-right"></i>
               </button>
-              <button type="button" class="btn-gallery-arrow next-arrow flex-center" aria-label="الصورة التالية" (click)="nextImage()">
+              <button type="button" class="btn-gallery-arrow next-arrow flex-center" [attr.aria-label]="languageService.text('الصورة التالية', 'Next image')" (click)="nextImage()">
                 <i class="bi bi-chevron-left"></i>
               </button>
               <div class="hero-dots-indicator">
                 @for (img of galleryImages; track $index) {
-                  <button type="button" class="hero-dot" [class.active]="activeImageIndex === $index" (click)="activeImageIndex = $index" [attr.aria-label]="'صورة ' + ($index + 1)"></button>
+                  <button type="button" class="hero-dot" [class.active]="activeImageIndex === $index" (click)="activeImageIndex = $index" [attr.aria-label]="languageService.text('صورة ', 'Image ') + ($index + 1)"></button>
                 }
               </div>
             }
@@ -189,11 +189,11 @@
                 <button
                   type="button"
                   class="thumb-btn"
-                  [attr.aria-label]="'عرض الصورة ' + ($index + 1)" [attr.aria-pressed]="activeImageIndex === $index"
+                  [attr.aria-label]="languageService.text('عرض الصورة ', 'View image ') + ($index + 1)" [attr.aria-pressed]="activeImageIndex === $index"
                   [class.active]="activeImageIndex === $index"
                   (click)="activeImageIndex = $index"
                 >
-                  <img loading="lazy" decoding="async" [src]="img | imageUrl:'product'" [alt]="product()!.nameAr" />
+                  <img loading="lazy" decoding="async" [src]="img | imageUrl:'product'" [alt]="languageService.getLocalizedName(product()!)" />
                 </button>
               }
             </div>
@@ -252,12 +252,12 @@
               >
                 <div class="header-main-info">
                   <i class="bi bi-gear-wide-connected text-primary header-icon"></i>
-                  <span class="group-title">{{ grp.nameAr }}</span>
-                  <span class="badge-req text-primary">(إلزامي)</span>
+                  <span class="group-title">{{ languageService.getLocalizedName(grp) }}</span>
+                  <span class="badge-req text-primary">{{ languageService.text('(إلزامي)', '(Required)') }}</span>
                 </div>
                 <div class="header-end-info">
                   @if (!isPrepGroupExpanded(grp.id, i) && selectedPrepOption) {
-                    <span class="selected-pill">{{ selectedPrepOption.nameAr }}</span>
+                    <span class="selected-pill">{{ languageService.getLocalizedName(selectedPrepOption) }}</span>
                   }
                   <i class="bi bi-chevron-down accordion-arrow" [class.rotated]="isPrepGroupExpanded(grp.id, i)"></i>
                 </div>
@@ -274,7 +274,7 @@
                     >
                       <div class="d-flex align-items-center gap-2">
                         <i class="bi" [class.bi-check-circle-fill]="selectedPrepOption?.id === opt.id" [class.bi-circle]="selectedPrepOption?.id !== opt.id"></i>
-                        <span class="opt-name">{{ opt.nameAr }}</span>
+                        <span class="opt-name">{{ languageService.getLocalizedName(opt) }}</span>
                       </div>
                       @if (opt.price) {
                         <span class="opt-price">+ {{ opt.price }} {{ currencySymbol }}</span>
@@ -522,7 +522,7 @@
             </button>
           }
         </div>
-        <div class="product-trust-strip" aria-label="مميزات الشراء">
+        <div class="product-trust-strip" [attr.aria-label]="languageService.text('مميزات الشراء', 'Shopping benefits')">
           <span class="trust-item"><i class="bi bi-shield-check"></i> {{ languageService.text('جودة مضمونة', 'Quality Guaranteed') }}</span>
           <span class="trust-item"><i class="bi bi-truck"></i> {{ languageService.text('توصيل سريع', 'Fast Delivery') }}</span>
           @if (isOnlinePaymentEnabled) {
@@ -609,13 +609,13 @@
 
 @if (showImageViewer() && product()) {
   <div class="image-viewer-backdrop" (click)="showImageViewer.set(false)">
-    <section class="image-viewer" appStoreDialog aria-label="صور المنتج" (dialogDismiss)="showImageViewer.set(false)" (click)="$event.stopPropagation()" (keydown.arrowleft)="nextImage(); $event.preventDefault()" (keydown.arrowright)="prevImage(); $event.preventDefault()">
-      <header class="image-viewer-header"><span>{{ languageService.getLocalizedName(product()!) }}</span><button type="button" aria-label="إغلاق الصور" (click)="showImageViewer.set(false)"><i class="bi bi-x-lg" aria-hidden="true"></i></button></header>
+    <section class="image-viewer" appStoreDialog [attr.aria-label]="languageService.text('صور المنتج', 'Product images')" (dialogDismiss)="showImageViewer.set(false)" (click)="$event.stopPropagation()" (keydown.arrowleft)="nextImage(); $event.preventDefault()" (keydown.arrowright)="prevImage(); $event.preventDefault()">
+      <header class="image-viewer-header"><span>{{ languageService.getLocalizedName(product()!) }}</span><button type="button" [attr.aria-label]="languageService.text('إغلاق الصور', 'Close viewer')" (click)="showImageViewer.set(false)"><i class="bi bi-x-lg" aria-hidden="true"></i></button></header>
       <div class="image-viewer-stage">
         <img [src]="currentImageUrl | imageUrl:'product':(product()!.updatedAt || product()!.id)" [alt]="languageService.getLocalizedName(product()!)" />
         @if (galleryImages.length > 1) {
-          <button type="button" class="viewer-prev" aria-label="الصورة السابقة" (click)="prevImage()"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
-          <button type="button" class="viewer-next" aria-label="الصورة التالية" (click)="nextImage()"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+          <button type="button" class="viewer-prev" [attr.aria-label]="languageService.text('الصورة السابقة', 'Previous image')" (click)="prevImage()"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+          <button type="button" class="viewer-next" [attr.aria-label]="languageService.text('الصورة التالية', 'Next image')" (click)="nextImage()"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
         }
       </div>
       <p class="image-viewer-count" aria-live="polite">{{ activeImageIndex + 1 }} / {{ galleryImages.length }}</p>

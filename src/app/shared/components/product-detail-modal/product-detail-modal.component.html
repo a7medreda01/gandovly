@@ -292,7 +292,7 @@
         @for (prepGroup of product.preparationGroups; track prepGroup.id) {
           <div class="config-card service-config-card">
             <div class="config-card-header">
-              <span class="card-title"><i class="bi bi-shield-check text-primary me-1"></i> {{ prepGroup.nameAr }} (إلزامي):</span>
+              <span class="card-title"><i class="bi bi-shield-check text-primary me-1"></i> {{ languageService.getLocalizedName(prepGroup) }} {{ languageService.text('(إلزامي):', '(Required):') }}</span>
             </div>
             <div class="options-selectable-list">
               @for (opt of prepGroup.options; track opt.id) {
@@ -305,13 +305,13 @@
                     <div class="service-radio-icon">
                       <i class="bi" [class.bi-check-circle-fill]="selectedPrepOption?.id === opt.id" [class.bi-circle]="selectedPrepOption?.id !== opt.id"></i>
                     </div>
-                    <span class="service-name">{{ opt.nameAr }}</span>
+                    <span class="service-name">{{ languageService.getLocalizedName(opt) }}</span>
                   </div>
                   <div class="service-price-tag">
                     @if (opt.price > 0) {
                       <span class="badge-price-extra">+{{ opt.price }} {{ currencySymbol }}</span>
                     } @else {
-                      <span class="badge-price-free">شامل بالطلب</span>
+                      <span class="badge-price-free">{{ languageService.text('شامل بالطلب', 'Included') }}</span>
                     }
                   </div>
                 </div>
@@ -628,11 +628,11 @@
               <i class="bi bi-file-earmark-text-fill"></i>
             </div>
             <div>
-              <h3 class="specs-dialog-title">المواصفات</h3>
-              <span class="specs-dialog-subtitle">{{ product.nameAr }}</span>
+              <h3 class="specs-dialog-title">{{ languageService.text('المواصفات', 'Specifications') }}</h3>
+              <span class="specs-dialog-subtitle">{{ languageService.getLocalizedName(product) }}</span>
             </div>
           </div>
-          <button type="button" class="btn-close-specs" (click)="closeSpecsModal($event)" aria-label="إغلاق">
+          <button type="button" class="btn-close-specs" (click)="closeSpecsModal($event)" [attr.aria-label]="languageService.text('إغلاق', 'Close')">
             <i class="bi bi-x-lg"></i>
           </button>
         </div>
