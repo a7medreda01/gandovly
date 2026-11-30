@@ -34,22 +34,6 @@
     </div>
   </div>
 
-  <!-- Notification Activation Notice (Only shown if permission is not yet granted) -->
-  @if (alertService.isSupported && alertService.permission() !== 'granted') {
-    <div class="order-notif-callout shadow-sm">
-      <div class="callout-lead">
-        <div class="callout-icon-pulse"><i class="bi bi-bell-fill"></i></div>
-        <div class="callout-text">
-          <strong>تفعيل إشعارات الطلبات الفورية على الموبايل والكمبيوتر</strong>
-          <p>فعّل إشعارات المتصفح لتستقبل تنبيهاً فورياً وصوتياً مع كل طلب جديد لمتجرك حتى لو كانت الشاشة مقفلة أو التطبيق في الخلفية.</p>
-        </div>
-      </div>
-      <button type="button" class="btn-enable-notif" (click)="alertService.requestPermission()">
-        <i class="bi bi-bell-fill me-1"></i> تفعيل الإشعارات الآن
-      </button>
-    </div>
-  }
-
   <!-- Filters Bar -->
   <div class="filter-bar glass-panel">
     <div class="search-box">

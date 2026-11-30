@@ -1,4 +1,4 @@
-import { Component, inject, computed } from '@angular/core';
+import { Component, HostListener, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
@@ -23,6 +23,20 @@ export class AdminLayoutComponent {
 
   toggleNotificationMenu(): void {
     this.isNotificationMenuOpen = !this.isNotificationMenuOpen;
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.isNotificationMenuOpen) return;
+    const target = event.target as HTMLElement | null;
+    if (!target?.closest('.notification-pill-wrapper')) {
+      this.isNotificationMenuOpen = false;
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    this.isNotificationMenuOpen = false;
   }
   readonly isPlatform = computed(() => isPlatformContext() && this.authService.currentAdmin()?.isPlatformAdmin === true);
   readonly canManageUsers = computed(() => {

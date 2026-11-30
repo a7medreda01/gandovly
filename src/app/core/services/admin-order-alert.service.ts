@@ -34,6 +34,7 @@ export class AdminOrderAlertService implements OnDestroy {
   private swRegistration: ServiceWorkerRegistration | null = null;
   private readonly visibilityHandler = () => {
     if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+      this.syncPermission();
       this.checkNow();
     }
   };
@@ -87,6 +88,12 @@ export class AdminOrderAlertService implements OnDestroy {
   }
 
   // --- Notification Permission & Sound Toggles ---
+
+  syncPermission(): void {
+    if (this.isSupported) {
+      this.permission.set(Notification.permission);
+    }
+  }
 
   async requestPermission(): Promise<boolean> {
     if (!this.isSupported) return false;
