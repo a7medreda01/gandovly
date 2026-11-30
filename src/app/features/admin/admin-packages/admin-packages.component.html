@@ -111,21 +111,44 @@
               [disabled]="isImporting()"
             />
           </label>
-          @if (isImporting()) {
-            <div class="mt-3 p-2 bg-light border rounded-3">
-              <div class="d-flex justify-content-between align-items-center small mb-1">
-                <span class="text-dark fw-semibold">
-                  {{ importStage() === 'uploading' ? 'جاري رفع الملف...' : 'جاري معالجة وتطبيق البيانات...' }}
-                </span>
-                <span class="badge bg-primary rounded-pill">{{ importProgress() }}%</span>
+          @if (importStage() !== 'idle') {
+            <div class="mt-3 p-3 bg-light border rounded-3">
+              <div class="d-flex justify-content-between align-items-center small mb-2 gap-2">
+                <span class="fw-bold text-dark text-truncate" style="max-width: 75%;">{{ importFileName() }}</span>
+                <div class="d-flex align-items-center gap-2">
+                  <span class="badge rounded-pill"
+                    [class.bg-primary]="importStage() === 'uploading' || importStage() === 'processing'"
+                    [class.bg-success]="importStage() === 'done'"
+                    [class.bg-danger]="importStage() === 'error'">{{ importProgress() }}%</span>
+                  @if (!isImporting()) {
+                    <button type="button" class="btn-close btn-sm" aria-label="إغلاق" (click)="importStage.set('idle')"></button>
+                  }
+                </div>
               </div>
-              <div class="progress" style="height: 8px;">
+              <div class="progress mb-2" style="height: 8px;">
                 <div
                   class="progress-bar"
+                  [class.bg-success]="importStage() === 'done'"
+                  [class.bg-danger]="importStage() === 'error'"
                   [class.progress-bar-striped]="importStage() === 'processing'"
                   [class.progress-bar-animated]="importStage() === 'processing'"
                   [style.width.%]="importProgress()"
                 ></div>
+              </div>
+              <div class="d-flex flex-column gap-1 small">
+                <div class="d-flex align-items-center gap-2">
+                  <i class="bi" [class.bi-arrow-up-circle-fill]="importStage() === 'uploading'" [class.text-primary]="importStage() === 'uploading'" [class.bi-check-circle-fill]="importStage() !== 'uploading'" [class.text-success]="importStage() !== 'uploading'"></i>
+                  <span>رفع الملف: {{ importLoadedMb() }} / {{ importTotalMb() }} MB ({{ importProgress() }}%)</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                  <i class="bi" [class.bi-circle]="importStage() === 'uploading'" [class.bi-hourglass-split]="importStage() === 'processing'" [class.bi-check-circle-fill]="importStage() === 'done'" [class.text-success]="importStage() === 'done'" [class.bi-x-circle-fill]="importStage() === 'error'" [class.text-danger]="importStage() === 'error'"></i>
+                  <span>
+                    @if (importStage() === 'uploading') { فك الضغط وحفظ الصور والبيانات }
+                    @else if (importStage() === 'processing') { جاري فك الضغط وحفظ الصور والبيانات... }
+                    @else if (importStage() === 'done') { تم الحفظ بنجاح (وسائط: {{ importSummary()?.mediaFilesCopied ?? 0 }}) }
+                    @else { {{ importErrorMsg() }} }
+                  </span>
+                </div>
               </div>
             </div>
           }

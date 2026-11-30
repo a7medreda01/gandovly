@@ -777,6 +777,29 @@
   background-size: 200% 100%;
   animation: package-progress-shimmer 1.4s linear infinite;
 }
+.package-progress-fill.is-done {
+  background: #10b981;
+}
+.package-progress-fill.is-error {
+  background: #ef4444;
+}
+.import-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.import-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: #1e293b;
+}
+.import-step i {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
 @keyframes package-progress-shimmer {
   0% { background-position: 100% 0; }
   100% { background-position: -100% 0; }

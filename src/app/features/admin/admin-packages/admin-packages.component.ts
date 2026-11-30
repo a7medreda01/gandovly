@@ -1,6 +1,5 @@
 import { ActivatedRoute } from '@angular/router';
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { HttpEventType } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../../core/services/api.service';
@@ -26,7 +25,12 @@ export class AdminPackagesComponent implements OnInit {
   isExporting = signal<boolean>(false);
   isImporting = signal<boolean>(false);
   importProgress = signal<number>(0);
-  importStage = signal<'idle' | 'uploading' | 'processing'>('idle');
+  importStage = signal<'idle' | 'uploading' | 'processing' | 'done' | 'error'>('idle');
+  importFileName = signal<string>('');
+  importLoadedMb = signal<string>('0.0');
+  importTotalMb = signal<string>('0.0');
+  importSummary = signal<any>(null);
+  importErrorMsg = signal<string>('');
   isReseeding = signal<boolean>(false);
   cleanBeforeImport = signal<boolean>(false);
   showGuideModal = signal<boolean>(false);
@@ -104,39 +108,49 @@ export class AdminPackagesComponent implements OnInit {
     this.isImporting.set(true);
     this.importProgress.set(0);
     this.importStage.set('uploading');
+    this.importFileName.set(file.name);
+    this.importLoadedMb.set('0.0');
+    this.importTotalMb.set((file.size / (1024 * 1024)).toFixed(1));
+    this.importSummary.set(null);
+    this.importErrorMsg.set('');
     this.toast.info('جاري رفع واستيراد حزمة المتجر وتوزيع الصور في قاعدة البيانات...');
 
     this.adminService.importStorePackageWithProgress(file, clean, this.selectedTenantId).subscribe({
       next: event => {
-        if (event.type === HttpEventType.UploadProgress) {
-          const total = event.total || file.size || 1;
-          const pct = Math.min(100, Math.round((100 * event.loaded) / total));
-          this.importProgress.set(pct);
-          if (pct >= 100) {
-            this.importStage.set('processing');
-          }
+        if (event.type === 'progress') {
+          this.importProgress.set(event.percent);
+          this.importLoadedMb.set((event.loaded / (1024 * 1024)).toFixed(1));
+          this.importTotalMb.set((event.total / (1024 * 1024)).toFixed(1));
           return;
         }
-        if (event.type === HttpEventType.Response) {
+        if (event.type === 'processing') {
+          this.importProgress.set(100);
+          this.importStage.set('processing');
+          return;
+        }
+        if (event.type === 'done') {
           const res = event.body;
           this.isImporting.set(false);
-          this.importProgress.set(0);
-          this.importStage.set('idle');
           input.value = '';
           if (res && res.success) {
+            this.importStage.set('done');
+            this.importSummary.set(res.data || res);
             this.toast.success(res.message || 'تم استيراد حزمة المتجر وتطبيقها بنجاح!');
             this.loadStats();
           } else {
+            this.importStage.set('error');
+            this.importErrorMsg.set(res?.message || 'فشل استيراد الحزمة.');
             this.toast.error(res?.message || 'فشل استيراد الحزمة.');
           }
         }
       },
       error: err => {
         this.isImporting.set(false);
-        this.importProgress.set(0);
-        this.importStage.set('idle');
+        this.importStage.set('error');
+        const msg = err?.error?.message || err?.message || 'حدث خطأ أثناء استيراد الحزمة.';
+        this.importErrorMsg.set(msg);
         input.value = '';
-        this.toast.error('حدث خطأ أثناء استيراد الحزمة: ' + (err?.error?.message || err.message));
+        this.toast.error('حدث خطأ أثناء استيراد الحزمة: ' + msg);
         console.error(err);
       }
     });

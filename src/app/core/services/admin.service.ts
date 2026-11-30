@@ -1,6 +1,8 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpEvent } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { ApiService } from './api.service';
+import { environment } from '../../../environments/environment';
+import { adminSessionKey } from './tenant-session';
 import {
   DashboardStats,
   DeliveryZone,
@@ -403,15 +405,73 @@ export class AdminService {
     return this.http.post<any>(url, formData);
   }
 
-  importStorePackageWithProgress(file: File, cleanFirst = false, tenantId?: string): Observable<HttpEvent<any>> {
+  importStorePackageWithProgress(file: File, cleanFirst = false, tenantId?: string): Observable<
+    | { type: 'progress'; loaded: number; total: number; percent: number }
+    | { type: 'processing' }
+    | { type: 'done'; body: any }
+  > {
     const formData = new FormData();
     formData.append('packageFile', file);
     const url = tenantId
       ? `${this.api.baseUrl}/admin/tenants/${tenantId}/import?cleanFirst=${cleanFirst}`
       : `${this.api.baseUrl}/admin/store-package/import?cleanFirst=${cleanFirst}`;
-    return this.http.post<any>(url, formData, {
-      reportProgress: true,
-      observe: 'events'
+
+    return new Observable(observer => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', url, true);
+      xhr.withCredentials = true;
+
+      if (typeof window !== 'undefined') {
+        const query = new URLSearchParams(window.location.search).get('tenant');
+        const host = window.location.hostname;
+        const slug = environment.standalone ? null : host.endsWith('.mecart.app') && host !== 'www.mecart.app'
+          ? host.slice(0, -'.mecart.app'.length) : query;
+        if (slug) xhr.setRequestHeader('X-Tenant-Slug', slug);
+
+        const customHost = !['localhost', '127.0.0.1', 'mecart.app', 'www.mecart.app', 'supermarket1.runasp.net'].includes(host)
+          && !host.endsWith('.mecart.app') && !host.endsWith('.vercel.app') && !host.includes('vercel.app');
+        if (customHost) xhr.setRequestHeader('X-Store-Host', host);
+
+        try {
+          const stored = sessionStorage.getItem(adminSessionKey()) || localStorage.getItem(adminSessionKey());
+          const session = JSON.parse(stored || 'null');
+          if (session?.token) xhr.setRequestHeader('Authorization', `Bearer ${session.token}`);
+        } catch { /* ignore */ }
+      }
+
+      xhr.upload.onprogress = (e: ProgressEvent) => {
+        const total = e.lengthComputable && e.total > 0 ? e.total : file.size || 1;
+        const percent = Math.min(100, Math.round((e.loaded * 100) / total));
+        observer.next({ type: 'progress', loaded: e.loaded, total, percent });
+      };
+
+      xhr.upload.onload = () => {
+        observer.next({ type: 'progress', loaded: file.size, total: file.size || 1, percent: 100 });
+        observer.next({ type: 'processing' });
+      };
+
+      xhr.onload = () => {
+        let parsed: any = null;
+        try {
+          parsed = xhr.responseText ? JSON.parse(xhr.responseText) : null;
+        } catch {
+          parsed = { success: false, message: xhr.responseText || 'استجابة غير صالحة من الخادم.' };
+        }
+        if (xhr.status >= 200 && xhr.status < 300) {
+          observer.next({ type: 'done', body: parsed });
+          observer.complete();
+        } else {
+          observer.error({ status: xhr.status, error: parsed, message: parsed?.message || xhr.statusText });
+        }
+      };
+
+      xhr.onerror = () => observer.error({ message: 'تعذر الاتصال بالخادم أثناء رفع الحزمة.' });
+      xhr.ontimeout = () => observer.error({ message: 'انتهت مهلة الاتصال أثناء رفع الحزمة.' });
+
+      xhr.send(formData);
+      return () => {
+        if (xhr.readyState !== XMLHttpRequest.DONE) xhr.abort();
+      };
     });
   }
 

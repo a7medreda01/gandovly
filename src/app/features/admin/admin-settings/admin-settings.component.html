@@ -2259,24 +2259,103 @@
               />
             </label>
 
-            @if (isImporting()) {
+            @if (importStage() !== 'idle') {
               <div class="package-progress-box mt-3">
-                <div class="d-flex justify-content-between align-items-center small mb-2 gap-2">
-                  <span class="fw-bold text-dark">
-                    @if (importStage() === 'uploading') {
-                      جاري رفع الملف إلى الخادم...
-                    } @else {
-                      جاري معالجة الصور والبيانات في قاعدة البيانات...
-                    }
+                <div class="d-flex justify-content-between align-items-center small mb-2 gap-2 flex-wrap">
+                  <span class="fw-bold text-dark text-truncate" style="max-width: 75%;">
+                    <i class="bi bi-file-earmark-zip text-primary me-1"></i>
+                    {{ importFileName() }}
                   </span>
-                  <span class="badge bg-primary rounded-pill">{{ importProgress() }}%</span>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="badge rounded-pill"
+                      [class.bg-primary]="importStage() === 'uploading' || importStage() === 'processing'"
+                      [class.bg-success]="importStage() === 'done'"
+                      [class.bg-danger]="importStage() === 'error'">
+                      {{ importProgress() }}%
+                    </span>
+                    @if (!isImporting()) {
+                      <button type="button" class="btn-close btn-sm" aria-label="إغلاق" (click)="importStage.set('idle')"></button>
+                    }
+                  </div>
                 </div>
-                <div class="package-progress-track">
+
+                <div class="package-progress-track mb-3">
                   <div
                     class="package-progress-fill"
                     [class.is-processing]="importStage() === 'processing'"
+                    [class.is-done]="importStage() === 'done'"
+                    [class.is-error]="importStage() === 'error'"
                     [style.width.%]="importProgress()"
                   ></div>
+                </div>
+
+                <div class="import-checklist">
+                  <div class="import-step">
+                    @if (importStage() === 'uploading') {
+                      <i class="bi bi-arrow-up-circle-fill text-primary"></i>
+                      <span>رفع ملف الحزمة (.ZIP) إلى الخادم — <strong>{{ importLoadedMb() }} / {{ importTotalMb() }} MB ({{ importProgress() }}%)</strong></span>
+                    } @else {
+                      <i class="bi bi-check-circle-fill text-success"></i>
+                      <span>تم رفع ملف الحزمة بالكامل ({{ importTotalMb() }} MB)</span>
+                    }
+                  </div>
+
+                  <div class="import-step">
+                    @if (importStage() === 'uploading') {
+                      <i class="bi bi-circle text-muted"></i>
+                      <span class="text-muted">فك الضغط والتحقق من ملفات البيانات (manifest, settings, categories, products)</span>
+                    } @else if (importStage() === 'processing') {
+                      <i class="bi bi-hourglass-split text-primary animate-spin"></i>
+                      <span>جاري فك الضغط والتحقق من ملفات البيانات...</span>
+                    } @else if (importStage() === 'done') {
+                      <i class="bi bi-check-circle-fill text-success"></i>
+                      <span>تم فك الضغط والتحقق من سلامة الحزمة</span>
+                    } @else {
+                      <i class="bi bi-x-circle-fill text-danger"></i>
+                      <span class="text-danger">توقفت المعالجة: {{ importErrorMsg() }}</span>
+                    }
+                  </div>
+
+                  <div class="import-step">
+                    @if (importStage() === 'uploading') {
+                      <i class="bi bi-circle text-muted"></i>
+                      <span class="text-muted">تحسين وحفظ الصور والوسائط</span>
+                    } @else if (importStage() === 'processing') {
+                      <i class="bi bi-hourglass-split text-primary animate-spin"></i>
+                      <span>جاري معالجة وضغط وحفظ الصور والوسائط...</span>
+                    } @else if (importStage() === 'done') {
+                      <i class="bi bi-check-circle-fill text-success"></i>
+                      <span>تم تجهيز وحفظ <strong>{{ importSummary()?.mediaFilesCopied ?? 0 }}</strong> ملف وسائط</span>
+                    } @else {
+                      <i class="bi bi-dash-circle text-muted"></i>
+                      <span class="text-muted">لم يكتمل حفظ الوسائط</span>
+                    }
+                  </div>
+
+                  <div class="import-step">
+                    @if (importStage() === 'uploading') {
+                      <i class="bi bi-circle text-muted"></i>
+                      <span class="text-muted">حفظ الأقسام والمنتجات والإعدادات في قاعدة البيانات</span>
+                    } @else if (importStage() === 'processing') {
+                      <i class="bi bi-hourglass-split text-primary animate-spin"></i>
+                      <span>جاري حفظ الأقسام والمنتجات وتحديث الإعدادات...</span>
+                    } @else if (importStage() === 'done') {
+                      <i class="bi bi-check-circle-fill text-success"></i>
+                      <span>
+                        تم الحفظ بنجاح:
+                        @if (importSummary()?.categoriesImported != null) {
+                          <strong>{{ importSummary()?.categoriesImported }}</strong> قسم،
+                          <strong>{{ importSummary()?.productsImported }}</strong> منتج
+                        } @else {
+                          <strong>+{{ importSummary()?.categoriesCreated ?? 0 }}</strong> قسم جديد / <strong>{{ importSummary()?.categoriesUpdated ?? 0 }}</strong> محدّث،
+                          <strong>+{{ importSummary()?.productsCreated ?? 0 }}</strong> منتج جديد / <strong>{{ importSummary()?.productsUpdated ?? 0 }}</strong> محدّث
+                        }
+                      </span>
+                    } @else {
+                      <i class="bi bi-dash-circle text-muted"></i>
+                      <span class="text-muted">تم التراجع عن التغييرات لحماية البيانات</span>
+                    }
+                  </div>
                 </div>
               </div>
             }
