@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpEvent } from '@angular/common/http';
 import { ApiService } from './api.service';
 import {
   DashboardStats,
@@ -401,6 +401,18 @@ export class AdminService {
       ? `${this.api.baseUrl}/admin/tenants/${tenantId}/import?cleanFirst=${cleanFirst}`
       : `${this.api.baseUrl}/admin/store-package/import?cleanFirst=${cleanFirst}`;
     return this.http.post<any>(url, formData);
+  }
+
+  importStorePackageWithProgress(file: File, cleanFirst = false, tenantId?: string): Observable<HttpEvent<any>> {
+    const formData = new FormData();
+    formData.append('packageFile', file);
+    const url = tenantId
+      ? `${this.api.baseUrl}/admin/tenants/${tenantId}/import?cleanFirst=${cleanFirst}`
+      : `${this.api.baseUrl}/admin/store-package/import?cleanFirst=${cleanFirst}`;
+    return this.http.post<any>(url, formData, {
+      reportProgress: true,
+      observe: 'events'
+    });
   }
 
   reseedSampleData(): Observable<boolean> {

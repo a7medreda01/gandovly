@@ -752,6 +752,35 @@
 .settings-disclosure > summary { padding: 18px 22px; font-size: 1rem; font-weight: 700; color: #17334d; cursor: pointer; line-height: 1.6; }
 .settings-disclosure[open] > summary { border-bottom: 1px solid #e7ebf0; margin-bottom: 18px; }
 .settings-disclosure > :not(summary) { margin-inline: 22px; }
+.settings-disclosure > .w-100 { width: auto !important; max-width: 100%; }
+.settings-disclosure .btn { white-space: normal; text-align: center; line-height: 1.45; }
+.package-progress-box {
+  background: #f8fafc;
+  border: 1px solid #dbeafe;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.package-progress-track {
+  height: 10px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+.package-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2563eb, #3b82f6);
+  transition: width 0.2s ease;
+}
+.package-progress-fill.is-processing {
+  background: linear-gradient(90deg, #2563eb, #10b981, #2563eb);
+  background-size: 200% 100%;
+  animation: package-progress-shimmer 1.4s linear infinite;
+}
+@keyframes package-progress-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
 .settings-disclosure > :last-child { margin-bottom: 22px; }
 .settings-disclosure > summary:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -3px; }
 .settings-page .section-title, .settings-page .card-title { font-size: 1.05rem; line-height: 1.7; }

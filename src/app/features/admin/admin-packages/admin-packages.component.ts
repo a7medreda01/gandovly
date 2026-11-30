@@ -1,5 +1,6 @@
 import { ActivatedRoute } from '@angular/router';
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { HttpEventType } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../../core/services/api.service';
@@ -24,6 +25,8 @@ export class AdminPackagesComponent implements OnInit {
   isLoading = signal<boolean>(false);
   isExporting = signal<boolean>(false);
   isImporting = signal<boolean>(false);
+  importProgress = signal<number>(0);
+  importStage = signal<'idle' | 'uploading' | 'processing'>('idle');
   isReseeding = signal<boolean>(false);
   cleanBeforeImport = signal<boolean>(false);
   showGuideModal = signal<boolean>(false);
@@ -99,21 +102,39 @@ export class AdminPackagesComponent implements OnInit {
     }
 
     this.isImporting.set(true);
+    this.importProgress.set(0);
+    this.importStage.set('uploading');
     this.toast.info('جاري رفع واستيراد حزمة المتجر وتوزيع الصور في قاعدة البيانات...');
 
-    this.adminService.importStorePackage(file, clean, this.selectedTenantId).subscribe({
-      next: res => {
-        this.isImporting.set(false);
-        input.value = '';
-        if (res && res.success) {
-          this.toast.success(res.message || 'تم استيراد حزمة المتجر وتطبيقها بنجاح!');
-          this.loadStats();
-        } else {
-          this.toast.error(res?.message || 'فشل استيراد الحزمة.');
+    this.adminService.importStorePackageWithProgress(file, clean, this.selectedTenantId).subscribe({
+      next: event => {
+        if (event.type === HttpEventType.UploadProgress) {
+          const total = event.total || file.size || 1;
+          const pct = Math.min(100, Math.round((100 * event.loaded) / total));
+          this.importProgress.set(pct);
+          if (pct >= 100) {
+            this.importStage.set('processing');
+          }
+          return;
+        }
+        if (event.type === HttpEventType.Response) {
+          const res = event.body;
+          this.isImporting.set(false);
+          this.importProgress.set(0);
+          this.importStage.set('idle');
+          input.value = '';
+          if (res && res.success) {
+            this.toast.success(res.message || 'تم استيراد حزمة المتجر وتطبيقها بنجاح!');
+            this.loadStats();
+          } else {
+            this.toast.error(res?.message || 'فشل استيراد الحزمة.');
+          }
         }
       },
       error: err => {
         this.isImporting.set(false);
+        this.importProgress.set(0);
+        this.importStage.set('idle');
         input.value = '';
         this.toast.error('حدث خطأ أثناء استيراد الحزمة: ' + (err?.error?.message || err.message));
         console.error(err);

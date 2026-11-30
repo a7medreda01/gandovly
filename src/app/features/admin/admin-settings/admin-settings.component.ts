@@ -4,7 +4,7 @@ import { ChangeDetectorRef } from '@angular/core';
 import { CommerceService } from '../../../core/services/commerce.service';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpEventType } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -389,6 +389,8 @@ export class AdminSettingsComponent implements OnInit {
   packageStats = signal<any>(null);
   isExporting = signal<boolean>(false);
   isImporting = signal<boolean>(false);
+  importProgress = signal<number>(0);
+  importStage = signal<'idle' | 'uploading' | 'processing'>('idle');
   cleanBeforeImport = signal<boolean>(false);
   isReseeding = signal<boolean>(false);
 
@@ -954,22 +956,40 @@ export class AdminSettingsComponent implements OnInit {
     }
 
     this.isImporting.set(true);
+    this.importProgress.set(0);
+    this.importStage.set('uploading');
     this.toast.info('جاري رفع واستيراد حزمة المتجر وتوزيع الصور في قاعدة البيانات...');
 
-    this.adminService.importStorePackage(file, clean).subscribe({
-      next: res => {
-        this.isImporting.set(false);
-        input.value = '';
-        if (res && res.success) {
-          this.toast.success(res.message || 'تم استيراد حزمة المتجر بنجاح!');
-          this.loadSettings();
-          this.loadPackageStats();
-        } else {
-          this.toast.error(res?.message || 'فشل استيراد الحزمة.');
+    this.adminService.importStorePackageWithProgress(file, clean).subscribe({
+      next: event => {
+        if (event.type === HttpEventType.UploadProgress) {
+          const total = event.total || file.size || 1;
+          const pct = Math.min(100, Math.round((100 * event.loaded) / total));
+          this.importProgress.set(pct);
+          if (pct >= 100) {
+            this.importStage.set('processing');
+          }
+          return;
+        }
+        if (event.type === HttpEventType.Response) {
+          const res = event.body;
+          this.isImporting.set(false);
+          this.importProgress.set(0);
+          this.importStage.set('idle');
+          input.value = '';
+          if (res && res.success) {
+            this.toast.success(res.message || 'تم استيراد حزمة المتجر بنجاح!');
+            this.loadSettings();
+            this.loadPackageStats();
+          } else {
+            this.toast.error(res?.message || 'فشل استيراد الحزمة.');
+          }
         }
       },
       error: err => {
         this.isImporting.set(false);
+        this.importProgress.set(0);
+        this.importStage.set('idle');
         input.value = '';
         this.toast.error('حدث خطأ أثناء استيراد الحزمة: ' + (err?.error?.message || err.message));
         console.error(err);

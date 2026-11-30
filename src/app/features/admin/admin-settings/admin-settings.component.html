@@ -2231,24 +2231,56 @@
             </ul>
           </div>
 
-          <label
-            class="btn w-100 py-3 fw-bold shadow-sm d-flex align-items-center justify-content-center cursor-pointer"
-            style="background: #2563EB; color: #fff; border-radius: 12px; font-size: 1.05rem;"
-            [class.disabled]="isImporting()"
-          >
+          <div class="d-grid">
+            <label
+              class="btn py-3 px-3 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2 cursor-pointer"
+              style="background: #2563EB; color: #fff; border-radius: 12px; font-size: 1rem;"
+              [class.disabled]="isImporting()"
+            >
+              @if (isImporting()) {
+                <i class="bi bi-hourglass-split animate-spin"></i>
+                <span>
+                  @if (importStage() === 'uploading') {
+                    جاري رفع الحزمة... {{ importProgress() }}%
+                  } @else {
+                    اكتمل الرفع (100%) — جاري فك الضغط وتطبيق البيانات...
+                  }
+                </span>
+              } @else {
+                <i class="bi bi-file-earmark-zip"></i>
+                <span>اختر ملف الحزمة (.ZIP) وابدأ الزرع</span>
+              }
+              <input
+                type="file"
+                accept=".zip"
+                class="d-none"
+                (change)="onImportPackage($event)"
+                [disabled]="isImporting()"
+              />
+            </label>
+
             @if (isImporting()) {
-              <i class="bi bi-hourglass-split me-2 animate-spin"></i> جاري استيراد الحزمة وتطبيقها...
-            } @else {
-              <i class="bi bi-file-earmark-zip me-2"></i> اختر ملف الحزمة (.ZIP) وابدأ الزرع
+              <div class="package-progress-box mt-3">
+                <div class="d-flex justify-content-between align-items-center small mb-2 gap-2">
+                  <span class="fw-bold text-dark">
+                    @if (importStage() === 'uploading') {
+                      جاري رفع الملف إلى الخادم...
+                    } @else {
+                      جاري معالجة الصور والبيانات في قاعدة البيانات...
+                    }
+                  </span>
+                  <span class="badge bg-primary rounded-pill">{{ importProgress() }}%</span>
+                </div>
+                <div class="package-progress-track">
+                  <div
+                    class="package-progress-fill"
+                    [class.is-processing]="importStage() === 'processing'"
+                    [style.width.%]="importProgress()"
+                  ></div>
+                </div>
+              </div>
             }
-            <input
-              type="file"
-              accept=".zip"
-              class="d-none"
-              (change)="onImportPackage($event)"
-              [disabled]="isImporting()"
-            />
-          </label>
+          </div>
           <p class="text-muted mt-3 mb-0 small"><i class="bi bi-info-circle me-1"></i> لحماية بيانات المتجر، إعادة التهيئة المدمرة غير متاحة. الحزم تحافظ على أعلى معايير أمان البيانات وعزل المستأجرين (Tenant Isolation).</p>
         </details>
       </div>
