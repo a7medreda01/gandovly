@@ -278,7 +278,7 @@ export class AdminCatalogComponent implements OnInit {
       return this.allCommerceModes;
     }
 
-    if (preset === 'furniture') {
+    if (preset === 'furniture' || preset === 'homeware') {
       return this.allCommerceModes.filter(m => ['Physical', 'Booking', 'Vehicle', 'Digital', 'Subscription'].includes(m.id));
     }
     if (preset === 'clothing' || preset === 'shoes') {
@@ -318,6 +318,9 @@ export class AdminCatalogComponent implements OnInit {
 
     if (preset === 'furniture') {
       return ['الأبعاد (العرض × الارتفاع × العمق)', 'نوع الخشب والخامة', 'فترة الضمان', 'الاستخدام (داخلي/خارجي)', 'بلد الصنع', 'الوزن التقريبي'];
+    }
+    if (preset === 'homeware') {
+      return ['الخامة', 'السعة / المقاس', 'عدد القطع', 'فترة الضمان', 'بلد المنشأ', 'آمن لغسالة الأطباق / الميكروويف'];
     }
     if (preset === 'clothing') {
       return ['الخامة', 'القصة / الموديل', 'تعليمات الغسيل والعناية', 'الموسم', 'بلد الصنع'];

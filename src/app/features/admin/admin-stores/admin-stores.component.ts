@@ -72,6 +72,7 @@ export class AdminStoresComponent implements OnInit {
   activityPresetList = [
     { id: 'all', name: 'متجر شامل — يضم كافة المجالات والخيارات (افتراضي)', domain: 'GeneralRetail' as StoreTenant['businessDomain'], icon: 'bi-grid-fill', desc: 'كل الأقسام والمواصفات والأدوات متاحة بدون قيود' },
     { id: 'furniture', name: 'أثاث وديكور ومفروشات', domain: 'GeneralRetail' as StoreTenant['businessDomain'], icon: 'bi-shop-window', desc: 'أطقم جلوس، غرف نوم، معاينات وخطط تقسيط' },
+    { id: 'homeware', name: 'أدوات منزلية ومستلزمات المطبخ', domain: 'GeneralRetail' as StoreTenant['businessDomain'], icon: 'bi-cup-hot-fill', desc: 'أواني، أدوات مطبخ، تنظيم، ومستلزمات منزلية' },
     { id: 'clothing', name: 'ملابس وأزياء', domain: 'GeneralRetail' as StoreTenant['businessDomain'], icon: 'bi-tag-fill', desc: 'مقاسات وألوان، خامات، وتوجيهات الغسيل' },
     { id: 'shoes', name: 'أحذية وحقائب وشنط', domain: 'GeneralRetail' as StoreTenant['businessDomain'], icon: 'bi-bag-fill', desc: 'مقاسات، خامات، واستخدامات' },
     { id: 'pharmacy', name: 'صيدلية ومستحضرات طبية', domain: 'Pharmacy' as StoreTenant['businessDomain'], icon: 'bi-capsule', desc: 'مراجعة روشتات، مادة فعالة، وتواريخ صلاحية' },
