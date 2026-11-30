@@ -84,6 +84,9 @@
                     <span class="level-pill micro"><i class="bi bi-bullseye me-1"></i> أصغر حلقة</span>
                   }
                   <strong class="zone-title-main">{{ zone.name }}</strong>
+                  @if (zone.nameEn) {
+                    <span class="text-muted small">({{ zone.nameEn }})</span>
+                  }
                 </div>
                 <div class="text-muted small mt-1">{{ zone.city }}</div>
               </td>
@@ -195,14 +198,19 @@
           <div class="modal-section-box">
             <span class="section-legend"><i class="bi bi-geo-alt-fill me-1 text-primary"></i> بيانات المنطقة الجغرافية</span>
             <div class="form-grid-2">
-              <div class="form-group flex-2">
-                <label>اسم المنطقة *</label>
+              <div class="form-group flex-1">
+                <label>اسم المنطقة (عربي) *</label>
                 <input type="text" class="form-control" placeholder="مثال: كعابيش، الطوابق، فيصل..." [(ngModel)]="zoneForm.name" />
               </div>
               <div class="form-group flex-1">
-                <label>المدينة / المحافظة *</label>
-                <input type="text" class="form-control" [(ngModel)]="zoneForm.city" />
+                <label>اسم المنطقة بالإنجليزية (اختياري)</label>
+                <input type="text" class="form-control" dir="ltr" placeholder="e.g. Cairo, Giza, Faisal..." [(ngModel)]="zoneForm.nameEn" />
               </div>
+            </div>
+
+            <div class="form-group mt-2">
+              <label>المدينة / المحافظة *</label>
+              <input type="text" class="form-control" [(ngModel)]="zoneForm.city" />
             </div>
 
             <div class="form-grid-2 mt-2">

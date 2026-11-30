@@ -281,7 +281,7 @@ export class CheckoutComponent implements OnInit {
           this.isResolvingZone.set(false);
           if (res.matchFound && res.resolvedZone) {
             this.selectedZoneId = res.resolvedZone.id;
-            this.resolvedZoneName.set(res.resolvedZone.name);
+            this.resolvedZoneName.set(this.languageService.getLocalizedName({ nameAr: res.resolvedZone.name, nameEn: res.resolvedZone.nameEn }));
             this.district = res.resolvedZone.name;
             this.zoneResolutionMessage.set(res.message);
             this.fetchQuote();

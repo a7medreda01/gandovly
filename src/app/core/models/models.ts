@@ -351,6 +351,7 @@ export type ZoneLevel = 'Macro' | 'Sub' | 'Micro';
 export interface DeliveryZone {
   id: number;
   name: string;
+  nameEn?: string;
   city: string;
   parentZoneId?: number;
   parentZoneName?: string;

@@ -149,6 +149,33 @@ export class LanguageService {
     return this.text(s.activePromotionBanner, en);
   }
 
+  getPickupWorkingHours(): string {
+    const raw = this.settingsService.settings().pickupWorkingHours || '';
+    if (this.currentLang() === 'en') {
+      if (!raw.trim()) return 'Daily from 8:00 AM to 11:00 PM';
+      return raw
+        .replace(/يومياً|يوميا/g, 'Daily')
+        .replace(/(^|\s)من(?=\s)/g, '$1From')
+        .replace(/(^|\s)(حتى|إلى|الي)(?=\s)/g, '$1to')
+        .replace(/(\d)\s*(صباحاً|صباحا|ص)(?=\s|$)/g, '$1 AM')
+        .replace(/(\d)\s*(مساءً|مساء|م)(?=\s|$)/g, '$1 PM')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+    return raw || 'يومياً من 8:00 ص حتى 11:00 م';
+  }
+
+  getPickupInstructions(): string {
+    const raw = this.settingsService.settings().pickupInstructions || '';
+    if (this.currentLang() === 'en') {
+      if (!raw.trim() || raw.trim() === 'يرجى إحضار رقم الطلب عند الاستلام') {
+        return 'Please bring your order number at pickup';
+      }
+      return raw;
+    }
+    return raw || 'يرجى إحضار رقم الطلب عند الاستلام';
+  }
+
   getWeightUnit(grams?: number): string {
     if (this.currentLang() === 'en') {
       return (grams && grams < 1000) ? 'g' : 'kg';

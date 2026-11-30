@@ -73,7 +73,7 @@
       <!-- Col 3: Address & Working Hours -->
       <div class="footer-info-box">
         @if (languageService.getStoreAddress()) { <p class="info-item"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> {{ languageService.getStoreAddress() }}</p> }
-        @if (settingsService.settings().pickupWorkingHours) { <p class="info-item"><i class="bi bi-clock" aria-hidden="true"></i> {{ settingsService.settings().pickupWorkingHours }}</p> }
+        @if (settingsService.settings().pickupWorkingHours) { <p class="info-item"><i class="bi bi-clock" aria-hidden="true"></i> {{ languageService.getPickupWorkingHours() }}</p> }
       </div>
     </div>
 

@@ -13,10 +13,12 @@ import {
 import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { SettingsService } from '../../../core/services/settings.service';
+import { LanguageService } from '../../../core/services/language.service';
 
 export interface CountryInfo {
   code: string;        // e.g. 'SA'
   nameAr: string;      // e.g. 'المملكة العربية السعودية'
+  nameEn: string;      // e.g. 'Saudi Arabia'
   shortNameAr: string; // e.g. 'السعودية'
   dialCode: string;    // e.g. '+966'
   flag: string;        // e.g. '🇸🇦'
@@ -30,6 +32,7 @@ export const COUNTRIES_LIST: CountryInfo[] = [
   {
     code: 'SA',
     nameAr: 'المملكة العربية السعودية',
+    nameEn: 'Saudi Arabia',
     shortNameAr: 'السعودية',
     dialCode: '+966',
     flag: '🇸🇦',
@@ -41,6 +44,7 @@ export const COUNTRIES_LIST: CountryInfo[] = [
   {
     code: 'AE',
     nameAr: 'الإمارات العربية المتحدة',
+    nameEn: 'United Arab Emirates',
     shortNameAr: 'الإمارات',
     dialCode: '+971',
     flag: '🇦🇪',
@@ -52,6 +56,7 @@ export const COUNTRIES_LIST: CountryInfo[] = [
   {
     code: 'KW',
     nameAr: 'دولة الكويت',
+    nameEn: 'Kuwait',
     shortNameAr: 'الكويت',
     dialCode: '+965',
     flag: '🇰🇼',
@@ -63,6 +68,7 @@ export const COUNTRIES_LIST: CountryInfo[] = [
   {
     code: 'BH',
     nameAr: 'مملكة البحرين',
+    nameEn: 'Bahrain',
     shortNameAr: 'البحرين',
     dialCode: '+973',
     flag: '🇧🇭',
@@ -74,6 +80,7 @@ export const COUNTRIES_LIST: CountryInfo[] = [
   {
     code: 'OM',
     nameAr: 'سلطنة عُمان',
+    nameEn: 'Oman',
     shortNameAr: 'عُمان',
     dialCode: '+968',
     flag: '🇴🇲',
@@ -85,6 +92,7 @@ export const COUNTRIES_LIST: CountryInfo[] = [
   {
     code: 'QA',
     nameAr: 'دولة قطر',
+    nameEn: 'Qatar',
     shortNameAr: 'قطر',
     dialCode: '+974',
     flag: '🇶🇦',
@@ -96,6 +104,7 @@ export const COUNTRIES_LIST: CountryInfo[] = [
   {
     code: 'EG',
     nameAr: 'جمهورية مصر العربية',
+    nameEn: 'Egypt',
     shortNameAr: 'مصر',
     dialCode: '+20',
     flag: '🇪🇬',
@@ -107,6 +116,7 @@ export const COUNTRIES_LIST: CountryInfo[] = [
   {
     code: 'JO',
     nameAr: 'المملكة الأردنية الهاشمية',
+    nameEn: 'Jordan',
     shortNameAr: 'الأردن',
     dialCode: '+962',
     flag: '🇯🇴',
@@ -118,6 +128,7 @@ export const COUNTRIES_LIST: CountryInfo[] = [
   {
     code: 'IQ',
     nameAr: 'جمهورية العراق',
+    nameEn: 'Iraq',
     shortNameAr: 'العراق',
     dialCode: '+964',
     flag: '🇮🇶',
@@ -129,6 +140,7 @@ export const COUNTRIES_LIST: CountryInfo[] = [
   {
     code: 'YE',
     nameAr: 'الجمهورية اليمنية',
+    nameEn: 'Yemen',
     shortNameAr: 'اليمن',
     dialCode: '+967',
     flag: '🇾🇪',
@@ -140,6 +152,7 @@ export const COUNTRIES_LIST: CountryInfo[] = [
   {
     code: 'LB',
     nameAr: 'الجمهورية اللبنانية',
+    nameEn: 'Lebanon',
     shortNameAr: 'لبنان',
     dialCode: '+961',
     flag: '🇱🇧',
@@ -151,6 +164,7 @@ export const COUNTRIES_LIST: CountryInfo[] = [
   {
     code: 'SY',
     nameAr: 'الجمهورية العربية السورية',
+    nameEn: 'Syria',
     shortNameAr: 'سوريا',
     dialCode: '+963',
     flag: '🇸🇾',
@@ -162,6 +176,7 @@ export const COUNTRIES_LIST: CountryInfo[] = [
   {
     code: 'SD',
     nameAr: 'جمهورية السودان',
+    nameEn: 'Sudan',
     shortNameAr: 'السودان',
     dialCode: '+249',
     flag: '🇸🇩',
@@ -173,6 +188,7 @@ export const COUNTRIES_LIST: CountryInfo[] = [
   {
     code: 'TN',
     nameAr: 'الجمهورية التونسية',
+    nameEn: 'Tunisia',
     shortNameAr: 'تونس',
     dialCode: '+216',
     flag: '🇹🇳',
@@ -184,6 +200,7 @@ export const COUNTRIES_LIST: CountryInfo[] = [
   {
     code: 'DZ',
     nameAr: 'الجمهورية الجزائرية',
+    nameEn: 'Algeria',
     shortNameAr: 'الجزائر',
     dialCode: '+213',
     flag: '🇩🇿',
@@ -195,6 +212,7 @@ export const COUNTRIES_LIST: CountryInfo[] = [
   {
     code: 'MA',
     nameAr: 'المملكة المغربية',
+    nameEn: 'Morocco',
     shortNameAr: 'المغرب',
     dialCode: '+212',
     flag: '🇲🇦',
@@ -206,6 +224,7 @@ export const COUNTRIES_LIST: CountryInfo[] = [
   {
     code: 'LY',
     nameAr: 'دولة ليبيا',
+    nameEn: 'Libya',
     shortNameAr: 'ليبيا',
     dialCode: '+218',
     flag: '🇱🇾',
@@ -217,6 +236,7 @@ export const COUNTRIES_LIST: CountryInfo[] = [
   {
     code: 'PS',
     nameAr: 'دولة فلسطين',
+    nameEn: 'Palestine',
     shortNameAr: 'فلسطين',
     dialCode: '+970',
     flag: '🇵🇸',
@@ -228,6 +248,7 @@ export const COUNTRIES_LIST: CountryInfo[] = [
   {
     code: 'TR',
     nameAr: 'الجمهورية التركية',
+    nameEn: 'Turkey',
     shortNameAr: 'تركيا',
     dialCode: '+90',
     flag: '🇹🇷',
@@ -239,6 +260,7 @@ export const COUNTRIES_LIST: CountryInfo[] = [
   {
     code: 'GB',
     nameAr: 'المملكة المتحدة',
+    nameEn: 'United Kingdom',
     shortNameAr: 'بريطانيا',
     dialCode: '+44',
     flag: '🇬🇧',
@@ -250,6 +272,7 @@ export const COUNTRIES_LIST: CountryInfo[] = [
   {
     code: 'US',
     nameAr: 'الولايات المتحدة الأمريكية',
+    nameEn: 'United States',
     shortNameAr: 'أمريكا',
     dialCode: '+1',
     flag: '🇺🇸',
@@ -280,12 +303,12 @@ export const COUNTRIES_LIST: CountryInfo[] = [
         (click)="toggleDropdown($event)"
         [disabled]="disabled"
         [attr.aria-expanded]="isOpen"
-        title="اختر الدولة وكود الاتصال"
+        [title]="languageService.text('اختر الدولة وكود الاتصال', 'Select country and dial code')"
       >
         <span class="flag-visual">
           <img
             [src]="'https://flagcdn.com/w40/' + selectedCountry.code.toLowerCase() + '.png'"
-            [alt]="selectedCountry.nameAr"
+            [alt]="getCountryName(selectedCountry)"
             class="flag-img"
             loading="lazy"
             (error)="onFlagError($event)"
@@ -324,7 +347,7 @@ export const COUNTRIES_LIST: CountryInfo[] = [
           type="button"
           class="btn-clear-digits"
           (click)="clearNumber($event)"
-          title="مسح الرقم"
+          [title]="languageService.text('مسح الرقم', 'Clear number')"
           tabindex="-1"
         >
           <i class="bi bi-x-circle-fill"></i>
@@ -339,10 +362,10 @@ export const COUNTRIES_LIST: CountryInfo[] = [
 
             <div class="picker-header">
               <div class="picker-header-text">
-                <h4 class="picker-title">اختر الدولة أو كود الاتصال</h4>
-                <p class="picker-desc">حدد رمز دولتك لإدخال وتأكيد رقم الهاتف بنجاح</p>
+                <h4 class="picker-title">{{ languageService.text('اختر الدولة أو كود الاتصال', 'Select Country or Dial Code') }}</h4>
+                <p class="picker-desc">{{ languageService.text('حدد رمز دولتك لإدخال وتأكيد رقم الهاتف بنجاح', 'Choose your country code to enter and verify your phone number') }}</p>
               </div>
-              <button type="button" class="btn-picker-close" (click)="isOpen = false" aria-label="إغلاق">
+              <button type="button" class="btn-picker-close" (click)="isOpen = false" [attr.aria-label]="languageService.text('إغلاق', 'Close')">
                 <i class="bi bi-x-lg"></i>
               </button>
             </div>
@@ -354,7 +377,7 @@ export const COUNTRIES_LIST: CountryInfo[] = [
                 #searchInputRef
                 type="text"
                 class="picker-search-input"
-                placeholder="ابحث بالاسم أو الرمز (+20، مصر، السعودية)..."
+                [placeholder]="languageService.text('ابحث بالاسم أو الرمز (+20، مصر، السعودية)...', 'Search by name or code (+20, Egypt, Saudi)...')"
                 [(ngModel)]="searchQuery"
                 (click)="$event.stopPropagation()"
               />
@@ -363,7 +386,7 @@ export const COUNTRIES_LIST: CountryInfo[] = [
                   type="button"
                   class="btn-clear-search"
                   (click)="searchQuery = ''; searchInputRef.focus()"
-                  title="مسح البحث"
+                  [title]="languageService.text('مسح البحث', 'Clear search')"
                 >
                   <i class="bi bi-x-circle-fill"></i>
                 </button>
@@ -383,7 +406,7 @@ export const COUNTRIES_LIST: CountryInfo[] = [
                     <span class="flag-visual">
                       <img
                         [src]="'https://flagcdn.com/w40/' + country.code.toLowerCase() + '.png'"
-                        [alt]="country.nameAr"
+                        [alt]="getCountryName(country)"
                         class="flag-img"
                         loading="lazy"
                         (error)="onFlagError($event)"
@@ -391,8 +414,8 @@ export const COUNTRIES_LIST: CountryInfo[] = [
                       <span class="flag-fallback">{{ country.flag }}</span>
                     </span>
                     <div class="country-names-col">
-                      <span class="country-name-txt">{{ country.nameAr }}</span>
-                      <span class="country-sample-txt" dir="ltr">مثال: {{ country.sampleDigits }}</span>
+                      <span class="country-name-txt">{{ getCountryName(country) }}</span>
+                      <span class="country-sample-txt" dir="ltr">{{ languageService.text('مثال:', 'e.g.:') }} {{ country.sampleDigits }}</span>
                     </div>
                   </div>
 
@@ -410,8 +433,8 @@ export const COUNTRIES_LIST: CountryInfo[] = [
                   <div class="empty-icon-circle">
                     <i class="bi bi-search"></i>
                   </div>
-                  <h5 class="empty-title">لم يتم العثور على دولة مطابقة</h5>
-                  <p class="empty-desc">تأكد من كتابة اسم الدولة أو كود الاتصال بشكل صحيح</p>
+                  <h5 class="empty-title">{{ languageService.text('لم يتم العثور على دولة مطابقة', 'No matching country found') }}</h5>
+                  <p class="empty-desc">{{ languageService.text('تأكد من كتابة اسم الدولة أو كود الاتصال بشكل صحيح', 'Please check the country name or dial code') }}</p>
                 </div>
               }
             </div>
@@ -964,6 +987,11 @@ export class PhoneInputComponent implements ControlValueAccessor, OnInit {
   @ViewChild('searchInputRef') searchInputRef?: ElementRef<HTMLInputElement>;
 
   private readonly settingsService = inject(SettingsService, { optional: true });
+  readonly languageService = inject(LanguageService);
+
+  getCountryName(country: CountryInfo): string {
+    return this.languageService.currentLang() === 'en' ? country.nameEn : country.nameAr;
+  }
 
   countries: CountryInfo[] = COUNTRIES_LIST;
   selectedCountry: CountryInfo = COUNTRIES_LIST[1]; // Default
@@ -997,6 +1025,7 @@ export class PhoneInputComponent implements ControlValueAccessor, OnInit {
     const cleanQ = q.replace('+', '');
     return this.countries.filter(c =>
       c.nameAr.toLowerCase().includes(q) ||
+      c.nameEn.toLowerCase().includes(q) ||
       c.shortNameAr.toLowerCase().includes(q) ||
       c.code.toLowerCase().includes(q) ||
       c.dialCode.toLowerCase().includes(q) ||

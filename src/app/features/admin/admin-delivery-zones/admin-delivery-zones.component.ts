@@ -34,6 +34,7 @@ export class AdminDeliveryZonesComponent implements OnInit {
     if (!q) return list;
     return list.filter(z =>
       (z.name && z.name.toLowerCase().includes(q)) ||
+      (z.nameEn && z.nameEn.toLowerCase().includes(q)) ||
       (z.city && z.city.toLowerCase().includes(q)) ||
       (z.parentZoneName && z.parentZoneName.toLowerCase().includes(q)) ||
       (z.neighborhoodKeywords && z.neighborhoodKeywords.toLowerCase().includes(q))
@@ -46,6 +47,7 @@ export class AdminDeliveryZonesComponent implements OnInit {
   zoneForm = {
     id: 0,
     name: '',
+    nameEn: '',
     city: '',
     parentZoneId: null as number | null,
     level: 'Sub' as 'Macro' | 'Sub' | 'Micro',
@@ -115,6 +117,7 @@ export class AdminDeliveryZonesComponent implements OnInit {
     this.zoneForm = {
       id: 0,
       name: '',
+      nameEn: '',
       city: this.settingsService.settings().city || '',
       parentZoneId: null,
       level: 'Micro',
@@ -133,6 +136,7 @@ export class AdminDeliveryZonesComponent implements OnInit {
     this.zoneForm = {
       id: zone.id,
       name: zone.name,
+      nameEn: zone.nameEn || '',
       city: zone.city,
       parentZoneId: zone.parentZoneId || null,
       level: zone.level || 'Sub',

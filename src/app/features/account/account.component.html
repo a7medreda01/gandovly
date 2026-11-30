@@ -413,7 +413,7 @@
                 (ngModelChange)="onZoneSelected($event)"
               >
                 @for (zone of deliveryZones(); track zone.id) {
-                  <option [value]="zone.id">{{ zone.name }}</option>
+                  <option [value]="zone.id">{{ languageService.getLocalizedName({ nameAr: zone.name, nameEn: zone.nameEn }) }}</option>
                 }
               </select>
             </div>

@@ -100,8 +100,8 @@
               </div>
             </div>
             <div class="pickup-notes-list small text-muted mt-1.5 d-flex flex-column gap-1">
-              <div><i class="bi bi-clock-fill text-primary me-1"></i> {{ settingsService.settings().pickupWorkingHours || languageService.text('يومياً من 8:00 ص حتى 11:00 م', 'Daily from 8:00 AM to 11:00 PM') }}</div>
-              <div><i class="bi bi-info-circle-fill text-info me-1"></i> {{ settingsService.settings().pickupInstructions || languageService.text('يرجى إحضار رقم الطلب عند الاستلام', 'Please bring your order number at pickup') }}</div>
+              <div><i class="bi bi-clock-fill text-primary me-1"></i> {{ languageService.getPickupWorkingHours() }}</div>
+              <div><i class="bi bi-info-circle-fill text-info me-1"></i> {{ languageService.getPickupInstructions() }}</div>
               @if (settingsService.settings().phone) {
                 <div><i class="bi bi-telephone-fill text-success me-1"></i> {{ languageService.text('هاتف الفرع:', 'Branch Phone:') }} <span dir="ltr" class="fw-bold text-dark">{{ settingsService.settings().phone }}</span></div>
               }
@@ -148,7 +148,7 @@
               >
                 @for (zone of deliveryZones(); track zone.id) {
                   <option [value]="zone.id">
-                    {{ zone.name }} ({{ languageService.text('رسوم التوصيل:', 'Delivery Fee:') }} {{ zone.deliveryFee }} {{ currencySymbol }})
+                    {{ languageService.getLocalizedName({ nameAr: zone.name, nameEn: zone.nameEn }) }} ({{ languageService.text('رسوم التوصيل:', 'Delivery Fee:') }} {{ zone.deliveryFee }} {{ currencySymbol }})
                   </option>
                 }
               </select>
