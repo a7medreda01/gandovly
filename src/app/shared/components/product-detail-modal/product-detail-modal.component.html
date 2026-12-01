@@ -650,9 +650,6 @@
           <!-- Structured Specs Key-Value Table Grid -->
           @if (parsedKeySpecs.length > 0) {
             <div class="specs-section-block">
-              <h4 class="specs-block-heading">
-                <i class="bi bi-sliders text-primary me-1"></i> البيانات الفنية والمقاييس المعتمدة:
-              </h4>
               <div class="specs-keyvalue-grid">
                 @for (spec of parsedKeySpecs; track spec.label) {
                   <div class="spec-kv-item">
@@ -670,19 +667,10 @@
           <!-- Full Product Overview & Description -->
           <div class="specs-section-block">
             <h4 class="specs-block-heading">
-              <i class="bi bi-text-paragraph text-primary me-1"></i> التفاصيل والشرح الفني:
+              <i class="bi bi-text-paragraph text-primary me-1"></i> {{ languageService.text('الوصف', 'Description') }}:
             </h4>
             <div class="specs-narrative-box">
-              <p class="specs-narrative-p">{{ product.description }}</p>
-            </div>
-          </div>
-
-          <!-- Quality Guarantee & Standards -->
-          <div class="specs-safety-cert-box">
-            <i class="bi bi-shield-check-fill text-success fs-2 me-2"></i>
-            <div>
-              <strong class="d-block text-dark">ضمان الجودة والمطابقة القياسية</strong>
-              <small class="text-muted">منتجات أصلية معتمدة ومحفوظة وفق أعلى معايير الجودة والسلامة والتخزين السليم.</small>
+              <p class="specs-narrative-p">{{ languageService.getLocalizedDesc(product) || product.description }}</p>
             </div>
           </div>
         </div>
@@ -690,7 +678,7 @@
         <!-- Footer -->
         <div class="specs-dialog-footer">
           <button type="button" class="btn-specs-done" (click)="closeSpecsModal($event)">
-            <i class="bi bi-check2 me-1"></i> حسناً، إغلاق المواصفات
+            <i class="bi bi-check2 me-1"></i> {{ languageService.text('إغلاق', 'Close') }}
           </button>
         </div>
       </div>

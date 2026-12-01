@@ -99,8 +99,14 @@ export class ProductDetailModalComponent implements OnInit, OnChanges, OnDestroy
   }
 
   get hasLongDescription(): boolean {
-    const clean = (this.product?.description || '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
-    return clean.length > 220 || this.parsedKeySpecs.length > 0;
+    const clean = (this.languageService.getLocalizedDesc(this.product) || this.product?.description || '')
+      .replace(/&nbsp;/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const meaningfulSpecs = this.parsedKeySpecs.filter(
+      s => !(s.label === this.languageService.text('حالة القطعة', 'Condition') && s.value === this.languageService.text('جديد أصلي', 'Original New'))
+    );
+    return clean.length > 220 || meaningfulSpecs.length > 0;
   }
 
   get previewDescription(): string {
