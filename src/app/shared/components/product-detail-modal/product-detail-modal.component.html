@@ -174,7 +174,9 @@
             {{ previewDescription }}
           </p>
 
-          <button type="button" class="btn-view-more-specs" (click)="openSpecsModal($event)">{{ languageService.text('عرض المزيد', 'View more') }} <i class="bi bi-arrow-left" aria-hidden="true"></i></button>
+          @if (hasLongDescription) {
+            <button type="button" class="btn-view-more-specs" (click)="openSpecsModal($event)">{{ languageService.text('عرض المزيد', 'View more') }} <i class="bi bi-arrow-left" aria-hidden="true"></i></button>
+          }
         </div>
       } @else if (isWaitingForDetails) {
         <div class="product-specs-written-card specs-skeleton-card" aria-hidden="true">

@@ -98,6 +98,11 @@ export class ProductDetailModalComponent implements OnInit, OnChanges, OnDestroy
     return this.multiSelectedModifiers.filter(m => group.options?.some(o => o.id === m.id)).length;
   }
 
+  get hasLongDescription(): boolean {
+    const clean = (this.product?.description || '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+    return clean.length > 220 || this.parsedKeySpecs.length > 0;
+  }
+
   get previewDescription(): string {
     if (!this.product.description) return '';
     let text = this.product.description
