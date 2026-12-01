@@ -153,6 +153,7 @@ export interface StoreLayout {
     footerLogoWidth?: number;
     footerLogoHeight?: number;
     modalImageHeight?: number;
+    productPageImageHeight?: number;
     enableProductPageAnimations?: boolean;
     enableProductCardAnimations?: boolean;
     enableHomeSectionAnimations?: boolean;

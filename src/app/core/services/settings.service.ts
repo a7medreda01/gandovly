@@ -198,11 +198,17 @@ export class SettingsService {
     else root.style.removeProperty('--footer-logo-width');
     if (layout?.footerLogoHeight) root.style.setProperty('--footer-logo-height', layout.footerLogoHeight + 'px');
     else root.style.removeProperty('--footer-logo-height');
-    const modalImgH = Number(layout?.modalImageHeight);
+    const modalImgH = layout?.modalImageHeight !== undefined ? Number(layout.modalImageHeight) : 250;
     if (modalImgH > 0) {
       root.style.setProperty('--modal-image-height', modalImgH + 'px');
     } else {
       root.style.removeProperty('--modal-image-height');
+    }
+    const pageImgH = layout?.productPageImageHeight !== undefined ? Number(layout.productPageImageHeight) : 500;
+    if (pageImgH > 0) {
+      root.style.setProperty('--product-page-image-height', pageImgH + 'px');
+    } else {
+      root.style.removeProperty('--product-page-image-height');
     }
     const detailAspect = layout?.detailImageAspect;
     root.style.setProperty('--modal-image-aspect', detailAspect === 'portrait' ? '3 / 4' : detailAspect === 'landscape' ? '4 / 3' : detailAspect === 'auto' ? 'auto' : '1 / 1');
