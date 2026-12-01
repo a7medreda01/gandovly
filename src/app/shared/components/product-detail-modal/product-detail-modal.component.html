@@ -167,14 +167,20 @@
         </span>
       </div>
       <app-product-commerce [product]="product" [quantity]="piecesCount" (booking)="booking=$event"></app-product-commerce>
-      <!-- Written Specifications / Description Card with View More Action -->
+      <!-- Written Specifications / Description Card with Skeleton Reservation -->
       @if (product.description) {
         <div class="product-specs-written-card">
           <p class="specs-written-text">
             {{ previewDescription }}
           </p>
 
-<button type="button" class="btn-view-more-specs" (click)="openSpecsModal($event)">{{ languageService.text('عرض المزيد', 'View more') }} <i class="bi bi-arrow-left" aria-hidden="true"></i></button>
+          <button type="button" class="btn-view-more-specs" (click)="openSpecsModal($event)">{{ languageService.text('عرض المزيد', 'View more') }} <i class="bi bi-arrow-left" aria-hidden="true"></i></button>
+        </div>
+      } @else if (isWaitingForDetails) {
+        <div class="product-specs-written-card specs-skeleton-card" aria-hidden="true">
+          <div class="skeleton-line w-100"></div>
+          <div class="skeleton-line w-85"></div>
+          <div class="skeleton-line w-60"></div>
         </div>
       }
 

@@ -2,7 +2,7 @@ import { ProductCommerceComponent } from '../product-commerce/product-commerce.c
 import { MarketingPixelsService } from '../../../core/services/marketing-pixels.service';
 import { ProductVariant } from '../../../core/models/models';
 import { VariantPickerComponent } from '../variant-picker/variant-picker.component';
-import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -22,9 +22,12 @@ import { StoreDialogDirective } from '../../directives/store-dialog.directive';
   templateUrl: './product-detail-modal.component.html',
   styleUrl: './product-detail-modal.component.scss'
 })
-export class ProductDetailModalComponent implements OnInit {
+export class ProductDetailModalComponent implements OnInit, OnChanges, OnDestroy {
   @Input({ required: true }) product!: Product;
   @Output() closeModal = new EventEmitter<void>();
+
+  isWaitingForDetails = false;
+  private detailsSkeletonTimer?: ReturnType<typeof setTimeout>;
 
   private readonly router = inject(Router);
   private readonly cartService = inject(CartService);
@@ -153,6 +156,30 @@ export class ProductDetailModalComponent implements OnInit {
   closeSpecsModal(event?: Event) {
     if (event) event.stopPropagation();
     this.showSpecsModal = false;
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (!changes['product']) return;
+    if (changes['product'].firstChange) {
+      if (!this.product?.description) {
+        this.isWaitingForDetails = true;
+        this.detailsSkeletonTimer = setTimeout(() => {
+          this.isWaitingForDetails = false;
+        }, 1400);
+      }
+    } else {
+      this.isWaitingForDetails = false;
+      if (this.detailsSkeletonTimer) {
+        clearTimeout(this.detailsSkeletonTimer);
+        this.detailsSkeletonTimer = undefined;
+      }
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (this.detailsSkeletonTimer) {
+      clearTimeout(this.detailsSkeletonTimer);
+    }
   }
 
   ngOnInit() {
@@ -803,6 +830,8 @@ export class ProductDetailModalComponent implements OnInit {
     );
   }
 
+  private gestureLock: 'none' | 'horizontal' | 'vertical' = 'none';
+
   onTouchStart(event: TouchEvent) {
     if (this.isInteractiveGalleryTarget(event.target)) return;
     if (event.touches.length === 1) {
@@ -811,34 +840,50 @@ export class ProductDetailModalComponent implements OnInit {
       this.touchStartY = event.touches[0].clientY;
       this.touchCurrentY = this.touchStartY;
       this.touchStartTime = performance.now();
-      this.isDragging = true;
+      this.gestureLock = 'none';
+      this.isDragging = false;
+      this.dragTranslateY = 0;
     }
   }
 
   onTouchMove(event: TouchEvent) {
-    if (!this.isDragging || event.touches.length !== 1) return;
+    if (event.touches.length !== 1) return;
+    if (this.isInteractiveGalleryTarget(event.target) && this.gestureLock === 'none') return;
     this.touchCurrentX = event.touches[0].clientX;
     this.touchCurrentY = event.touches[0].clientY;
     const deltaX = this.touchCurrentX - this.touchStartX;
     const deltaY = this.touchCurrentY - this.touchStartY;
 
-    // Horizontal swipe on images: don't pull down modal
-    if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 10 && this.dragTranslateY === 0) {
+    if (this.gestureLock === 'none') {
+      if (Math.abs(deltaX) < 8 && Math.abs(deltaY) < 8) return;
+      if (Math.abs(deltaX) > Math.abs(deltaY) * 1.1) {
+        this.gestureLock = 'horizontal';
+        this.isDragging = false;
+        this.dragTranslateY = 0;
+      } else {
+        this.gestureLock = 'vertical';
+        this.isDragging = true;
+        this.touchStartY = this.touchCurrentY;
+      }
+    }
+
+    if (this.gestureLock === 'horizontal') {
       if (event.cancelable) {
         event.preventDefault();
       }
       return;
     }
 
-    if (deltaY > 0) {
-      this.dragTranslateY = deltaY;
-      if (event.cancelable && deltaY > 4) {
+    const activeDeltaY = this.touchCurrentY - this.touchStartY;
+    if (activeDeltaY > 0) {
+      this.dragTranslateY = activeDeltaY;
+      if (event.cancelable && activeDeltaY > 4) {
         event.preventDefault();
       }
     } else {
       // Gentle iOS rubber-band pull-up elasticity
-      this.dragTranslateY = Math.max(-22, deltaY * 0.22);
-      if (event.cancelable && deltaY < -4) {
+      this.dragTranslateY = Math.max(-22, activeDeltaY * 0.22);
+      if (event.cancelable && activeDeltaY < -4) {
         event.preventDefault();
       }
     }
@@ -846,22 +891,29 @@ export class ProductDetailModalComponent implements OnInit {
 
   onTouchEnd() {
     this.bodyDragCandidate = false;
-    if (!this.isDragging) return;
+    const lock = this.gestureLock;
+    const wasDragging = this.isDragging;
+    this.gestureLock = 'none';
     this.isDragging = false;
+
     const deltaX = this.touchCurrentX - this.touchStartX;
     const deltaY = this.touchCurrentY - this.touchStartY;
     const deltaTime = performance.now() - this.touchStartTime;
 
-    // 1. Horizontal swipe gesture between product images
-    if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 35 && this.galleryImages.length > 1 && this.dragTranslateY === 0) {
-      if (deltaX < -35) {
-        this.nextImage();
-      } else if (deltaX > 35) {
-        this.prevImage();
-      }
+    // 1. Horizontal swipe gesture between product images (never moves modal)
+    if (lock === 'horizontal') {
       this.dragTranslateY = 0;
+      if (this.galleryImages.length > 1 && Math.abs(deltaX) > 35) {
+        if (deltaX < -35) {
+          this.nextImage();
+        } else if (deltaX > 35) {
+          this.prevImage();
+        }
+      }
       return;
     }
+
+    if (!wasDragging) return;
 
     // 2. Vertical swipe gesture to dismiss modal (distance or fast flick)
     const velocityY = this.dragTranslateY / Math.max(1, deltaTime);
