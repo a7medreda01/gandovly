@@ -543,6 +543,30 @@ export class AdminSettingsComponent implements OnInit {
     this.onColorChange();
   }
 
+  addCoupon(): void {
+    const layout = this.layoutOptions;
+    layout.coupons = layout.coupons || [];
+    layout.coupons.push({
+      code: '',
+      discountType: 'percent',
+      discountValue: 10,
+      minOrderAmount: null,
+      maxDiscountAmount: null,
+      expiresAt: null,
+      usageLimit: null,
+      usedCount: 0,
+      isActive: true
+    });
+    this.onColorChange();
+  }
+
+  removeCoupon(index: number): void {
+    const layout = this.layoutOptions;
+    if (!layout.coupons) return;
+    layout.coupons.splice(index, 1);
+    this.onColorChange();
+  }
+
   sanitizeHexField(field: string): void {
     const s = this.settings();
     if (!s) return;

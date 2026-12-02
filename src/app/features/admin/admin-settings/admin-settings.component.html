@@ -274,6 +274,70 @@
 
     @if (activeTab() === 'discounts') {
       <div class="tab-content animate-fade-in">
+        <!-- 0. Discount Coupons -->
+        <details class="settings-card settings-disclosure" open>
+          <summary><i class="bi bi-ticket-perforated-fill text-primary me-2"></i> كوبونات الخصم (Promo Codes) <small>{{ layoutOptions.enableCoupons ? 'مفعل في الموقع' : 'معطل' }}</small></summary>
+          <div class="discount-rule-box p-3">
+            <div class="flex-between align-center mb-3 flex-wrap gap-2">
+              <label class="checkbox-label font-bold text-primary d-flex align-items-center cursor-pointer m-0">
+                <input type="checkbox" [ngModel]="layoutOptions.enableCoupons === true" (ngModelChange)="layoutOptions.enableCoupons = $event; onColorChange()" />
+                <span class="ms-2">تفعيل كوبونات الخصم في الموقع (صفحة إتمام الطلب)</span>
+              </label>
+              <button type="button" class="btn btn-sm btn-primary" (click)="addCoupon()">
+                <i class="bi bi-plus-lg me-1"></i> إضافة كوبون جديد
+              </button>
+            </div>
+
+            @for (c of (layoutOptions.coupons || []); track $index) {
+              <div class="p-3 bg-white border rounded-3 mb-2">
+                <div class="row g-2 align-items-end">
+                  <div class="col-md-3">
+                    <label class="small fw-bold">كود الكوبون:</label>
+                    <input type="text" class="form-control form-control-sm text-uppercase fw-bold" [(ngModel)]="c.code" (ngModelChange)="c.code = ($event || '').toUpperCase()" placeholder="SAVE10" dir="ltr" />
+                  </div>
+                  <div class="col-md-2">
+                    <label class="small fw-bold">النوع:</label>
+                    <select class="form-control form-control-sm" [(ngModel)]="c.discountType">
+                      <option value="percent">نسبة (%)</option>
+                      <option value="fixed">مبلغ ثابت</option>
+                    </select>
+                  </div>
+                  <div class="col-md-2">
+                    <label class="small fw-bold">القيمة:</label>
+                    <input type="number" class="form-control form-control-sm" min="1" [(ngModel)]="c.discountValue" />
+                  </div>
+                  <div class="col-md-2">
+                    <label class="small fw-bold">حد أدنى للطلب:</label>
+                    <input type="number" class="form-control form-control-sm" min="0" placeholder="اختياري" [(ngModel)]="c.minOrderAmount" />
+                  </div>
+                  <div class="col-md-2">
+                    <label class="small fw-bold">تاريخ الانتهاء:</label>
+                    <input type="date" class="form-control form-control-sm" [(ngModel)]="c.expiresAt" />
+                  </div>
+                  <div class="col-md-1 text-end">
+                    <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeCoupon($index)" title="حذف الكوبون">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="d-flex align-items-center justify-content-between mt-2 pt-2 border-top small flex-wrap gap-2">
+                  <label class="d-flex align-items-center gap-2 cursor-pointer m-0">
+                    <input type="checkbox" [(ngModel)]="c.isActive" />
+                    <span>مفعل</span>
+                  </label>
+                  <div class="d-flex align-items-center gap-3">
+                    <span>حد الاستخدام: <input type="number" class="form-control form-control-sm d-inline-block" style="width: 80px;" min="1" placeholder="غير محدود" [(ngModel)]="c.usageLimit" /></span>
+                    <span class="text-muted">مرات الاستخدام: <strong>{{ c.usedCount || 0 }}</strong></span>
+                  </div>
+                </div>
+              </div>
+            }
+            @if (!(layoutOptions.coupons?.length)) {
+              <p class="text-muted small mb-0">لا توجد كوبونات مضافة حالياً. اضغط «إضافة كوبون جديد» لإنشاء أول كوبون.</p>
+            }
+          </div>
+        </details>
+
         <!-- 1. Free Delivery Rule -->
         <details class="settings-card settings-disclosure">
           <summary><i class="bi bi-truck text-success me-2"></i> 1. ميزة التوصيل المجاني <small>{{ settings()!.isFreeDeliveryEnabled ? 'نشط الآن' : 'معطل' }}</small></summary>

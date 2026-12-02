@@ -102,6 +102,18 @@ export interface CustomPaymentMethod {
   number: string;
 }
 
+export interface StoreCoupon {
+  code: string;
+  discountType: 'percent' | 'fixed';
+  discountValue: number;
+  minOrderAmount?: number | null;
+  maxDiscountAmount?: number | null;
+  expiresAt?: string | null;
+  usageLimit?: number | null;
+  usedCount?: number;
+  isActive: boolean;
+}
+
 export interface StoreLayout {
     themeBanners?: Record<string, HomeThemeBannerConfig>;
     useBrandColors?: boolean;
@@ -161,6 +173,8 @@ export interface StoreLayout {
     modalImageHeight?: number;
     productPageImageHeight?: number;
     customPaymentMethods?: CustomPaymentMethod[];
+    enableCoupons?: boolean;
+    coupons?: StoreCoupon[];
     enableProductPageAnimations?: boolean;
     enableProductCardAnimations?: boolean;
     enableHomeSectionAnimations?: boolean;

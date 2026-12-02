@@ -414,6 +414,7 @@ export interface CreateOrderRequest {
   deliveryZoneId?: number;
   deliveryAddress?: string;
   notes?: string;
+  couponCode?: string;
   scheduledFor?: string;
   items: CreateOrderLineRequest[];
 }
@@ -421,6 +422,7 @@ export interface CreateOrderRequest {
 export interface OrderQuoteRequest {
   orderType: OrderType;
   deliveryZoneId?: number;
+  couponCode?: string;
   items: CreateOrderLineRequest[];
 }
 
@@ -438,6 +440,9 @@ export interface OrderQuoteResponse {
   deliveryFee: number;
   discountAmount: number;
   discountDescription?: string;
+  appliedCouponCode?: string | null;
+  couponDiscountAmount?: number;
+  couponError?: string | null;
   isFreeDelivery: boolean;
   estimatedTotal: number;
   totalEstimatedWeightGrams: number;
@@ -504,6 +509,9 @@ export interface Order {
   deliveryFee: number;
   discountAmount: number;
   discountDescription?: string;
+  appliedCouponCode?: string | null;
+  couponDiscountAmount?: number;
+  couponError?: string | null;
   estimatedSubtotal: number;
   estimatedTotal: number;
   totalEstimatedWeightGrams?: number;

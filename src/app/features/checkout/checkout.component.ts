@@ -328,6 +328,28 @@ export class CheckoutComponent implements OnInit {
 
   private quoteRequest?: Subscription;
   readonly showOrderReview = signal(false);
+  couponCodeInput: string = '';
+  readonly appliedCouponCode = signal<string | null>(null);
+  readonly couponError = signal<string | null>(null);
+
+  applyCoupon(): void {
+    const code = (this.couponCodeInput || '').trim().toUpperCase();
+    if (!code) {
+      this.couponError.set(this.languageService.text('أدخل كود الكوبون أولاً.', 'Please enter a coupon code.'));
+      return;
+    }
+    this.couponCodeInput = code;
+    this.appliedCouponCode.set(code);
+    this.couponError.set(null);
+    this.fetchQuote();
+  }
+
+  removeCoupon(): void {
+    this.couponCodeInput = '';
+    this.appliedCouponCode.set(null);
+    this.couponError.set(null);
+    this.fetchQuote();
+  }
 
   fetchQuote() {
     this.quoteRequest?.unsubscribe();
@@ -355,10 +377,20 @@ export class CheckoutComponent implements OnInit {
     this.quoteRequest = this.orderService.calculateQuote({
       orderType: this.orderType,
       deliveryZoneId: this.orderType === 'Delivery' ? (this.selectedZoneId ?? undefined) : undefined,
+      couponCode: this.appliedCouponCode() || undefined,
       items
     }).subscribe({
       next: (quote: OrderQuoteResponse) => {
         this.serverQuote.set(quote);
+        if (quote.couponError) {
+          this.couponError.set(quote.couponError);
+          this.appliedCouponCode.set(null);
+        } else {
+          this.couponError.set(null);
+          if (quote.appliedCouponCode) {
+            this.appliedCouponCode.set(quote.appliedCouponCode);
+          }
+        }
         this.isCalculatingQuote.set(false);
       },
       error: (err: any) => {
@@ -792,6 +824,7 @@ export class CheckoutComponent implements OnInit {
       deliveryZoneId: this.orderType === 'Delivery' ? (this.selectedZoneId ?? undefined) : undefined,
       deliveryAddress: this.orderType === 'Delivery' ? this.fullFormattedAddress : undefined,
       notes: finalNotes,
+      couponCode: this.appliedCouponCode() || undefined,
       scheduledFor: isSched ? this.scheduledForDate()! : undefined,
       items: this.checkoutItems.map(i => ({
         productId: i.product.id,

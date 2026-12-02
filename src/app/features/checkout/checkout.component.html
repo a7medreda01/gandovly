@@ -394,6 +394,43 @@
               </div>
             }
 
+            @if (settingsService.settings().storeLayout?.enableCoupons) {
+              <div class="my-2 p-2 rounded-2 bg-light border">
+                <label class="small fw-bold text-dark d-block mb-1">
+                  <i class="bi bi-ticket-perforated-fill text-primary me-1"></i>
+                  {{ languageService.text('هل لديك كوبون خصم؟', 'Have a promo code?') }}
+                </label>
+                <div class="d-flex gap-2">
+                  <input
+                    type="text"
+                    class="form-control form-control-sm text-uppercase fw-bold"
+                    [(ngModel)]="couponCodeInput"
+                    [placeholder]="languageService.text('أدخل كود الكوبون', 'Enter coupon code')"
+                    [disabled]="!!appliedCouponCode()"
+                    (keyup.enter)="applyCoupon()"
+                    dir="ltr"
+                  />
+                  @if (appliedCouponCode()) {
+                    <button type="button" class="btn btn-sm btn-outline-danger text-nowrap" (click)="removeCoupon()">
+                      {{ languageService.text('إزالة', 'Remove') }}
+                    </button>
+                  } @else {
+                    <button type="button" class="btn btn-sm btn-primary text-nowrap" (click)="applyCoupon()" [disabled]="isCalculatingQuote()">
+                      {{ languageService.text('تطبيق', 'Apply') }}
+                    </button>
+                  }
+                </div>
+                @if (couponError()) {
+                  <small class="text-danger d-block mt-1"><i class="bi bi-exclamation-circle me-1"></i>{{ couponError() }}</small>
+                } @else if (appliedCouponCode() && serverQuote()?.couponDiscountAmount) {
+                  <small class="text-success d-block mt-1 fw-bold">
+                    <i class="bi bi-check-circle-fill me-1"></i>
+                    {{ languageService.text('تم تطبيق الكوبون:', 'Coupon applied:') }} {{ appliedCouponCode() }} (-{{ serverQuote()!.couponDiscountAmount }} {{ currencySymbol }})
+                  </small>
+                }
+              </div>
+            }
+
             <hr class="divider" />
 
             <div class="t-row flex-between grand-total">
