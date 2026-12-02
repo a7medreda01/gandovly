@@ -65,11 +65,19 @@ export class AdminDeliveryZonesComponent implements OnInit {
 
   readonly importingGovernorates = signal(false);
   readonly showEgyptModal = signal(false);
+  readonly isReadyZonesMenuOpen = signal(false);
+  readonly selectedPresetPackage = signal<'EG' | 'SA'>('EG');
   egyptUnifiedFee: number = 50;
   egyptSetActive: boolean = true;
   egyptUpdateExisting: boolean = true;
 
-  openEgyptPresetModal() {
+  toggleReadyZonesMenu() {
+    this.isReadyZonesMenuOpen.update(v => !v);
+  }
+
+  openEgyptPresetModal(pkg: 'EG' | 'SA' = 'EG') {
+    this.selectedPresetPackage.set(pkg);
+    this.isReadyZonesMenuOpen.set(false);
     this.showEgyptModal.set(true);
   }
 
@@ -80,8 +88,10 @@ export class AdminDeliveryZonesComponent implements OnInit {
   confirmAddEgyptGovernorates() {
     if (this.importingGovernorates()) return;
     this.importingGovernorates.set(true);
+    const pkg = this.selectedPresetPackage();
     const fee = Math.max(0, Number(this.egyptUnifiedFee) || 0);
     this.adminService.addEgyptGovernorates({
+      package: pkg,
       deliveryFee: fee,
       isActive: this.egyptSetActive,
       updateExisting: this.egyptUpdateExisting
@@ -89,8 +99,9 @@ export class AdminDeliveryZonesComponent implements OnInit {
       next: count => {
         this.importingGovernorates.set(false);
         this.showEgyptModal.set(false);
+        const pkgLabel = pkg === 'SA' ? 'مناطق السعودية' : 'محافظات مصر';
         const statusText = this.egyptSetActive ? `وتفعيلها بنجاح بسعر شحن ${fee} ${this.currencySymbol}` : '';
-        this.toast.success(count ? `تم بنجاح إضافة وتحديث ${count} محافظة ${statusText}!` : 'المحافظات موجودة وتم تحديث بياناتها بنجاح!');
+        this.toast.success(count ? `تم بنجاح إضافة وتحديث ${count} من ${pkgLabel} ${statusText}!` : `${pkgLabel} موجودة وتم تحديث بياناتها بنجاح!`);
         this.loadZones();
       },
       error: error => {

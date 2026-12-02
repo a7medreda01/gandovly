@@ -7,22 +7,32 @@
       </h1>
       <p class="page-sub">تحديد رسوم التوصيل، الحد الأدنى للطلب، والكلمات المفتاحية لمطابقة أحياء العملاء آلياً</p>
     </div>
-    <button class="btn-primary" (click)="openNewZoneModal()">
-      <i class="bi bi-plus-lg me-1"></i>
-      <span>إضافة منطقة تغطية جديدة</span>
-    </button>
-  </div>
-
-  @if (settingsService.settings().countryCode === 'EG') {
-    <section class="zones-card glass-panel governorate-preset">
-      <h2>الشحن بين محافظات مصر</h2>
-      <p>أضف المحافظات وفعّلها وحدد سعر شحن موحد لكافة المحافظات دفعة واحدة.</p>
-      <button type="button" class="btn-primary" (click)="openEgyptPresetModal()" [disabled]="importingGovernorates()">
-        <i class="bi bi-geo-alt-fill me-1"></i>
-        {{ importingGovernorates() ? 'جاري التنفيذ…' : 'إضافة وتفعيل محافظات مصر' }}
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <div class="position-relative">
+        <button type="button" class="btn btn-outline-primary btn-sm px-3 py-2 fw-bold d-flex align-items-center gap-2" (click)="toggleReadyZonesMenu()" [disabled]="importingGovernorates()">
+          <i class="bi bi-geo-alt-fill"></i>
+          <span>مناطق جاهزة</span>
+          <i class="bi bi-chevron-down small"></i>
+        </button>
+        @if (isReadyZonesMenuOpen()) {
+          <div class="dropdown-menu show shadow-sm border rounded-3 p-1" style="min-width: 210px; inset-inline-end: 0; top: calc(100% + 6px);">
+            <button type="button" class="dropdown-item rounded-2 py-2 d-flex align-items-center justify-content-between" (click)="openEgyptPresetModal('EG')">
+              <span>🇪🇬 محافظات مصر</span>
+              <small class="text-muted">27 محافظة</small>
+            </button>
+            <button type="button" class="dropdown-item rounded-2 py-2 d-flex align-items-center justify-content-between" (click)="openEgyptPresetModal('SA')">
+              <span>🇸🇦 مناطق السعودية</span>
+              <small class="text-muted">13 منطقة</small>
+            </button>
+          </div>
+        }
+      </div>
+      <button class="btn-primary" (click)="openNewZoneModal()">
+        <i class="bi bi-plus-lg me-1"></i>
+        <span>إضافة منطقة تغطية جديدة</span>
       </button>
-    </section>
-  }
+    </div>
+  </div>
   @if (isLoading()) {
     <app-loading-state
       mode="table"
@@ -303,8 +313,8 @@
       <div class="modal-card" style="max-width: 520px;" (click)="$event.stopPropagation()">
         <div class="modal-header">
           <div class="modal-title-wrap">
-            <h3 class="modal-title"><i class="bi bi-geo-alt-fill text-success me-2"></i> إضافة وتفعيل محافظات مصر</h3>
-            <span class="modal-subtitle">إضافة وتفعيل الـ 27 محافظة دفعة واحدة مع تحديد سعر شحن موحد</span>
+            <h3 class="modal-title"><i class="bi bi-geo-alt-fill text-success me-2"></i> {{ selectedPresetPackage() === 'SA' ? 'إضافة وتفعيل مناطق السعودية' : 'إضافة وتفعيل محافظات مصر' }}</h3>
+            <span class="modal-subtitle">{{ selectedPresetPackage() === 'SA' ? 'إضافة وتفعيل الـ 13 منطقة دفعة واحدة مع تحديد سعر شحن موحد' : 'إضافة وتفعيل الـ 27 محافظة دفعة واحدة مع تحديد سعر شحن موحد' }}</span>
           </div>
           <button type="button" class="btn-icon-close" (click)="closeEgyptPresetModal()" aria-label="إغلاق">
             <i class="bi bi-x-lg"></i>
