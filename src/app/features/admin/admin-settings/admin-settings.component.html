@@ -13,9 +13,7 @@
     <button type="button" class="tab-btn" [class.active]="activeTab()==='layout'" [attr.aria-current]="activeTab()==='layout' ? 'true' : null" (click)="activeTab.set('layout')"><i class="bi bi-house-door"></i><span>الرئيسية</span></button>
     <button type="button" class="tab-btn" [class.active]="activeTab()==='menu'" [attr.aria-current]="activeTab()==='menu' ? 'true' : null" (click)="activeTab.set('menu')"><i class="bi bi-grid"></i><span>المنيو والمنتجات</span></button>
     <button type="button" class="tab-btn" [class.active]="activeTab()==='cart'" [attr.aria-current]="activeTab()==='cart' ? 'true' : null" (click)="activeTab.set('cart')"><i class="bi bi-bag"></i><span>السلة</span></button>
-    <button type="button" class="tab-btn" [class.active]="activeTab()==='checkout'" [attr.aria-current]="activeTab()==='checkout' ? 'true' : null" (click)="activeTab.set('checkout')"><i class="bi bi-credit-card"></i><span>إتمام الطلب</span></button>
-    <button type="button" class="tab-btn" [class.active]="activeTab()==='account'" [attr.aria-current]="activeTab()==='account' ? 'true' : null" (click)="activeTab.set('account')"><i class="bi bi-person"></i><span>الحساب وطلباتي</span></button>
-    <button type="button" class="tab-btn" [class.active]="activeTab()==='policies'" [attr.aria-current]="activeTab()==='policies' ? 'true' : null" (click)="activeTab.set('policies')"><i class="bi bi-shield-check"></i><span>الطلبات والسياسات</span></button>
+    <button type="button" class="tab-btn" [class.active]="activeTab()==='checkout'" [attr.aria-current]="activeTab()==='checkout' ? 'true' : null" (click)="activeTab.set('checkout')"><i class="bi bi-credit-card"></i><span>الطلبات والحساب والسياسات</span></button>
     <button type="button" class="tab-btn" [class.active]="activeTab()==='branding'" [attr.aria-current]="activeTab()==='branding' ? 'true' : null" (click)="activeTab.set('branding')"><i class="bi bi-palette"></i><span>الهوية والتصميم</span></button>
     <button type="button" class="tab-btn" [class.active]="activeTab()==='info'" [attr.aria-current]="activeTab()==='info' ? 'true' : null" (click)="activeTab.set('info')"><i class="bi bi-shop"></i><span>بيانات المتجر</span></button>
     <button type="button" class="tab-btn" [class.active]="activeTab()==='domain'" [attr.aria-current]="activeTab()==='domain' ? 'true' : null" (click)="activeTab.set('domain')"><i class="bi bi-globe2" aria-hidden="true"></i><span>الدومين</span></button>
@@ -640,8 +638,48 @@
           </div>
         </details>
 
-        <!-- 3. EXTENDED COLOR STUDIO -->
-        <details class="settings-card settings-disclosure"><summary><i class="bi bi-palette-fill text-primary me-2"></i> 4. استوديو الألوان الموسّع (Color Studio) <small>ألوان الهوية والهيدر والأزرار</small></summary>
+        <!-- 4. FOOTER SETTINGS -->
+        <details class="settings-card settings-disclosure">
+          <summary><i class="bi bi-layout-text-window text-primary me-2"></i> 4. إعدادات الفوتر (Footer) <small>اسم المتجر، اللوجو، العنوان والمواعيد</small></summary>
+          <div class="section-title-wrap mb-3">
+            <p class="section-desc">تحكم في ما يظهر في تذييل الموقع (Footer): اسم المتجر، أبعاد اللوجو، العنوان، وساعات العمل.</p>
+          </div>
+          <div class="form-row mb-3">
+            <div class="form-group flex-1">
+              <label>عرض لوجو الفوتر (px — 0 تلقائي):</label>
+              <input class="form-control" type="number" min="0" max="320" step="1" [(ngModel)]="layoutOptions.footerLogoWidth" (ngModelChange)="onColorChange()" />
+            </div>
+            <div class="form-group flex-1">
+              <label>ارتفاع لوجو الفوتر (px — 0 تلقائي):</label>
+              <input class="form-control" type="number" min="0" max="160" step="1" [(ngModel)]="layoutOptions.footerLogoHeight" (ngModelChange)="onColorChange()" />
+            </div>
+            <div class="form-group flex-1">
+              <label>ساعات العمل (تظهر في الفوتر):</label>
+              <input type="text" class="form-control" [(ngModel)]="settings()!.pickupWorkingHours" placeholder="مثال: يومياً من 8 ص حتى 11 م" />
+            </div>
+          </div>
+          <div class="form-row">
+            <label class="checkbox-label flex-center flex-1 p-2 border rounded bg-light">
+              <input type="checkbox" [ngModel]="layoutOptions.showFooterStoreName !== false" (ngModelChange)="layoutOptions.showFooterStoreName = $event; onColorChange()" />
+              <span class="ms-2">عرض اسم المتجر في الفوتر</span>
+            </label>
+            <label class="checkbox-label flex-center flex-1 p-2 border rounded bg-light">
+              <input type="checkbox" [(ngModel)]="settings()!.showLocationInFooter" />
+              <span class="ms-2">عرض العنوان والموقع في الفوتر</span>
+            </label>
+            <label class="checkbox-label flex-center flex-1 p-2 border rounded bg-light">
+              <input type="checkbox" [(ngModel)]="settings()!.showSocialMediaInFooter" />
+              <span class="ms-2">عرض أيقونات التواصل الاجتماعي في الفوتر</span>
+            </label>
+            <label class="checkbox-label flex-center flex-1 p-2 border rounded bg-light">
+              <input type="checkbox" [ngModel]="layoutOptions.showFooterSeoDescription === true" (ngModelChange)="layoutOptions.showFooterSeoDescription = $event; onColorChange()" />
+              <span class="ms-2">عرض وصف المتجر (SEO) في الفوتر</span>
+            </label>
+          </div>
+        </details>
+
+        <!-- 5. EXTENDED COLOR STUDIO -->
+        <details class="settings-card settings-disclosure"><summary><i class="bi bi-palette-fill text-primary me-2"></i> 5. استوديو الألوان الموسّع (Color Studio) <small>ألوان الهوية والهيدر والأزرار</small></summary>
           <div class="section-title-wrap mb-3">
             <p class="section-desc">تحكم كامل في لوحة الألوان عبر الموقع بالكامل. التغييرات تُطبق فورياً في المتجر.</p>
           </div>
@@ -1185,6 +1223,34 @@
                   <small class="text-muted d-block mt-1">عنوان الدفع اللحظي IPA أو رقم الهاتف</small>
                 </div>
               </div>
+
+              <!-- Dynamic Custom Payment Methods -->
+              <div class="mt-3 pt-3 border-top">
+                <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                  <span class="fw-bold small text-dark"><i class="bi bi-plus-circle text-success me-1"></i> طرق دفع إضافية مخصصة (أورنج كاش، اتصالات كاش، حساب بنكي...):</span>
+                  <button type="button" class="btn btn-sm btn-outline-primary" (click)="addCustomPaymentMethod()">
+                    <i class="bi bi-plus-lg me-1"></i> إضافة طريقة دفع
+                  </button>
+                </div>
+                @for (pm of (layoutOptions.customPaymentMethods || []); track $index) {
+                  <div class="row g-2 align-items-center mb-2 p-2 bg-light rounded border">
+                    <div class="col-md-4">
+                      <input type="text" class="form-control form-control-sm" [(ngModel)]="pm.name" placeholder="اسم الطريقة (مثال: أورنج كاش)" />
+                    </div>
+                    <div class="col-md-3">
+                      <input type="text" class="form-control form-control-sm" [(ngModel)]="pm.nameEn" placeholder="Name EN (اختياري)" dir="ltr" />
+                    </div>
+                    <div class="col-md-4">
+                      <input type="text" class="form-control form-control-sm" [(ngModel)]="pm.number" placeholder="الرقم أو الحساب" dir="ltr" />
+                    </div>
+                    <div class="col-md-1 text-end">
+                      <button type="button" class="btn btn-sm btn-outline-danger" (click)="removeCustomPaymentMethod($index)" title="حذف">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
             </div>
           </div>
 
@@ -1322,10 +1388,9 @@
       </div>
     }
 
-    <!-- TAB 3: Operating Policies & Weights -->
-    @if (activeTab() === 'policies' || activeTab() === 'account') {
+    <!-- TAB 3: Account & Operating Policies (merged into checkout tab) -->
+    @if (activeTab() === 'checkout') {
       <div class="tab-content animate-fade-in">
-        @if (activeTab() === 'account') {
           <details class="settings-card settings-disclosure">
             <summary><i class="bi bi-person-lines-fill text-primary me-2"></i> 1. إعدادات صفحة الحساب وطلباتي <small>{{ layoutOptions.showOrdersPage !== false ? 'ظاهرة للعملاء' : 'مخفية' }}</small></summary>
             <label class="checkbox-label d-flex align-items-center gap-2 p-2 border rounded bg-light"><input type="checkbox" [ngModel]="layoutOptions.showOrdersPage !== false" (ngModelChange)="layoutOptions.showOrdersPage=$event"> <span>إظهار صفحة طلباتي وحساب العميل في قوائم المتجر</span></label>
@@ -1354,8 +1419,6 @@
             </label>
             <p class="text-muted small mb-0 mt-2">عند السماح للضيف، يمكن إتمام الطلب دون إنشاء حساب. بيانات الطلب تظل قابلة للمتابعة من رابط الطلب.</p>
           </details>
-        }
-        @if (activeTab() === 'policies') {
           <details class="settings-card settings-disclosure">
             <summary><i class="bi bi-shield-check text-primary me-2"></i> 1. سياسات العمل واستقبال الطلبات والحد الأدنى <small>{{ settings()!.isOrdersOpen ? 'المتجر مفتوح' : 'المتجر مغلق مؤقتاً' }}</small></summary>
 
@@ -1471,7 +1534,6 @@
               <li><a routerLink="../delivery-zones" queryParamsHandling="preserve">اضبط تغطية الشحن والرسوم</a> ثم راجع طرق الاستلام والدفع.</li>
             </ol>
           </details>
-        }
 
         <!-- Separate Save Button for Policies / Cart / Checkout / Account -->
         <div class="tab-save-footer mt-3 flex-between">

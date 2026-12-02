@@ -92,9 +92,18 @@ export class CheckoutComponent implements OnInit {
       WalletTransfer: this.languageService.text('تحويل إلكتروني', 'E-Wallet / Transfer')
     };
   }
+  get customPaymentMethods() {
+    return (this.settingsService.settings().storeLayout?.customPaymentMethods || [])
+      .filter(m => m?.name?.trim() && m?.number?.trim());
+  }
+
   get canPayByTransfer(): boolean {
     const settings = this.settingsService.settings();
-    return settings.paymentEnableWalletTransfer !== false && Boolean(settings.vodafoneCashNumber?.trim() || settings.instaPayAccount?.trim());
+    return settings.paymentEnableWalletTransfer !== false && Boolean(
+      settings.vodafoneCashNumber?.trim() ||
+      settings.instaPayAccount?.trim() ||
+      this.customPaymentMethods.length > 0
+    );
   }
   get hasPaymentMethod(): boolean { return this.settingsService.settings().paymentEnableCOD !== false || this.canPayByTransfer; }
   constructor() {

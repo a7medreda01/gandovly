@@ -529,6 +529,20 @@ export class AdminSettingsComponent implements OnInit {
     this.settingsService.applyCssThemeVariables(current);
   }
 
+  addCustomPaymentMethod(): void {
+    const layout = this.layoutOptions;
+    layout.customPaymentMethods = layout.customPaymentMethods || [];
+    layout.customPaymentMethods.push({ name: '', nameEn: '', number: '' });
+    this.onColorChange();
+  }
+
+  removeCustomPaymentMethod(index: number): void {
+    const layout = this.layoutOptions;
+    if (!layout.customPaymentMethods) return;
+    layout.customPaymentMethods.splice(index, 1);
+    this.onColorChange();
+  }
+
   sanitizeHexField(field: string): void {
     const s = this.settings();
     if (!s) return;

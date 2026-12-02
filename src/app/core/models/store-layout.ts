@@ -96,6 +96,12 @@ export interface HomeThemeBannerConfig {
     buttonTextEn?: string;
     buttonLink?: string;
 }
+export interface CustomPaymentMethod {
+  name: string;
+  nameEn?: string;
+  number: string;
+}
+
 export interface StoreLayout {
     themeBanners?: Record<string, HomeThemeBannerConfig>;
     useBrandColors?: boolean;
@@ -154,6 +160,7 @@ export interface StoreLayout {
     footerLogoHeight?: number;
     modalImageHeight?: number;
     productPageImageHeight?: number;
+    customPaymentMethods?: CustomPaymentMethod[];
     enableProductPageAnimations?: boolean;
     enableProductCardAnimations?: boolean;
     enableHomeSectionAnimations?: boolean;

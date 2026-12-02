@@ -308,7 +308,25 @@
                 </div>
               }
 
-              @if (!settingsService.settings().vodafoneCashNumber && !settingsService.settings().instaPayAccount) {
+              @for (pm of customPaymentMethods; track $index) {
+                <div class="transfer-acc-row d-flex align-items-center justify-content-between p-2 rounded-2 bg-light border">
+                  <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1">
+                      <i class="bi bi-wallet2 me-1"></i> {{ languageService.getLocalizedName({ nameAr: pm.name, nameEn: pm.nameEn }) }}
+                    </span>
+                    <span class="fw-bold fs-6 font-monospace text-dark" dir="ltr">{{ pm.number }}</span>
+                  </div>
+                  <button type="button" class="btn-copy-acc" (click)="copyToClipboard(pm.number, 'custom_' + $index)">
+                    @if (copiedField === 'custom_' + $index) {
+                      <i class="bi bi-check2 text-success me-1"></i> {{ languageService.text('تم النسخ', 'Copied') }}
+                    } @else {
+                      <i class="bi bi-copy me-1"></i> {{ languageService.text('نسخ', 'Copy') }}
+                    }
+                  </button>
+                </div>
+              }
+
+              @if (!settingsService.settings().vodafoneCashNumber && !settingsService.settings().instaPayAccount && customPaymentMethods.length === 0) {
                 <div class="alert alert-info py-2 px-3 small mb-0 rounded-2">
                   <i class="bi bi-info-circle-fill me-1"></i> {{ languageService.text('سيتم تزويدكم برقم التحويل لتأكيد الدفع فور إرسال الطلب.', 'Transfer details will be provided to confirm payment once your order is submitted.') }}
                 </div>
