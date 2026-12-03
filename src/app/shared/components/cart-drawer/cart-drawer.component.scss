@@ -87,15 +87,15 @@
 
 .drawer-header {
   padding: 1.1rem 1.25rem;
-  border-bottom: 1px solid #f1f5f9;
-  background: #f8fafc;
+  border-bottom: 1px solid var(--border-color, #e2e8f0);
+  background: var(--surface, #f8fafc);
 
   .cart-title-icon {
     width: 38px;
     height: 38px;
-    border-radius: 12px;
-    background: #eef9f2;
-    color: #00875a;
+    border-radius: var(--radius-control, 12px);
+    background: color-mix(in srgb, var(--primary-color, #0a3d62) 10%, var(--card-bg, #ffffff));
+    color: var(--primary-color, #0a3d62);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -105,24 +105,24 @@
   .title-text {
     font-size: 1.2rem;
     font-weight: 900;
-    color: #0d2b45;
+    color: var(--text-main, #0f172a);
     line-height: 1.2;
     margin: 0;
   }
 
   .items-count {
     font-size: 0.78rem;
-    color: #64748b;
+    color: var(--text-muted, #64748b);
     font-weight: 700;
   }
 
   .btn-close {
-    background: #f1f5f9;
+    background: color-mix(in srgb, var(--text-main, #0f172a) 6%, var(--card-bg, #ffffff));
     border: none;
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    color: #64748b;
+    color: var(--text-muted, #64748b);
     font-size: 0.95rem;
     cursor: pointer;
     display: flex;
@@ -131,8 +131,8 @@
     transition: all 0.2s ease;
 
     &:hover {
-      background: #e2e8f0;
-      color: #0f172a;
+      background: color-mix(in srgb, var(--text-main, #0f172a) 12%, var(--card-bg, #ffffff));
+      color: var(--text-main, #0f172a);
     }
   }
 }
@@ -152,25 +152,25 @@
   text-align: center;
   padding: 3rem 1.5rem;
   height: 100%;
-  color: #64748b;
+  color: var(--text-muted, #64748b);
 
   .empty-cart-icon-ring {
     width: 76px;
     height: 76px;
     border-radius: 50%;
-    background: #f1f5f9;
-    color: #94a3b8;
+    background: color-mix(in srgb, var(--primary-color, #0a3d62) 7%, var(--card-bg, #ffffff));
+    color: var(--primary-color, #0a3d62);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 2.2rem;
     margin-bottom: 1rem;
-    border: 2px dashed #cbd5e1;
+    border: 1.5px dashed color-mix(in srgb, var(--primary-color, #0a3d62) 25%, transparent);
   }
 
   h3 {
     font-size: 1.2rem;
-    color: #0d2b45;
+    color: var(--text-main, #0f172a);
     font-weight: 900;
     margin-bottom: 0.35rem;
   }
@@ -182,19 +182,19 @@
   }
 
   .btn-browse-menu {
-    background: #00875a;
-    color: #ffffff;
+    background: var(--btn-primary-bg, var(--primary-color, #0a3d62));
+    color: var(--btn-primary-text, #ffffff);
     border: none;
-    padding: 0.6rem 1.4rem;
-    border-radius: 20px;
+    padding: 0.65rem 1.5rem;
+    border-radius: var(--radius-control, 14px);
     font-weight: 800;
-    font-size: 0.88rem;
+    font-size: 0.9rem;
     cursor: pointer;
-    box-shadow: 0 4px 12px rgba(0, 135, 90, 0.25);
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--btn-primary-bg, var(--primary-color, #0a3d62)) 24%, transparent);
     transition: all 0.2s ease;
 
     &:hover {
-      background: #00704a;
+      filter: brightness(0.94);
       transform: translateY(-1px);
     }
   }
@@ -207,16 +207,16 @@
 }
 
 .cart-item-card {
-  background: #ffffff;
-  border: 1.5px solid #f1f5f9;
-  border-radius: 18px;
+  background: var(--card-bg, #ffffff);
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: var(--radius-box, 16px);
   padding: 8px 10px;
-  box-shadow: 0 2px 8px rgba(13, 43, 69, 0.04);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
   transition: all 0.2s ease;
 
   &:hover {
-    border-color: #cbd5e1;
-    box-shadow: 0 4px 14px rgba(13, 43, 69, 0.08);
+    border-color: color-mix(in srgb, var(--primary-color, #0a3d62) 28%, var(--border-color, #cbd5e1));
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
   }
 }
 
@@ -235,10 +235,10 @@
 .item-thumb-box {
   width: 56px;
   height: 56px;
-  border-radius: 14px;
+  border-radius: var(--radius-control, 12px);
   overflow: hidden;
-  background: #0d2b45;
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  background: var(--surface, #f8fafc);
+  border: 1px solid var(--border-color, rgba(0, 0, 0, 0.06));
   flex-shrink: 0;
 
   @media (max-width: 380px) {
@@ -318,9 +318,9 @@
 
   .item-weight-badge {
     font-size: 0.72rem;
-    color: #047857;
-    background: #eef9f2;
-    border: 1px solid #bbf7d0;
+    color: var(--primary-color, #0a3d62);
+    background: color-mix(in srgb, var(--primary-color, #0a3d62) 8%, var(--card-bg, #ffffff));
+    border: 1px solid color-mix(in srgb, var(--primary-color, #0a3d62) 20%, transparent);
     padding: 0.12rem 0.5rem;
     border-radius: 20px;
     font-weight: 800;
@@ -449,8 +449,8 @@
 
 .drawer-footer {
   padding: 1.1rem 1.25rem;
-  border-top: 1px solid #f1f5f9;
-  background: #ffffff;
+  border-top: 1px solid var(--border-color, #e2e8f0);
+  background: var(--card-bg, #ffffff);
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -463,12 +463,12 @@
       justify-content: space-between;
       font-size: 0.95rem;
       font-weight: 800;
-      color: #334155;
+      color: var(--text-main, #0f172a);
 
       .val {
         font-size: 1.25rem;
         font-weight: 900;
-        color: #00875a;
+        color: var(--primary-color, #0a3d62);
       }
     }
   }
@@ -484,10 +484,10 @@
   }
 
   .btn-checkout {
-    background: linear-gradient(135deg, #0d2b45 0%, #17426b 100%);
-    color: #ffffff;
+    background: var(--btn-primary-bg, var(--primary-color, #0a3d62));
+    color: var(--btn-primary-text, #ffffff);
     border: none;
-    border-radius: 14px;
+    border-radius: var(--radius-control, 14px);
     padding: 0.75rem;
     font-size: 0.98rem;
     font-weight: 800;
@@ -496,13 +496,13 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    box-shadow: 0 4px 14px rgba(13, 43, 69, 0.25);
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--btn-primary-bg, var(--primary-color, #0a3d62)) 24%, transparent);
     transition: all 0.2s ease;
 
     &:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 18px rgba(13, 43, 69, 0.35);
-      background: linear-gradient(135deg, #091e30 0%, #13385a 100%);
+      transform: translateY(-1px);
+      filter: brightness(0.94);
+      box-shadow: 0 6px 18px color-mix(in srgb, var(--btn-primary-bg, var(--primary-color, #0a3d62)) 32%, transparent);
     }
 
     &:active {
