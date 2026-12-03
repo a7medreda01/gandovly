@@ -316,41 +316,35 @@ export class AdminCatalogComponent implements OnInit {
     const preset = this.productActivityPreset || this.storeActivityPreset();
     const domain = this.productForm.domain || this.settingsService.settings().defaultDomain || 'GeneralRetail';
 
+    let base: string[];
     if (preset === 'furniture') {
-      return ['الأبعاد (العرض × الارتفاع × العمق)', 'نوع الخشب والخامة', 'فترة الضمان', 'الاستخدام (داخلي/خارجي)', 'بلد الصنع', 'الوزن التقريبي'];
-    }
-    if (preset === 'homeware') {
-      return ['الخامة', 'السعة / المقاس', 'عدد القطع', 'فترة الضمان', 'بلد المنشأ', 'آمن لغسالة الأطباق / الميكروويف'];
-    }
-    if (preset === 'clothing') {
-      return ['الخامة', 'القصة / الموديل', 'تعليمات الغسيل والعناية', 'الموسم', 'بلد الصنع'];
-    }
-    if (preset === 'shoes') {
-      return ['خامة الجلد / القماش', 'نوع البطانة', 'الاستخدام', 'بلد المنشأ', 'مقاوم للماء'];
-    }
-    if (preset === 'pharmacy' || domain === 'Pharmacy') {
-      return ['المادة الفعالة', 'الشكل الدوائي', 'التركيز', 'حجم العبوة', 'طريقة الحفظ'];
-    }
-    if (preset === 'grocery' || preset === 'perishable' || domain === 'Supermarket') {
-      return ['حجم العبوة / الوزن', 'بلد المنشأ', 'طريقة التخزين', 'القيمة الغذائية'];
-    }
-    if (preset === 'restaurant' || domain === 'Restaurant') {
-      return ['الحجم / الحصة', 'المكونات الأساسية', 'ملاحظات الحساسية', 'درجة الحارة (سبايسي)'];
-    }
-    if (preset === 'auto-parts' || domain === 'AutoParts') {
-      return ['رقم القطعة OEM', 'الموديلات المتوافقة', 'حالة القطعة', 'بلد الصنع', 'فترة الضمان'];
-    }
-    if (preset === 'electronics' || domain === 'Electronics') {
-      return ['فترة الضمان', 'الذاكرة العشوائية (RAM)', 'سعة التخزين', 'القدرة الكهربائية والجهد', 'المعالج', 'بلد الصنع'];
-    }
-    if (preset === 'cars') {
-      return ['سنة الصنع', 'الفئة', 'ناقل الحركة', 'نوع الوقود', 'الكيلومترات', 'سعة المحرك (CC)', 'حالة الدهان والفحص'];
-    }
-    if (preset === 'beauty') {
-      return ['المكونات', 'حجم العبوة', 'التركيز', 'نوع البشرة المناسب', 'بلد المنشأ'];
+      base = ['نوع الخشب والخامة', 'الاستخدام (داخلي/خارجي)', 'الوزن التقريبي', 'عدد القطع'];
+    } else if (preset === 'homeware') {
+      base = ['الخامة', 'عدد القطع', 'آمن لغسالة الأطباق / الميكروويف', 'اللون'];
+    } else if (preset === 'clothing') {
+      base = ['الخامة', 'القصة / الموديل', 'تعليمات الغسيل والعناية', 'الموسم'];
+    } else if (preset === 'shoes') {
+      base = ['خامة الجلد / القماش', 'نوع البطانة', 'الاستخدام', 'مقاوم للماء'];
+    } else if (preset === 'pharmacy' || domain === 'Pharmacy') {
+      base = ['التركيز', 'حجم العبوة', 'طريقة الحفظ', 'دواعي الاستعمال'];
+    } else if (preset === 'grocery' || preset === 'perishable' || domain === 'Supermarket') {
+      base = ['القيمة الغذائية', 'المكونات', 'العدد داخل العبوة', 'درجة التحميص / النكهة'];
+    } else if (preset === 'restaurant' || domain === 'Restaurant') {
+      base = ['المكونات الأساسية', 'درجة الحرارة (سبايسي)', 'السعرات الحرارية', 'يكفي كم فرد'];
+    } else if (preset === 'auto-parts' || domain === 'AutoParts') {
+      base = ['بلد الصنع', 'فترة الضمان', 'موضع التركيب'];
+    } else if (preset === 'electronics' || domain === 'Electronics') {
+      base = ['الذاكرة العشوائية (RAM)', 'سعة التخزين', 'المعالج', 'حجم الشاشة', 'سعة البطارية'];
+    } else if (preset === 'cars') {
+      base = ['سنة الصنع', 'الفئة', 'ناقل الحركة', 'نوع الوقود', 'الكيلومترات', 'سعة المحرك (CC)', 'حالة الدهان والفحص'];
+    } else if (preset === 'beauty') {
+      base = ['المكونات', 'التركيز', 'نوع البشرة المناسب', 'طريقة الاستخدام'];
+    } else {
+      base = ['الخامة', 'الوزن', 'عدد القطع', 'ملاحظات إضافية'];
     }
 
-    return ['الأبعاد / المقاس', 'الخامة', 'فترة الضمان', 'الوزن', 'بلد المنشأ', 'ملاحظات إضافية'];
+    const addedKeys = new Set((this.productForm.customSpecs || []).map((s: any) => (s.key || '').trim()));
+    return base.filter(k => !addedKeys.has(k));
   });
 
   addQuickSpec(specKey: string) {

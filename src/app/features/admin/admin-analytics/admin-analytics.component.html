@@ -1,4 +1,4 @@
-<div class="analytics-page"><a class="btn btn-outline-primary mb-3" routerLink="/admin/settings" [queryParams]="{tab:'performance'}" queryParamsHandling="merge"><i class="bi bi-broadcast"></i> إعدادات Pixels السوشيال ميديا</a>
+<div class="analytics-page">
   <!-- Header Banner -->
   <header class="page-header-card glass-panel">
     <div class="header-main-info">
@@ -12,6 +12,10 @@
     </div>
 
     <div class="header-controls">
+      <a class="btn btn-sm btn-outline-primary fw-bold d-inline-flex align-items-center gap-1" routerLink="/admin/settings" [queryParams]="{tab:'performance'}" queryParamsHandling="merge">
+        <i class="bi bi-broadcast"></i>
+        <span>Pixels الإعلانات</span>
+      </a>
       <!-- Period Selector Switcher -->
       <div class="tab-pill-group" role="tablist">
         <button

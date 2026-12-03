@@ -1,17 +1,18 @@
 <div class="admin-users-page" dir="rtl">
   <!-- Header -->
-  <div class="page-header d-flex align-items-center justify-content-between mb-4 flex-wrap gap-3">
+  <div class="page-title-row flex-between mb-4">
     <div>
-      <h2 class="page-title m-0">
+      <h1 class="page-heading">
         <i class="bi bi-people-fill text-primary me-2"></i>
-        إدارة المستخدمين وفريق العمل
-      </h2>
-      <p class="text-muted small mt-1 mb-0">
+        <span>إدارة المستخدمين وفريق العمل</span>
+      </h1>
+      <p class="page-sub">
         إدارة حسابات فريق العمل وتحديد الصلاحيات (مدير / موظف) وإرسال روابط تفعيل الحسابات
       </p>
     </div>
-    <button type="button" class="btn btn-primary add-user-btn" (click)="openAddModal()">
-      <i class="bi bi-person-plus-fill me-1"></i> إضافة مستخدم جديد
+    <button type="button" class="btn-primary" (click)="openAddModal()">
+      <i class="bi bi-person-plus-fill me-1"></i>
+      <span>إضافة مستخدم جديد</span>
     </button>
   </div>
 

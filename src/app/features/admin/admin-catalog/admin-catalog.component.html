@@ -689,363 +689,197 @@
   <!-- Product Modal -->
   @if (showProductModal()) {
     <div class="modal-backdrop animate-fade-in" (click)="showProductModal.set(false)">
-      <div class="modal-dialog glass-panel" (click)="$event.stopPropagation()">
+      <div class="modal-dialog glass-panel product-editor-modal" (click)="$event.stopPropagation()">
         <div class="modal-header flex-between">
-          <h3 class="title">{{ isEditingProduct() ? 'تعديل الصنف' : 'إضافة صنف جديد للمتجر' }}</h3>
-          <button class="btn-close-modal" (click)="showProductModal.set(false)"><i class="bi bi-x-lg"></i></button>
+          <div>
+            <h3 class="title mb-0">{{ isEditingProduct() ? 'تعديل الصنف' : 'إضافة صنف جديد' }}</h3>
+            <small class="text-muted">أدخل الاسم والسعر والصورة ثم احفظ مباشرة، أو افتح الخيارات الإضافية بالأسفل</small>
+          </div>
+          <button class="btn-close-modal" (click)="showProductModal.set(false)" aria-label="إغلاق"><i class="bi bi-x-lg"></i></button>
         </div>
 
-        <!-- Segmented Navigation Tabs -->
-        <div class="product-modal-tabs">
-          <button type="button" class="tab-btn" [class.active]="productModalTab() === 'basic'" (click)="setProductTab('basic')">
-            <i class="bi bi-info-circle me-1"></i> البيانات الأساسية والسعر
-          </button>
-          <button type="button" class="tab-btn" [class.active]="productModalTab() === 'variants'" (click)="setProductTab('variants')">
-            <i class="bi bi-palette me-1"></i> المقاسات والألوان
-            @if (variantRows.length > 0) {
-              <span class="tab-badge">{{ variantRows.length }}</span>
-            }
-          </button>
-          <button type="button" class="tab-btn" [class.active]="productModalTab() === 'modifiers'" (click)="setProductTab('modifiers')">
-            <i class="bi bi-ui-checks-grid me-1"></i> الخيارات والإضافات
-            @if (productForm.modifierGroupIds.length > 0) {
-              <span class="tab-badge">{{ productForm.modifierGroupIds.length }}</span>
-            }
-          </button>
-          <button type="button" class="tab-btn" [class.active]="productModalTab() === 'specs'" (click)="setProductTab('specs')">
-            <i class="bi bi-sliders me-1"></i> تشغيل الصنف والمواصفات
-          </button>
-        </div>
-
-        <div class="modal-body">
-          @if (productModalTab() === 'basic') {
-          <!-- Product Multi-Image Gallery Section -->
-          <div class="product-gallery-section mb-4">
-            <div class="gallery-header-row mb-2">
-              <div class="gallery-header-info">
-                <label class="gallery-main-label">
-                  <i class="bi bi-images text-primary me-1"></i> معرض وصور الصنف
-                  <span class="badge bg-secondary ms-1">{{ productImages.length }} صور</span>
-                </label>
-                <p class="gallery-sub-text mb-0">
-                  الصورة الأولى بالوسام الذهبي <span class="badge-cover-mini"><i class="bi bi-star-fill text-warning"></i> الغلاف</span> هي التي تظهر للعملاء في المتجر. يمكنك إضافة عدة صور وترتيبهم بسهولة.
-                  @if (settingsService.settings().storeLayout?.enableImageCompression !== false) {
-                    <span class="badge bg-success-subtle text-success border border-success-subtle ms-2" title="الضغط مفعل من الإعدادات">
-                      <i class="bi bi-file-earmark-zip me-1"></i> ضغط تلقائي مفعل (حد أقصى {{ settingsService.settings().storeLayout?.maxImageCompressionKb || 150 }} KB)
-                    </span>
-                  } @else {
-                    <span class="badge bg-secondary-subtle text-muted border ms-2">
-                      <i class="bi bi-dash-circle me-1"></i> رفع بالحجم الأصلي (الضغط معطل)
-                    </span>
+        <div class="modal-body product-editor-body">
+          <!-- 1. BASIC ESSENTIALS CARD (Compact Images + Name + Price + Category + Description) -->
+          <div class="editor-section-card mb-3">
+            <!-- Compact Horizontal Image Strip -->
+            <div class="compact-gallery-wrap mb-3">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <label class="fw-bold small text-dark mb-0">
+                  <i class="bi bi-images text-primary me-1"></i> صور الصنف
+                  @if (productImages.length > 0) {
+                    <span class="badge bg-primary-subtle text-primary ms-1">{{ productImages.length }}</span>
                   }
-                </p>
-              </div>
-              <div class="gallery-header-btn">
-                <input
-                  type="file"
-                  #prodMultiFileInput
-                  multiple
-                  accept="image/*,.jfif,.webg,.heic,.heif,.jxl"
-                  (change)="onProductImagesSelected($event)"
-                  class="d-none"
-                />
-                <button
-                  type="button"
-                  class="btn-upload-more"
-                  [disabled]="isUploadingProductImage()"
-                  (click)="prodMultiFileInput.click()"
-                >
-                  <i class="bi bi-cloud-arrow-up-fill me-1"></i>
-                  رفع صور إضافية
-                </button>
-                @if (productImages.length > 0) {
-                  <button
-                    type="button"
-                    class="btn btn-sm btn-outline-danger ms-2"
-                    [disabled]="isUploadingProductImage()"
-                    (click)="clearAllProductImages()"
-                    title="مسح كافة الصور الحالية لهذا الصنف لاستبدالها"
-                  >
-                    <i class="bi bi-trash3 me-1"></i>
-                    مسح كافة الصور
+                </label>
+                @if (productImages.length > 1) {
+                  <button type="button" class="btn btn-link btn-sm text-danger p-0 text-decoration-none small" [disabled]="isUploadingProductImage()" (click)="clearAllProductImages()">
+                    <i class="bi bi-trash3 me-1"></i> مسح الكل
                   </button>
                 }
               </div>
-            </div>
 
-            <!-- Uploading Spinner/Progress Bar -->
-            @if (isUploadingProductImage()) {
-              <div class="gallery-uploading-box mb-3">
-                <div class="spinner-border spinner-border-sm text-primary me-2"></div>
-                <span class="fw-semibold">{{ uploadProgressText() || 'جاري رفع ومعالجة الصور...' }}</span>
-              </div>
-            }
+              <input
+                type="file"
+                #prodMultiFileInput
+                multiple
+                accept="image/*,.jfif,.webg,.heic,.heif,.jxl"
+                (change)="onProductImagesSelected($event)"
+                class="d-none"
+              />
 
-            <!-- Gallery Grid -->
-            <div class="gallery-cards-grid">
-              @for (img of productImages; track $index) {
-                <div class="gallery-img-card" [class.is-cover]="$index === 0">
-                  <div class="img-aspect-box">
-                    <img [src]="img.imageUrl | imageUrl:'product'" alt="صورة الصنف" loading="lazy" />
-
-                    <!-- Cover or Index Badge -->
-                    @if ($index === 0) {
-                      <span class="badge-cover" title="صورة الغلاف الرئيسية في المتجر">
-                        <i class="bi bi-star-fill me-1"></i> الغلاف الرئيسي
-                      </span>
-                    } @else {
-                      <span class="badge-img-number">
-                        #{{ $index + 1 }}
-                      </span>
-                    }
-
-                    <!-- Card Actions Overlay -->
-                    <div class="card-overlay-actions">
-                      <div class="actions-top-row">
-                        @if ($index > 0) {
-                          <button
-                            type="button"
-                            class="btn-action-pill make-cover-btn"
-                            (click)="setAsPrimaryProductImage($index)"
-                            title="تعيين هذه الصورة كغلاف رئيسي للصنف"
-                          >
-                            <i class="bi bi-star-fill me-1"></i>
-                            اجعلها الغلاف
-                          </button>
-                        }
-                        <button
-                          type="button"
-                          class="btn-action-icon delete-icon-btn ms-auto"
-                          (click)="removeProductImage($index)"
-                          title="حذف الصورة من الصنف"
-                        >
-                          <i class="bi bi-trash3-fill"></i>
-                        </button>
-                      </div>
-
-                      @if (productImages.length > 1) {
-                        <div class="actions-reorder-row">
-                          <button
-                            type="button"
-                            class="btn-reorder-arrow"
-                            [disabled]="$index === 0"
-                            (click)="moveProductImage($index, 'prev')"
-                            title="تقديم لليمين"
-                          >
-                            <i class="bi bi-chevron-right"></i>
-                          </button>
-                          <span class="reorder-label">ترتيب</span>
-                          <button
-                            type="button"
-                            class="btn-reorder-arrow"
-                            [disabled]="$index === productImages.length - 1"
-                            (click)="moveProductImage($index, 'next')"
-                            title="تأخير لليسار"
-                          >
-                            <i class="bi bi-chevron-left"></i>
-                          </button>
-                        </div>
-                      }
-                    </div>
-                  </div>
+              @if (isUploadingProductImage()) {
+                <div class="gallery-uploading-box mb-2 py-2 px-3">
+                  <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+                  <span class="small fw-semibold">{{ uploadProgressText() || 'جاري رفع ومعالجة الصور...' }}</span>
                 </div>
               }
 
-              <!-- Add New Image Dropzone Card -->
-              <div class="gallery-add-card" (click)="prodMultiFileInput.click()" title="انقر لرفع صور جديدة">
-                <div class="add-card-inner">
-                  <div class="plus-icon-wrapper">
-                    <i class="bi bi-plus-lg"></i>
+              <div class="compact-thumbs-row">
+                <button type="button" class="compact-add-thumb" (click)="prodMultiFileInput.click()" [disabled]="isUploadingProductImage()">
+                  <i class="bi bi-camera-fill fs-5 text-primary"></i>
+                  <span>إضافة صور</span>
+                </button>
+
+                @for (img of productImages; track $index) {
+                  <div class="compact-thumb-item" [class.is-cover]="$index === 0">
+                    <img [src]="img.imageUrl | imageUrl:'product'" alt="صورة الصنف" loading="lazy" />
+                    @if ($index === 0) {
+                      <span class="compact-cover-tag">الغلاف</span>
+                    } @else {
+                      <button type="button" class="compact-set-cover" (click)="setAsPrimaryProductImage($index)" title="تعيين كغلاف">
+                        <i class="bi bi-star-fill"></i>
+                      </button>
+                    }
+                    <button type="button" class="compact-del-btn" (click)="removeProductImage($index)" title="حذف الصورة">
+                      <i class="bi bi-x"></i>
+                    </button>
                   </div>
-                  <span class="add-text-title">إضافة صور</span>
-                  <small class="add-text-sub">اختر صورة أو أكثر</small>
+                }
+              </div>
+            </div>
+
+            <!-- Product Name + Category -->
+            <div class="row g-2 mb-2">
+              <div [class]="isEnglishEnabled() ? 'col-12 col-md-5' : 'col-12 col-md-7'">
+                <label class="form-label small fw-bold mb-1">اسم الصنف *</label>
+                <input type="text" class="form-control" placeholder="مثال: تتبيلة بطاطس كنور، قميص قطن..." [(ngModel)]="productForm.nameAr" />
+              </div>
+              @if (isEnglishEnabled()) {
+                <div class="col-12 col-md-4">
+                  <label class="form-label small fw-bold mb-1 d-flex justify-content-between">
+                    <span>الاسم بالإنجليزية</span>
+                    <span class="badge bg-secondary-subtle text-secondary">EN</span>
+                  </label>
+                  <input type="text" dir="ltr" class="form-control" placeholder="Product Name (EN)" [(ngModel)]="productForm.nameEn" />
                 </div>
+              }
+              <div [class]="isEnglishEnabled() ? 'col-12 col-md-3' : 'col-12 col-md-5'">
+                <label class="form-label small fw-bold mb-1">القسم *</label>
+                <select class="form-control" [ngModel]="productForm.categoryId" (ngModelChange)="onProductCategoryChange($event)">
+                  @for (cat of categories(); track cat.id) {
+                    <option [value]="cat.id">{{ cat.nameAr }}</option>
+                  }
+                </select>
               </div>
             </div>
 
-            @if (productImages.length === 0 && !isUploadingProductImage()) {
-              <div class="empty-gallery-prompt mt-2">
-                <i class="bi bi-image text-muted fs-4 d-block mb-1"></i>
-                <span class="text-muted small">لم يتم إضافة أي صور لهذا الصنف حتى الآن. انقر على "إضافة صور" أعلاه لرفع صور الصنف.</span>
+            <!-- Pricing Row (2 columns on mobile so Price & Old Price stay side-by-side!) -->
+            <div class="d-flex justify-content-between align-items-center mt-3 mb-2">
+              <span class="small fw-bold text-dark"><i class="bi bi-tag-fill text-success me-1"></i> السعر والمخزون</span>
+              <div class="btn-group btn-group-sm" role="group" aria-label="نوع التسعير">
+                <button type="button" class="btn py-0 px-2" [class.btn-primary]="productForm.pricingType !== 'ByWeight'" [class.btn-outline-secondary]="productForm.pricingType === 'ByWeight'" (click)="productForm.pricingType = 'FixedPerUnit'">بالقطعة</button>
+                <button type="button" class="btn py-0 px-2" [class.btn-primary]="productForm.pricingType === 'ByWeight'" [class.btn-outline-secondary]="productForm.pricingType !== 'ByWeight'" (click)="productForm.pricingType = 'ByWeight'">بالوزن (كجم)</button>
               </div>
-            }
-          </div>
-
-          <!-- Domain & Category & Pricing Type Section -->
-          <div class="form-row">
-            <div class="form-group flex-1">
-              <label><i class="bi bi-grid-3x3-gap-fill text-primary me-1"></i> القسم التابع له *</label>
-              <select class="form-control" [ngModel]="productForm.categoryId" (ngModelChange)="onProductCategoryChange($event)">
-                @for (cat of categories(); track cat.id) {
-                  <option [value]="cat.id">{{ cat.nameAr }} ({{ cat.domain || 'Supermarket' }})</option>
-                }
-              </select>
             </div>
-            <div class="form-group flex-1">
-              <label><i class="bi bi-briefcase-fill text-primary me-1"></i> نوع النشاط والمجال</label>
-              <select class="form-control" [(ngModel)]="productForm.domain">
-                @for (dom of businessDomains; track dom.id) {
-                  <option [value]="dom.id">{{ dom.label }}</option>
-                }
-              </select>
-            </div>
-            <div class="form-group flex-1">
-              <label><i class="bi bi-tag-fill text-primary me-1"></i> نوع التسعير *</label>
-              <select class="form-control" [(ngModel)]="productForm.pricingType">
-                <option value="FixedPerUnit">سعر محدد للقطعة / الوحدة</option>
-                <option value="ByWeight">بيع بالوزن (كجم / جرام) أو القياس</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Names & Brand -->
-          <div class="form-row">
-            <div class="form-group flex-1">
-              <label>اسم الصنف بالعربي *</label>
-              <input type="text" class="form-control" placeholder="مثال: أرز بسمتي فاخر 1 كجم أو بطارية سيارة 70 أمبير" [(ngModel)]="productForm.nameAr" />
-            </div>
-            @if (isEnglishEnabled()) {
-              <div class="form-group flex-1 animate-fade-in">
-                <label class="d-flex align-items-center justify-content-between">
-                  <span>الاسم بالإنجليزي <small class="text-muted">(اختياري)</small></span>
-                  <span class="badge bg-secondary-subtle text-secondary">EN</span>
-                </label>
-                <input type="text" dir="ltr" class="form-control" placeholder="e.g. Basmati Rice 1kg" [(ngModel)]="productForm.nameEn" />
-              </div>
-            }
-            <div class="form-group flex-1">
-              <label><i class="bi bi-award-fill text-primary me-1"></i> الماركة / البراند</label>
-              <input type="text" class="form-control" placeholder="مثال: نستله، تويوتا، سامسونج..." [(ngModel)]="productForm.brand" />
-            </div>
-          </div>
-
-          <!-- Pricing & Discounts & Stock & SKU Row -->
-          <div class="domain-specs-panel p-3 mb-3 bg-light rounded-3 border">
-            <h6 class="fw-bold mb-3 text-dark d-flex align-items-center">
-              <i class="bi bi-cash-stack text-success me-2 fs-5"></i> الأسعار، العروض والمخزون
-            </h6>
 
             @if (productForm.pricingType === 'ByWeight') {
-              <div class="form-row">
-                <div class="form-group flex-1">
-                  <label>سعر الكيلو / الوحدة ({{ currencySymbol }}) *</label>
-                  <input type="number" class="form-control" [(ngModel)]="productForm.pricePerKg" />
+              <div class="row g-2">
+                <div class="col-6 col-md-4">
+                  <label class="form-label small fw-bold mb-1">سعر الكيلو ({{ currencySymbol }}) *</label>
+                  <input type="number" class="form-control fw-bold text-success" [(ngModel)]="productForm.pricePerKg" />
                 </div>
-                <div class="form-group flex-1">
-                  <label>السعر الأصلي قبل الخصم (اختياري)</label>
-                  <input type="number" class="form-control" [(ngModel)]="productForm.originalPrice" placeholder="اتركه فارغاً إن لم يكن هناك خصم" />
+                <div class="col-6 col-md-4">
+                  <label class="form-label small fw-bold mb-1">السعر قبل الخصم</label>
+                  <input type="number" class="form-control" [(ngModel)]="productForm.originalPrice" placeholder="اختياري" />
                 </div>
-                <div class="form-group flex-1">
-                  <label>وزن الحبة التقديري بالجرام</label>
-                  <input type="number" step="50" class="form-control" [(ngModel)]="productForm.averageUnitWeightGrams" />
+                <div class="col-12 col-md-4">
+                  <label class="form-label small fw-bold mb-1">وزن القطعة بالجرام</label>
+                  <input type="number" step="50" class="form-control" [(ngModel)]="productForm.averageUnitWeightGrams" placeholder="مثال: 250" />
                 </div>
               </div>
-
-              <div class="form-row">
-                <label class="checkbox-label flex-center flex-1">
-                  <input type="checkbox" [(ngModel)]="productForm.allowOrderByPieces" />
-                  <span>السماح للعميل بالطلب بعدد القطع / الوحدات</span>
-                </label>
-                <label class="checkbox-label flex-center flex-1">
+              <div class="d-flex flex-wrap gap-3 mt-2 small">
+                <label class="d-flex align-items-center gap-1 cursor-pointer">
                   <input type="checkbox" [(ngModel)]="productForm.allowOrderByWeight" />
-                  <span>السماح للعميل بالطلب بالوزن (كجم / جرام)</span>
+                  <span>طلب بالوزن</span>
+                </label>
+                <label class="d-flex align-items-center gap-1 cursor-pointer">
+                  <input type="checkbox" [(ngModel)]="productForm.allowOrderByPieces" />
+                  <span>طلب بالقطعة</span>
                 </label>
               </div>
             } @else {
-              <div class="form-row">
-                <div class="form-group flex-1">
-                  <label>سعر البيع الحالي ({{ currencySymbol }}) *</label>
-                  <input type="number" step="0.25" class="form-control fw-bold text-success fs-6" [(ngModel)]="productForm.pricePerUnit" />
+              <div class="row g-2">
+                <div class="col-6 col-md-4">
+                  <label class="form-label small fw-bold mb-1">سعر البيع ({{ currencySymbol }}) *</label>
+                  <input type="number" step="0.25" class="form-control fw-bold text-success" [(ngModel)]="productForm.pricePerUnit" />
                 </div>
-                <div class="form-group flex-1">
-                  <label>السعر الأصلي قبل الخصم ({{ currencySymbol }})</label>
-                  <input type="number" step="0.25" class="form-control" [(ngModel)]="productForm.originalPrice" placeholder="مثال: 120 (لإظهار شارة الخصم)" />
+                <div class="col-6 col-md-4">
+                  <label class="form-label small fw-bold mb-1">السعر قبل الخصم</label>
+                  <input type="number" step="0.25" class="form-control" [(ngModel)]="productForm.originalPrice" placeholder="اختياري" />
                 </div>
-                <div class="form-group flex-1">
-                  <label>الكمية المتوفرة في المخزون</label>
+                <div class="col-12 col-md-4">
+                  <label class="form-label small fw-bold mb-1">الكمية بالمخزون</label>
                   <input type="number" class="form-control" [(ngModel)]="productForm.stockQuantity" placeholder="100" />
                 </div>
               </div>
             }
 
-            <div class="form-group mt-3">
-              <label>وصف الصنف والتفاصيل التسويقية بالعربي</label>
-              <textarea class="form-control" rows="3" [(ngModel)]="productForm.description" placeholder="اكتب وصفاً جذاباً للصنف ومواصفاته الفنية..."></textarea>
+            <!-- Short Description -->
+            <div class="mt-3">
+              <label class="form-label small fw-bold mb-1">وصف الصنف (اختياري)</label>
+              <textarea class="form-control" rows="2" [(ngModel)]="productForm.description" placeholder="اكتب وصفاً مختصراً ومميزات الصنف..."></textarea>
             </div>
-
             @if (isEnglishEnabled()) {
-              <div class="form-group animate-fade-in">
-                <label class="d-flex align-items-center justify-content-between">
-                  <span>وصف وتفاصيل الصنف بالإنجليزي <small class="text-muted">(اختياري - يظهر العربي لو تركته فارغاً)</small></span>
+              <div class="mt-2">
+                <label class="form-label small fw-bold mb-1 d-flex justify-content-between">
+                  <span>الوصف بالإنجليزية <small class="text-muted">(اختياري)</small></span>
                   <span class="badge bg-secondary-subtle text-secondary">EN</span>
                 </label>
-                <textarea dir="ltr" class="form-control" rows="2" [(ngModel)]="productForm.descriptionEn" placeholder="Product marketing description & specs in English (Optional)..."></textarea>
+                <textarea dir="ltr" class="form-control" rows="2" [(ngModel)]="productForm.descriptionEn" placeholder="Product description in English (Optional)..."></textarea>
               </div>
             }
-
-            <details class="mt-3 pt-2 border-top">
-              <summary class="fw-bold small text-primary cursor-pointer py-1">
-                <i class="bi bi-sliders2 me-1"></i> بيانات إضافية اختيارية (الكود SKU، الباركود، مدة التحضير)
-              </summary>
-              <div class="form-row mt-2">
-                <div class="form-group flex-1">
-                  <label>رمز الكود / SKU</label>
-                  <input type="text" class="form-control" placeholder="مثال: CRF-00123" [(ngModel)]="productForm.sku" />
-                </div>
-                <div class="form-group flex-1">
-                  <label>الباركود الدولي Barcode</label>
-                  <input type="text" class="form-control" placeholder="مثال: 6221000000001" [(ngModel)]="productForm.barcode" />
-                </div>
-                <div class="form-group flex-1">
-                  <label>مدة التحضير / التوريد (بالدقائق)</label>
-                  <div class="input-with-unit">
-                    <input type="number" min="0" step="5" class="form-control" [(ngModel)]="productForm.preparationTimeMinutes" placeholder="0" />
-                    <span class="unit-text">دقيقة</span>
-                  </div>
-                </div>
-              </div>
-            </details>
           </div>
-          } <!-- End of Tab 1: basic -->
 
-          @if (productModalTab() === 'variants') {
-            <div class="variants-tab-content animate-fade-in">
-              <div class="tab-header-box d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 p-3 bg-light border rounded-3">
-                <div>
-                  <h5 class="fw-bold mb-1 text-dark"><i class="bi bi-rulers text-primary me-2"></i> المقاسات والألوان والمخزون</h5>
-                  <p class="text-muted small mb-0">يمكنك إضافة <strong>مقاسات فقط بدون لون</strong>، أو <strong>ألوان فقط بدون مقاس</strong>، أو <strong>مقاس مرتبط بلون</strong> بشكل مستقل تماماً.</p>
-                </div>
+          <!-- 2. COLLAPSIBLE ACCORDION: VARIANTS (SIZES & COLORS) -->
+          <details class="editor-accordion mb-3" [open]="variantRows.length > 0 || storeActivityPreset() === 'clothing' || storeActivityPreset() === 'shoes' || storeActivityPreset() === 'furniture'">
+            <summary class="editor-accordion-summary">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-palette text-primary"></i>
+                <span class="fw-bold">المقاسات والألوان</span>
+                <small class="text-muted">(اختياري)</small>
+                @if (variantRows.length > 0) {
+                  <span class="badge bg-primary rounded-pill">{{ variantRows.length }}</span>
+                }
+              </div>
+              <i class="bi bi-chevron-down accordion-chevron"></i>
+            </summary>
+
+            <div class="editor-accordion-body">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <small class="text-muted">أضف مقاسات فقط، أو ألوان فقط، أو مقاس مرتبط بلون:</small>
                 <div class="d-flex flex-wrap gap-2">
                   <button type="button" class="btn btn-primary btn-sm px-3" (click)="addVariant('size')">
-                    <i class="bi bi-arrows-angle-expand me-1"></i> + إضافة مقاس فقط
+                    <i class="bi bi-plus-lg me-1"></i> مقاس فقط
                   </button>
                   <button type="button" class="btn btn-outline-primary btn-sm px-3" (click)="addVariant('color')">
-                    <i class="bi bi-palette me-1"></i> + إضافة لون فقط
+                    <i class="bi bi-palette me-1"></i> لون فقط
                   </button>
                   <button type="button" class="btn btn-outline-secondary btn-sm px-3" (click)="addVariant('both')">
-                    <i class="bi bi-intersect me-1"></i> + مقاس ولون معاً
+                    <i class="bi bi-intersect me-1"></i> مقاس + لون
                   </button>
                 </div>
               </div>
 
-              @if (variantRows.length === 0) {
-                <div class="empty-variants-card text-center p-4 border rounded-3 bg-light my-3">
-                  <i class="bi bi-rulers text-muted fs-1 d-block mb-2"></i>
-                  <h6 class="fw-bold">لم تتم إضافة أي مقاسات أو ألوان بعد</h6>
-                  <p class="text-muted small mb-3">اختر نوع المتغير الذي يناسب منتجك: مقاسات فقط (مثل: S, M, L أو 160×200 سم)، أو ألوان فقط، أو الاثنان معاً.</p>
-                  <div class="d-flex flex-wrap justify-content-center gap-2">
-                    <button type="button" class="btn btn-primary btn-sm px-3" (click)="addVariant('size')">
-                      <i class="bi bi-plus-lg me-1"></i> إضافة مقاس فقط (بدون لون)
-                    </button>
-                    <button type="button" class="btn btn-outline-primary btn-sm px-3" (click)="addVariant('color')">
-                      <i class="bi bi-palette me-1"></i> إضافة لون فقط (بدون مقاس)
-                    </button>
-                    <button type="button" class="btn btn-outline-secondary btn-sm px-3" (click)="addVariant('both')">
-                      <i class="bi bi-intersect me-1"></i> إضافة مقاس ولون معاً
-                    </button>
-                  </div>
-                </div>
-              } @else {
+              @if (variantRows.length > 0) {
                 <div class="variants-list">
                   @for (v of variantRows; track v.id; let j = $index) {
                     @let vMode = v.variantMode || (v.color?.trim() && v.size?.trim() ? 'both' : (v.size?.trim() && !v.color?.trim() ? 'size' : 'color'));
@@ -1150,129 +984,209 @@
                 </div>
               }
             </div>
-          } <!-- End of Tab 2: variants -->
+          </details>
 
-          @if (productModalTab() === 'specs') {
-            <div class="specs-tab-content animate-fade-in">
-              <!-- Activity Preset & Commerce Operation Mode (Collapsible) -->
-              <details class="p-3 mb-3 bg-light rounded-3 border">
-                <summary class="d-flex justify-content-between align-items-center cursor-pointer fw-bold text-dark">
-                  <span class="d-flex align-items-center">
-                    <i class="bi bi-gear-wide-connected text-primary me-2 fs-5"></i>
-                    تخصص الصنف ونمط التشغيل التجاري (اختياري)
-                  </span>
-                  <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1">
-                    {{ productCommerce.mode || 'Physical' }}
-                  </span>
-                </summary>
+          <!-- 3. COLLAPSIBLE ACCORDION: MODIFIERS & OPTIONS -->
+          <details class="editor-accordion mb-3" [open]="productForm.modifierGroupIds.length > 0 || storeActivityPreset() === 'restaurant'">
+            <summary class="editor-accordion-summary">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-ui-checks-grid text-primary"></i>
+                <span class="fw-bold">الخيارات والإضافات</span>
+                <small class="text-muted">(اختياري)</small>
+                @if (productForm.modifierGroupIds.length > 0) {
+                  <span class="badge bg-primary rounded-pill">{{ productForm.modifierGroupIds.length }}</span>
+                }
+              </div>
+              <i class="bi bi-chevron-down accordion-chevron"></i>
+            </summary>
 
-                <div class="row g-2 mb-3 mt-2 pt-2 border-top">
-                  <div class="col-md-6">
-                    <label class="form-label small fw-bold">القالب الجاهز للنشاط</label>
-                    <select class="form-control form-control-sm" [ngModel]="productActivityPreset" (ngModelChange)="applyPreset($event)">
-                      <option value="">بدون قالب (افتراضي)</option>
-                      @for (preset of activityPresets; track preset.id) {
-                        <option [value]="preset.id">{{ preset.name }}</option>
-                      }
-                    </select>
+            <div class="editor-accordion-body">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <small class="text-muted">اختر المجموعات المرتبطة أو أنشئ إضافات جديدة فوراً:</small>
+                <button type="button" class="btn btn-sm btn-success" (click)="toggleQuickModifierPanel()">
+                  <i class="bi" [class.bi-plus-circle]="!showQuickModifierPanel()" [class.bi-dash-circle]="showQuickModifierPanel()"></i>
+                  {{ showQuickModifierPanel() ? 'إغلاق' : '+ إضافة خيارات جديدة' }}
+                </button>
+              </div>
+
+              @if (showQuickModifierPanel()) {
+                <div class="quick-add-modifier-card p-3 mb-3 border rounded-3 bg-white shadow-sm animate-fade-in">
+                  <div class="quick-add-tabs mb-3 d-flex flex-wrap gap-2">
+                    <button type="button" class="btn btn-sm" [class.btn-primary]="quickModifierMode === 'new_group'" [class.btn-outline-secondary]="quickModifierMode !== 'new_group'" (click)="quickModifierMode = 'new_group'">
+                      <i class="bi bi-folder-plus me-1"></i> مجموعة جديدة
+                    </button>
+                    <button type="button" class="btn btn-sm" [class.btn-primary]="quickModifierMode === 'add_to_existing'" [class.btn-outline-secondary]="quickModifierMode !== 'add_to_existing'" (click)="quickModifierMode = 'add_to_existing'">
+                      <i class="bi bi-node-plus me-1"></i> خيار لمجموعة موجودة
+                    </button>
                   </div>
-                  <div class="col-md-6">
-                    <div class="d-flex justify-content-between align-items-center mb-1">
-                      <label class="form-label small fw-bold mb-0">طريقة ونمط التشغيل</label>
-                      <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none small text-primary" (click)="showAllCommerceModes.set(!showAllCommerceModes())">
-                        <i class="bi" [class.bi-funnel-fill]="showAllCommerceModes()" [class.bi-grid-3x3-gap-fill]="!showAllCommerceModes()"></i>
-                        {{ showAllCommerceModes() ? 'الأنماط المخصصة' : 'عرض كافة الأنماط (7)' }}
-                      </button>
-                    </div>
-                    <select class="form-control form-control-sm" [(ngModel)]="productCommerce.mode">
-                      @for (mode of availableCommerceModes(); track mode.id) {
-                        <option [value]="mode.id">{{ mode.label }}</option>
-                      }
-                    </select>
-                  </div>
-                </div>
 
-                <div class="commerce-details-box p-2 bg-white rounded-2 border">
-                  @if (productCommerce.mode === 'Prescription') {
-                    <label class="checkbox-label d-flex align-items-center gap-2 cursor-pointer mb-0">
-                      <input type="checkbox" [(ngModel)]="productCommerce.prescriptionRequired">
-                      <span class="small fw-bold">يشترط رفع ومراجعة روشتة طبية قبل إتمام الطلب</span>
-                    </label>
-                  }
-                  @if (productCommerce.mode === 'Booking' || productCommerce.mode === 'Vehicle') {
-                    <div class="row g-2 mt-1">
-                      <div class="col-md-6">
-                        <label class="form-label small fw-bold">مورد الموعد / الخدمة</label>
-                        <select class="form-control form-control-sm" [(ngModel)]="productCommerce.resourceId">
-                          <option [ngValue]="null">اختر المورد من تشغيل النشاط</option>
-                          @for (r of commerceResources; track r.id) {
-                            <option [ngValue]="r.id">{{ r.name }}</option>
+                  @if (quickModifierMode === 'new_group') {
+                    <div class="new-group-box">
+                      <div class="row g-2 mb-3 align-items-end">
+                        <div class="col-12 col-md-5">
+                          <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label small fw-bold text-dark mb-0">اسم المجموعة *</label>
+                            @if (showEnglishInputs) {
+                              <button type="button" class="btn btn-xs py-0 px-1.5 rounded border" [class.btn-primary]="showQuickGroupEn || quickGroupNameEn" [class.btn-light]="!showQuickGroupEn && !quickGroupNameEn" (click)="showQuickGroupEn = !showQuickGroupEn">EN</button>
+                            }
+                          </div>
+                          <input type="text" class="form-control form-control-sm" placeholder="مثال: الحجم، الإضافات..." [(ngModel)]="quickGroupNameAr" />
+                          @if (showEnglishInputs && (showQuickGroupEn || quickGroupNameEn)) {
+                            <input type="text" dir="ltr" class="form-control form-control-sm mt-1" placeholder="Group Name (EN)" [(ngModel)]="quickGroupNameEn" />
                           }
-                        </select>
+                        </div>
+                        <div class="col-7 col-md-4">
+                          <label class="form-label small fw-bold text-dark">طريقة الاختيار</label>
+                          <select class="form-select form-select-sm" [(ngModel)]="quickGroupType">
+                            <option value="single">اختيار واحد</option>
+                            <option value="multiple">اختيارات متعددة</option>
+                          </select>
+                        </div>
+                        <div class="col-5 col-md-3">
+                          <label class="form-check-card d-flex align-items-center gap-2 p-1.5 px-2 rounded-2 border bg-light cursor-pointer">
+                            <input type="checkbox" class="form-check-input mt-0" [(ngModel)]="quickGroupIsRequired" />
+                            <span class="small fw-semibold text-dark">إلزامي</span>
+                          </label>
+                        </div>
                       </div>
-                      <div class="col-md-6">
-                        <label class="form-label small fw-bold">مدة الموعد بالدقائق</label>
-                        <input type="number" class="form-control form-control-sm" [(ngModel)]="productCommerce.durationMinutes" min="15" max="43200">
+
+                      <div class="options-builder-list d-flex flex-column gap-2">
+                        @for (opt of quickGroupOptions; track $index) {
+                          <div class="option-builder-row d-flex flex-column gap-1">
+                            <div class="d-flex align-items-center gap-2">
+                              <div class="flex-grow-1 min-w-0">
+                                <input type="text" class="form-control form-control-sm" placeholder="اسم الخيار (مثال: كبير، جبنة...)" [(ngModel)]="opt.nameAr" />
+                              </div>
+                              @if (showEnglishInputs) {
+                                <button type="button" class="btn btn-sm border px-2 flex-shrink-0" [class.btn-primary]="opt.showEn || opt.nameEn" [class.btn-light]="!opt.showEn && !opt.nameEn" (click)="opt.showEn = !opt.showEn">EN</button>
+                              }
+                              <div style="width: 115px; flex-shrink: 0;">
+                                <div class="input-group input-group-sm">
+                                  <input type="number" step="0.5" class="form-control" placeholder="0" [(ngModel)]="opt.price" />
+                                  <span class="input-group-text bg-light text-muted small">{{ currencySymbol }}</span>
+                                </div>
+                              </div>
+                              <button type="button" class="btn btn-sm btn-outline-danger flex-shrink-0" (click)="removeQuickOptionRow($index)" [disabled]="quickGroupOptions.length <= 1">
+                                <i class="bi bi-trash"></i>
+                              </button>
+                            </div>
+                            @if (showEnglishInputs && (opt.showEn || opt.nameEn)) {
+                              <input type="text" dir="ltr" class="form-control form-control-sm" placeholder="Option Name (EN)" [(ngModel)]="opt.nameEn" />
+                            }
+                          </div>
+                        }
+                      </div>
+
+                      <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top flex-wrap gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="addQuickOptionRow()">
+                          <i class="bi bi-plus-lg me-1"></i> خيار آخر
+                        </button>
+                        <button type="button" class="btn btn-sm btn-success px-3" (click)="saveQuickModifierGroup()" [disabled]="isSavingQuickModifier()">
+                          <i class="bi bi-check2-circle me-1"></i> حفظ وربط
+                        </button>
                       </div>
                     </div>
                   }
-                  @if (productCommerce.mode === 'Booking') {
-                    <div class="row g-2 mt-2">
-                      <div class="col-md-6">
-                        <label class="checkbox-label d-flex align-items-center gap-2 cursor-pointer">
-                          <input type="checkbox" [(ngModel)]="productCommerce.flexibleDuration">
-                          <span class="small">يحدد العميل بداية ونهاية التأجير (حساب السعر حسب المدة)</span>
-                        </label>
+
+                  @if (quickModifierMode === 'add_to_existing') {
+                    <div class="existing-group-box">
+                      <div class="row g-2 mb-2">
+                        <div class="col-12 col-md-5">
+                          <label class="form-label small fw-bold text-dark">اختر المجموعة *</label>
+                          <select class="form-select form-select-sm" [(ngModel)]="quickSelectedGroupId">
+                            @for (grp of modifierGroups(); track grp.id) {
+                              <option [ngValue]="grp.id">{{ grp.nameAr }} ({{ grp.options.length }})</option>
+                            }
+                          </select>
+                        </div>
+                        <div class="col-12 col-md-4">
+                          <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="form-label small fw-bold text-dark mb-0">اسم الخيار *</label>
+                            @if (showEnglishInputs) {
+                              <button type="button" class="btn btn-xs py-0 px-1.5 rounded border" [class.btn-primary]="showQuickExistingEn || quickExistingOptionNameEn" [class.btn-light]="!showQuickExistingEn && !quickExistingOptionNameEn" (click)="showQuickExistingEn = !showQuickExistingEn">EN</button>
+                            }
+                          </div>
+                          <input type="text" class="form-control form-control-sm" placeholder="مثال: زيادة صوص..." [(ngModel)]="quickExistingOptionNameAr" />
+                          @if (showEnglishInputs && (showQuickExistingEn || quickExistingOptionNameEn)) {
+                            <input type="text" dir="ltr" class="form-control form-control-sm mt-1" placeholder="Option Name (EN)" [(ngModel)]="quickExistingOptionNameEn" />
+                          }
+                        </div>
+                        <div class="col-12 col-md-3">
+                          <label class="form-label small fw-bold text-dark">السعر الإضافي</label>
+                          <div class="input-group input-group-sm">
+                            <input type="number" step="0.5" class="form-control" placeholder="0" [(ngModel)]="quickExistingOptionPrice" />
+                            <span class="input-group-text bg-light text-muted small">{{ currencySymbol }}</span>
+                          </div>
+                        </div>
                       </div>
-                      <div class="col-md-6">
-                        <label class="form-label small fw-bold">أقصى مدة بالدقائق</label>
-                        <input type="number" class="form-control form-control-sm" [(ngModel)]="productCommerce.maxDurationMinutes" min="15" max="525600">
+                      <div class="d-flex justify-content-end mt-2">
+                        <button type="button" class="btn btn-sm btn-success px-3" (click)="saveQuickOptionToExisting()" [disabled]="isSavingQuickModifier()">
+                          <i class="bi bi-plus-lg me-1"></i> إضافة وربط
+                        </button>
                       </div>
                     </div>
-                  }
-                  @if (productCommerce.mode === 'Subscription') {
-                    <div class="mt-1">
-                      <label class="form-label small fw-bold">مدة الاشتراك بالأيام</label>
-                      <input type="number" class="form-control form-control-sm w-50" [(ngModel)]="productCommerce.subscriptionDays" min="1" max="3660">
-                      <small class="text-muted d-block mt-1">التجديد يتم بعد تأكيد دفع يدوي وبدون خصم تلقائي.</small>
-                    </div>
-                  }
-                  @if (productCommerce.mode === 'Digital') {
-                    <div class="mt-1">
-                      <label class="form-label small fw-bold">نوع التسليم الرقمي</label>
-                      <select class="form-control form-control-sm w-50" [(ngModel)]="productCommerce.digitalDelivery">
-                        <option value="File">ملف تنزيل خاص</option>
-                        <option value="Code">كود / سريال من المخزون</option>
-                      </select>
-                      <small class="text-muted d-block mt-1">بعد حفظ المنتج يمكنك رفع الملف أو إضافة الأكواد من تشغيل النشاط.</small>
-                    </div>
-                  }
-                  @if (productCommerce.mode === 'Vehicle') {
-                    <div class="mt-1">
-                      <label class="form-label small fw-bold">مقدم الحجز المقترح</label>
-                      <input type="number" class="form-control form-control-sm w-50" [(ngModel)]="productCommerce.depositAmount" min="0">
-                    </div>
-                  }
-                  @if (productCommerce.mode === 'Perishable') {
-                    <small class="text-muted d-block">أضف التشغيلات من تشغيل النشاط بعد حفظ المنتج. مخزونها بالقطع أو الجرام ولا تستخدم معها تركيبات الألوان.</small>
-                  }
-                  @if (productCommerce.mode === 'Physical') {
-                    <small class="text-muted d-block">منتج تجاري قياسي يمر بمراحل الشحن والتوصيل والاستلام المعتادة.</small>
                   }
                 </div>
-              </details>
+              }
 
-              <!-- Domain-Specific Specifications Dynamic Panel -->
-              <div class="domain-specs-panel p-3 mb-3 bg-light rounded-3 border">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <h6 class="fw-bold text-dark mb-0 d-flex align-items-center">
-                <i class="bi bi-sliders2-vertical text-primary me-2 fs-5"></i>
-                إعدادات ومواصفات المجال ({{ productForm.domain }})
-              </h6>
-              <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1">
-                حقول مهيأة لمجال {{ productForm.domain }}
-              </span>
+              <div class="tags-group">
+                @for (mgrp of modifierGroups(); track mgrp.id) {
+                  <button type="button" class="tag-select-btn" [class.selected]="productForm.modifierGroupIds.includes(mgrp.id)" (click)="toggleModifierGroup(mgrp.id)">
+                    <i class="bi" [class.bi-check-circle-fill]="productForm.modifierGroupIds.includes(mgrp.id)" [class.bi-circle]="!productForm.modifierGroupIds.includes(mgrp.id)"></i>
+                    {{ mgrp.nameAr }}
+                    <span class="badge bg-secondary-subtle text-secondary ms-1">({{ mgrp.options.length }})</span>
+                  </button>
+                }
+                @if (modifierGroups().length === 0 && !showQuickModifierPanel()) {
+                  <p class="text-muted small mb-0">لا توجد مجموعات خيارات بعد. اضغط «+ إضافة خيارات جديدة» لإنشاء أول مجموعة.</p>
+                }
+              </div>
+
+              @if (prepGroups().length > 0) {
+                <div class="mt-3 pt-2 border-top">
+                  <label class="small fw-bold mb-2 d-block">طرق التجهيز والتحضير:</label>
+                  <div class="tags-group">
+                    @for (grp of prepGroups(); track grp.id) {
+                      <button type="button" class="tag-select-btn" [class.selected]="productForm.preparationOptionGroupIds.includes(grp.id)" (click)="togglePrepGroup(grp.id)">
+                        <i class="bi" [class.bi-check-circle-fill]="productForm.preparationOptionGroupIds.includes(grp.id)" [class.bi-circle]="!productForm.preparationOptionGroupIds.includes(grp.id)"></i>
+                        {{ grp.nameAr }} ({{ grp.options.length }})
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
             </div>
+          </details>
+
+          <!-- 4. COLLAPSIBLE ACCORDION: SPECS, BRAND, SKU & ADVANCED COMMERCE -->
+          <details class="editor-accordion mb-2" [open]="productForm.customSpecs.length > 0">
+            <summary class="editor-accordion-summary">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-sliders text-primary"></i>
+                <span class="fw-bold">المواصفات، الماركة والباركود</span>
+                <small class="text-muted">(اختياري)</small>
+                @if (productForm.customSpecs.length > 0) {
+                  <span class="badge bg-primary rounded-pill">{{ productForm.customSpecs.length }}</span>
+                }
+              </div>
+              <i class="bi bi-chevron-down accordion-chevron"></i>
+            </summary>
+
+            <div class="editor-accordion-body">
+              <div class="row g-2 mb-3">
+                <div class="col-12 col-md-4">
+                  <label class="form-label small fw-bold mb-1">الماركة / البراند</label>
+                  <input type="text" class="form-control form-control-sm" placeholder="مثال: كنور، سامسونج..." [(ngModel)]="productForm.brand" />
+                </div>
+                <div class="col-6 col-md-4">
+                  <label class="form-label small fw-bold mb-1">رمز الكود (SKU)</label>
+                  <input type="text" class="form-control form-control-sm" placeholder="اختياري" [(ngModel)]="productForm.sku" />
+                </div>
+                <div class="col-6 col-md-4">
+                  <label class="form-label small fw-bold mb-1">الباركود (Barcode)</label>
+                  <input type="text" class="form-control form-control-sm" placeholder="اختياري" [(ngModel)]="productForm.barcode" />
+                </div>
+              </div>
 
             <!-- Supermarket Fields -->
             @if (productForm.domain === 'Supermarket') {
@@ -1481,223 +1395,66 @@
                 </div>
               }
             </div>
-          </div>
-        </div>
-      } <!-- End of Tab 4: specs -->
 
-      @if (productModalTab() === 'modifiers') {
-        <div class="modifiers-tab-content animate-fade-in">
-          <!-- Modifiers & Options Section with INLINE QUICK-ADD -->
-          <div class="domain-specs-panel p-3 mb-3 bg-light rounded-3 border">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-              <div>
-                <h6 class="fw-bold text-dark mb-0 d-flex align-items-center">
-                  <i class="bi bi-list-check text-primary me-2 fs-5"></i> مجموعات الخيارات والإضافات التابعة للصنف
-                </h6>
-                <small class="text-muted">اختر المجموعات المرتبطة أو أضف خيارات وإضافات جديدة فوراً</small>
-              </div>
-              <button type="button" class="btn btn-sm btn-success" (click)="toggleQuickModifierPanel()">
-                <i class="bi" [class.bi-plus-circle]="!showQuickModifierPanel()" [class.bi-dash-circle]="showQuickModifierPanel()"></i>
-                {{ showQuickModifierPanel() ? 'إغلاق الإضافة السريعة' : '➕ إضافة خيارات أو إضافات للصنف' }}
-              </button>
-            </div>
-
-            <!-- Inline Quick Add Form Panel -->
-            @if (showQuickModifierPanel()) {
-              <div class="quick-add-modifier-card p-3 mb-3 border rounded-3 bg-white shadow-sm animate-fade-in">
-                <div class="quick-add-tabs mb-3 d-flex gap-2">
-                  <button type="button" class="btn btn-sm" [class.btn-primary]="quickModifierMode === 'new_group'" [class.btn-outline-secondary]="quickModifierMode !== 'new_group'" (click)="quickModifierMode = 'new_group'">
-                    <i class="bi bi-folder-plus me-1"></i> إنشاء مجموعة خيارات جديدة وإضافات لها
-                  </button>
-                  <button type="button" class="btn btn-sm" [class.btn-primary]="quickModifierMode === 'add_to_existing'" [class.btn-outline-secondary]="quickModifierMode !== 'add_to_existing'" (click)="quickModifierMode = 'add_to_existing'">
-                    <i class="bi bi-node-plus me-1"></i> إضافة خيار لمجموعة موجودة
-                  </button>
-                </div>
-
-                <!-- Mode 1: Create New Group + Options -->
-                @if (quickModifierMode === 'new_group') {
-                  <div class="new-group-box">
-                    <div class="row g-2 mb-3 align-items-end">
-                      <div class="col-12 col-md-5">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                          <label class="form-label small fw-bold text-dark mb-0">اسم مجموعة الخيارات *</label>
-                          @if (showEnglishInputs) {
-                            <button type="button" class="btn btn-xs py-0 px-1.5 rounded border" [class.btn-primary]="showQuickGroupEn || quickGroupNameEn" [class.btn-light]="!showQuickGroupEn && !quickGroupNameEn" (click)="showQuickGroupEn = !showQuickGroupEn" title="إدخال اسم المجموعة بالإنجليزية">EN</button>
-                          }
-                        </div>
-                        <input type="text" class="form-control form-control-sm" placeholder="مثال: الحجم / المقاس، الإضافات، اللون..." [(ngModel)]="quickGroupNameAr" />
-                        @if (showEnglishInputs && (showQuickGroupEn || quickGroupNameEn)) {
-                          <input type="text" dir="ltr" class="form-control form-control-sm mt-1" placeholder="Group Name (EN) e.g. Size, Color" [(ngModel)]="quickGroupNameEn" />
-                        }
-                      </div>
-                      <div class="col-7 col-md-4">
-                        <label class="form-label small fw-bold text-dark">طريقة الاختيار</label>
-                        <select class="form-select form-select-sm" [(ngModel)]="quickGroupType">
-                          <option value="single">اختيار واحد فقط (Radio)</option>
-                          <option value="multiple">اختيارات متعددة (Checkbox)</option>
-                        </select>
-                      </div>
-                      <div class="col-5 col-md-3">
-                        <label class="form-label small fw-bold text-dark d-block">نوع الاختيار</label>
-                        <label class="form-check-card d-flex align-items-center gap-2 p-1.5 px-2 rounded-2 border bg-light cursor-pointer">
-                          <input type="checkbox" class="form-check-input mt-0" [(ngModel)]="quickGroupIsRequired" />
-                          <span class="small fw-semibold text-dark">إلزامي بالطلب</span>
-                        </label>
-                      </div>
-                    </div>
-
-                    <!-- Dynamic options rows for this new group -->
-                    <label class="form-label small fw-bold text-dark mt-2 mb-2">خيارات المجموعة</label>
-                    <div class="options-builder-list d-flex flex-column gap-2">
-                      @for (opt of quickGroupOptions; track $index) {
-                        <div class="option-builder-row d-flex flex-column gap-1">
-                          <div class="d-flex align-items-center gap-2">
-                            <div class="flex-grow-1 min-w-0">
-                              <input type="text" class="form-control form-control-sm" placeholder="اسم الخيار (مثال: حجم كبير، إضافة جبنة، ضمان سنتين...)" aria-label="اسم الخيار" [(ngModel)]="opt.nameAr" />
-                            </div>
-                            @if (showEnglishInputs) {
-                              <button type="button" class="btn btn-sm border px-2 flex-shrink-0" [class.btn-primary]="opt.showEn || opt.nameEn" [class.btn-light]="!opt.showEn && !opt.nameEn" (click)="opt.showEn = !opt.showEn" title="إدخال الخيار بالإنجليزية">EN</button>
-                            }
-                            <div class="option-price-box" style="width: 130px; flex-shrink: 0;">
-                              <div class="input-group input-group-sm">
-                                <input type="number" step="0.5" class="form-control" placeholder="0 (مجاني)" aria-label="سعر الخيار" [(ngModel)]="opt.price" />
-                                <span class="input-group-text bg-light text-muted small">{{ currencySymbol }}</span>
-                              </div>
-                            </div>
-                            <button type="button" class="btn btn-sm btn-outline-danger btn-delete-row flex-shrink-0" (click)="removeQuickOptionRow($index)" [disabled]="quickGroupOptions.length <= 1" title="حذف الخيار">
-                              <i class="bi bi-trash"></i>
-                            </button>
-                          </div>
-                          @if (showEnglishInputs && (opt.showEn || opt.nameEn)) {
-                            <input type="text" dir="ltr" class="form-control form-control-sm" placeholder="Option Name (EN) e.g. Large, Black" [(ngModel)]="opt.nameEn" />
-                          }
-                        </div>
+              <!-- Advanced Commerce Mode (Tucked neatly at bottom, only opened if needed) -->
+              <details class="mt-3 pt-2 border-top" [open]="productCommerce.mode && productCommerce.mode !== 'Physical'">
+                <summary class="small fw-bold text-muted cursor-pointer py-1">
+                  <i class="bi bi-gear me-1"></i> إعدادات تشغيل متقدمة (حجز موعد، منتج رقمي، اشتراك، مدة تحضير)
+                </summary>
+                <div class="row g-2 mt-2">
+                  <div class="col-12 col-md-6">
+                    <label class="form-label small fw-bold mb-1">نمط بيع الصنف</label>
+                    <select class="form-control form-control-sm" [(ngModel)]="productCommerce.mode">
+                      @for (mode of availableCommerceModes(); track mode.id) {
+                        <option [value]="mode.id">{{ mode.label }}</option>
                       }
-                    </div>
-
-                    <div class="options-builder-actions d-flex justify-content-between align-items-center mt-3 pt-2 border-top flex-wrap gap-2">
-                      <button type="button" class="btn btn-sm btn-outline-secondary" (click)="addQuickOptionRow()">
-                        <i class="bi bi-plus-lg me-1"></i> إضافة خيار آخر
-                      </button>
-                      <button type="button" class="btn btn-sm btn-success px-3" (click)="saveQuickModifierGroup()" [disabled]="isSavingQuickModifier()">
-                        @if (isSavingQuickModifier()) {
-                          <span class="spinner-border spinner-border-sm me-1"></span> جاري الحفظ...
-                        } @else {
-                          <i class="bi bi-check2-circle me-1"></i> حفظ المجموعة وربطها
-                        }
-                      </button>
-                    </div>
+                    </select>
                   </div>
-                }
-
-                <!-- Mode 2: Add Option to Existing Group -->
-                @if (quickModifierMode === 'add_to_existing') {
-                  <div class="existing-group-box">
-                    <div class="row g-2 mb-2">
-                      <div class="col-12 col-md-5">
-                        <label class="form-label small fw-bold text-dark">اختر المجموعة *</label>
-                        <select class="form-select form-select-sm" [(ngModel)]="quickSelectedGroupId">
-                          @for (grp of modifierGroups(); track grp.id) {
-                            <option [ngValue]="grp.id">{{ grp.nameAr }} ({{ grp.options.length }} خيارات حالياً)</option>
-                          }
-                        </select>
-                      </div>
-                      <div class="col-12 col-md-4">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                          <label class="form-label small fw-bold text-dark mb-0">اسم الخيار أو الإضافة الجديدة *</label>
-                          @if (showEnglishInputs) {
-                            <button type="button" class="btn btn-xs py-0 px-1.5 rounded border" [class.btn-primary]="showQuickExistingEn || quickExistingOptionNameEn" [class.btn-light]="!showQuickExistingEn && !quickExistingOptionNameEn" (click)="showQuickExistingEn = !showQuickExistingEn" title="إدخال الخيار بالإنجليزية">EN</button>
-                          }
-                        </div>
-                        <input type="text" class="form-control form-control-sm" placeholder="مثال: زيادة صوص، لون أبيض..." [(ngModel)]="quickExistingOptionNameAr" />
-                        @if (showEnglishInputs && (showQuickExistingEn || quickExistingOptionNameEn)) {
-                          <input type="text" dir="ltr" class="form-control form-control-sm mt-1" placeholder="Option Name (EN)" [(ngModel)]="quickExistingOptionNameEn" />
-                        }
-                      </div>
-                      <div class="col-12 col-md-3">
-                        <label class="form-label small fw-bold text-dark">السعر الإضافي</label>
-                        <div class="input-group input-group-sm">
-                          <input type="number" step="0.5" class="form-control" placeholder="0" [(ngModel)]="quickExistingOptionPrice" />
-                          <span class="input-group-text bg-light text-muted small">{{ currencySymbol }}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="d-flex justify-content-end mt-2">
-                      <button type="button" class="btn btn-sm btn-success px-3" (click)="saveQuickOptionToExisting()" [disabled]="isSavingQuickModifier()">
-                        @if (isSavingQuickModifier()) {
-                          <span class="spinner-border spinner-border-sm me-1"></span> جاري الإضافة...
-                        } @else {
-                          <i class="bi bi-plus-lg me-1"></i> إضافة الخيار للمجموعة وربطها بالصنف
-                        }
-                      </button>
-                    </div>
+                  <div class="col-12 col-md-6">
+                    <label class="form-label small fw-bold mb-1">مدة التحضير / التجهيز (دقيقة)</label>
+                    <input type="number" min="0" step="5" class="form-control form-control-sm" [(ngModel)]="productForm.preparationTimeMinutes" placeholder="0" />
                   </div>
-                }
-              </div>
-            }
-
-            <!-- Existing Attached Modifier Groups Checkboxes -->
-            <div class="tags-group">
-              @for (mgrp of modifierGroups(); track mgrp.id) {
-                <button
-                  type="button"
-                  class="tag-select-btn"
-                  [class.selected]="productForm.modifierGroupIds.includes(mgrp.id)"
-                  (click)="toggleModifierGroup(mgrp.id)"
-                  [title]="'انقر للربط أو الفصل'"
-                >
-                  <i class="bi" [class.bi-check-circle-fill]="productForm.modifierGroupIds.includes(mgrp.id)" [class.bi-circle]="!productForm.modifierGroupIds.includes(mgrp.id)"></i>
-                  {{ mgrp.nameAr }}
-                  <span class="badge bg-secondary-subtle text-secondary ms-1">({{ mgrp.options.length }} خيارات)</span>
-                </button>
-              }
-              @if (modifierGroups().length === 0) {
-                <p class="text-muted small mb-0">لا توجد مجموعات خيارات بعد. انقر على "➕ إضافة خيارات أو إضافات للصنف" أعلاه لإنشاء أول مجموعة.</p>
-              }
+                  @if (productCommerce.mode === 'Booking' || productCommerce.mode === 'Vehicle') {
+                    <div class="col-6">
+                      <label class="form-label small fw-bold">مورد الموعد</label>
+                      <select class="form-control form-control-sm" [(ngModel)]="productCommerce.resourceId">
+                        <option [ngValue]="null">اختر المورد</option>
+                        @for (r of commerceResources; track r.id) {
+                          <option [ngValue]="r.id">{{ r.name }}</option>
+                        }
+                      </select>
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label small fw-bold">مدة الموعد (دقيقة)</label>
+                      <input type="number" class="form-control form-control-sm" [(ngModel)]="productCommerce.durationMinutes" min="15" max="43200">
+                    </div>
+                  }
+                  @if (productCommerce.mode === 'Subscription') {
+                    <div class="col-6">
+                      <label class="form-label small fw-bold">مدة الاشتراك (أيام)</label>
+                      <input type="number" class="form-control form-control-sm" [(ngModel)]="productCommerce.subscriptionDays" min="1" max="3660">
+                    </div>
+                  }
+                  @if (productCommerce.mode === 'Digital') {
+                    <div class="col-6">
+                      <label class="form-label small fw-bold">نوع التسليم الرقمي</label>
+                      <select class="form-control form-control-sm" [(ngModel)]="productCommerce.digitalDelivery">
+                        <option value="File">ملف تنزيل خاص</option>
+                        <option value="Code">كود / سريال</option>
+                      </select>
+                    </div>
+                  }
+                </div>
+              </details>
             </div>
-          </div>
-
-          <!-- Preparation Options Groups Assignment -->
-          @if (prepGroups().length > 0) {
-            <div class="form-group mb-3">
-              <label class="fw-bold"><i class="bi bi-gear-fill text-primary me-1"></i> خيارات التجهيز والخدمات الإلزامية:</label>
-              <div class="tags-group">
-                @for (grp of prepGroups(); track grp.id) {
-                  <button
-                    type="button"
-                    class="tag-select-btn"
-                    [class.selected]="productForm.preparationOptionGroupIds.includes(grp.id)"
-                    (click)="togglePrepGroup(grp.id)"
-                  >
-                    <i class="bi" [class.bi-check-circle-fill]="productForm.preparationOptionGroupIds.includes(grp.id)" [class.bi-circle]="!productForm.preparationOptionGroupIds.includes(grp.id)"></i>
-                    {{ grp.nameAr }} ({{ grp.options.length }} خدمات)
-                  </button>
-                }
-              </div>
-            </div>
-          }
-        </div>
-      } <!-- End of Tab 3: modifiers -->
+          </details>
         </div>
 
-        <div class="modal-footer flex-between">
-          <div class="footer-nav-left d-flex gap-2">
-            <button type="button" class="btn-outline" (click)="showProductModal.set(false)">إلغاء</button>
-            @if (productModalTab() !== 'basic') {
-              <button type="button" class="btn-outline" (click)="prevProductTab()">
-                <i class="bi bi-chevron-right me-1"></i> السابق
-              </button>
-            }
-          </div>
-          <div class="footer-nav-right d-flex gap-2">
-            @if (productModalTab() !== 'specs') {
-              <button type="button" class="btn-outline" (click)="nextProductTab()">
-                التالي <i class="bi bi-chevron-left ms-1"></i>
-              </button>
-            }
-            <button class="btn-primary" (click)="saveProduct()"><i class="bi bi-floppy me-1"></i> حفظ الصنف</button>
-          </div>
+        <div class="modal-footer product-editor-footer">
+          <button type="button" class="btn-outline px-4" (click)="showProductModal.set(false)">إلغاء</button>
+          <button type="button" class="btn-primary flex-grow-1 justify-content-center py-2.5 fw-bold" (click)="saveProduct()">
+            <i class="bi bi-check2-circle me-1"></i> {{ isEditingProduct() ? 'حفظ التعديلات' : 'حفظ وإضافة الصنف' }}
+          </button>
         </div>
       </div>
     </div>
