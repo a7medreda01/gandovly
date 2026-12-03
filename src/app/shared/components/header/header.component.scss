@@ -518,12 +518,6 @@
   }
 }
 
-@media (max-width: 767px) {
-  .header-actions .hide-when-bottom-nav {
-    display: none !important;
-  }
-}
-
 .mobile-toggle-btn {
   display: none;
   width: 36px;
@@ -564,12 +558,6 @@
       background: rgba(15, 23, 42, 0.06) !important;
       color: var(--primary-color, #00875a);
     }
-  }
-}
-
-@media (max-width: 767px) {
-  .header-actions .hide-when-bottom-nav {
-    display: none !important;
   }
 }
 
