@@ -8,20 +8,21 @@
       <p class="page-sub">رسوم التوصيل والحد الأدنى لكل منطقة</p>
     </div>
     <div class="zones-header-actions d-flex align-items-center gap-2">
-      <div class="position-relative ready-zones-wrap">
-        <button type="button" class="btn btn-outline-primary btn-sm px-3 py-2 fw-bold d-flex align-items-center justify-content-center gap-2 h-100" (click)="toggleReadyZonesMenu()" [disabled]="importingGovernorates()">
+      <div class="ready-zones-wrap">
+        <button type="button" class="btn btn-outline-primary btn-sm px-3 py-2 fw-bold d-flex align-items-center justify-content-center gap-2" (click)="toggleReadyZonesMenu()" [disabled]="importingGovernorates()">
           <i class="bi bi-geo-alt-fill"></i>
           <span>مناطق جاهزة</span>
           <i class="bi bi-chevron-down small"></i>
         </button>
         @if (isReadyZonesMenuOpen()) {
-          <div class="dropdown-menu show shadow-sm border rounded-3 p-1" style="min-width: 215px; inset-inline-start: 0; top: calc(100% + 6px); z-index: 1030;">
-            <button type="button" class="dropdown-item rounded-2 py-2 px-3 d-flex align-items-center justify-content-between gap-3" (click)="openEgyptPresetModal('EG')">
-              <span class="fw-semibold">محافظات مصر</span>
+          <div class="ready-zones-backdrop" (click)="isReadyZonesMenuOpen.set(false)"></div>
+          <div class="ready-zones-dropdown">
+            <button type="button" class="ready-zones-item" (click)="openEgyptPresetModal('EG')">
+              <span class="fw-bold">محافظات مصر</span>
               <small class="text-muted">27 محافظة</small>
             </button>
-            <button type="button" class="dropdown-item rounded-2 py-2 px-3 d-flex align-items-center justify-content-between gap-3" (click)="openEgyptPresetModal('SA')">
-              <span class="fw-semibold">مناطق السعودية</span>
+            <button type="button" class="ready-zones-item" (click)="openEgyptPresetModal('SA')">
+              <span class="fw-bold">مناطق السعودية</span>
               <small class="text-muted">13 منطقة</small>
             </button>
           </div>
