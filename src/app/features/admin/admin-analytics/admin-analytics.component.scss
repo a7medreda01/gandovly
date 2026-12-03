@@ -739,34 +739,39 @@
   }
 
   .page-header-card {
-    padding: 1rem;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    padding: 0.9rem 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
 
     .header-main-info {
-      display: grid;
-      grid-template-columns: 40px minmax(0, 1fr);
-      align-items: start;
+      display: flex;
+      align-items: center;
       gap: 0.65rem;
     }
 
-    .header-icon-badge { width: 40px; height: 40px; }
-    .page-heading { font-size: 1.15rem; line-height: 1.6; }
-    .page-sub { line-height: 1.7; overflow-wrap: anywhere; }
+    .header-icon-badge { width: 38px; height: 38px; font-size: 1.15rem; border-radius: 10px; }
+    .page-heading { font-size: 1.1rem; line-height: 1.35; }
+    .page-sub { font-size: 0.8rem; line-height: 1.4; margin-top: 2px; }
 
     .header-controls {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
       gap: 0.5rem;
       min-width: 0;
 
-      .btn-clear-sim { justify-self: start; }
-      .btn-refresh { grid-column: 2; justify-self: end; }
+      .btn-refresh {
+        width: 38px;
+        height: 38px;
+        grid-column: 2;
+      }
     }
   }
 
   .tab-pill-group {
-    grid-column: 1 / -1;
+    grid-column: 1;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%;
@@ -775,12 +780,11 @@
     .tab-pill-btn {
       flex: 1 1 0;
       min-width: 0;
-      padding: 0.5rem 0.25rem;
+      padding: 0.45rem 0.35rem;
       justify-content: center;
-      flex-direction: column;
-      font-size: 0.8rem;
-      line-height: 1.5;
-      span { overflow-wrap: anywhere; }
+      font-size: 0.82rem;
+      line-height: 1.3;
+      white-space: nowrap;
     }
   }
 

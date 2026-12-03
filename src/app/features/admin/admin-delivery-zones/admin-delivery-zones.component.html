@@ -3,9 +3,9 @@
     <div>
       <h1 class="page-heading">
         <i class="bi bi-geo-alt-fill text-primary me-2"></i>
-        <span>إدارة مناطق ورسوم التوصيل</span>
+        <span>مناطق التوصيل</span>
       </h1>
-      <p class="page-sub">تحديد رسوم التوصيل، الحد الأدنى للطلب، والكلمات المفتاحية لمطابقة أحياء العملاء آلياً</p>
+      <p class="page-sub">رسوم التوصيل والحد الأدنى لكل منطقة</p>
     </div>
     <div class="zones-header-actions d-flex align-items-center gap-2">
       <div class="position-relative ready-zones-wrap">
@@ -62,7 +62,7 @@
           </div>
         </div>
         <div class="search-count-badge">
-          {{ filteredZones().length }} من أصل {{ zones().length }} منطقة
+          {{ filteredZones().length }} منطقة
         </div>
       </div>
 
@@ -138,23 +138,33 @@
     <div class="mobile-zones-cards">
       @for (zone of filteredZones(); track zone.id) {
         <div class="zone-mobile-card">
-          <div class="zone-card-top flex-between">
+          <div class="zone-card-top">
             <div class="zone-info">
-              <div class="level-tag-wrap mb-1">
+              <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
                 @if (zone.level === 'Macro') {
-                  <span class="level-pill macro"><i class="bi bi-buildings me-1"></i> منطقة كبرى</span>
+                  <span class="level-pill macro">منطقة كبرى</span>
                 } @else if (zone.level === 'Sub') {
-                  <span class="level-pill sub"><i class="bi bi-geo me-1"></i> منطقة فرعية</span>
+                  <span class="level-pill sub">فرعية</span>
                 } @else {
-                  <span class="level-pill micro"><i class="bi bi-bullseye me-1"></i> أصغر حلقة</span>
+                  <span class="level-pill micro">حي / حلقة</span>
                 }
+                <span class="status-pill" [class.active]="zone.isActive" [class.inactive]="!zone.isActive">
+                  {{ zone.isActive ? 'مفعلة' : 'معطلة' }}
+                </span>
               </div>
               <strong class="zone-name">{{ zone.name }}</strong>
-              <span class="city-name">{{ zone.city }}</span>
+              @if (zone.city && zone.city !== zone.name) {
+                <span class="city-name">{{ zone.city }}</span>
+              }
             </div>
-            <span class="status-pill" [class.active]="zone.isActive" [class.inactive]="!zone.isActive">
-              {{ zone.isActive ? 'مفعلة' : 'معطلة' }}
-            </span>
+            <div class="zone-top-actions">
+              <button class="btn-icon edit" (click)="openEditZoneModal(zone)" title="تعديل" aria-label="تعديل">
+                <i class="bi bi-pencil-square"></i>
+              </button>
+              <button class="btn-icon del" (click)="deleteZone(zone)" title="حذف" aria-label="حذف">
+                <i class="bi bi-trash3"></i>
+              </button>
+            </div>
           </div>
 
           <div class="zone-metrics-grid">
@@ -167,27 +177,17 @@
               <span class="m-val">{{ zone.minimumOrder }} {{ currencySymbol }}</span>
             </div>
             <div class="metric-item">
-              <span class="m-label">الوقت التقديري</span>
-              <span class="m-val">{{ zone.estimatedDeliveryTimeMinutes }} دقيقة</span>
+              <span class="m-label">الوقت</span>
+              <span class="m-val">{{ zone.estimatedDeliveryTimeMinutes }} د</span>
             </div>
           </div>
 
           @if (zone.parentZoneName) {
             <div class="parent-zone-row">
-              <span class="text-muted small">المنطقة الأم:</span>
+              <span class="text-muted small">تابعة لـ:</span>
               <span class="parent-badge ms-1">{{ zone.parentZoneName }}</span>
             </div>
           }
-
-          <div class="zone-card-actions">
-            <button class="btn-outline flex-1" (click)="openEditZoneModal(zone)">
-              <i class="bi bi-pencil-square me-1"></i>
-              <span>تعديل</span>
-            </button>
-            <button class="btn-icon del" (click)="deleteZone(zone)" title="حذف">
-              <i class="bi bi-trash3-fill"></i>
-            </button>
-          </div>
         </div>
       }
     </div>

@@ -6,8 +6,8 @@
         <i class="bi bi-graph-up-arrow"></i>
       </div>
       <div>
-        <h1 class="page-heading">التقارير والمبيعات وتحليل التوريد والكميات</h1>
-        <p class="page-sub">تحليل إجمالي الإيرادات، مبيعات الأصناف، وفروقات القياسات والتوريد المعتمدة</p>
+        <h1 class="page-heading">التقارير والمبيعات</h1>
+        <p class="page-sub">ملخص الإيرادات والطلبات</p>
       </div>
     </div>
 
@@ -20,8 +20,7 @@
           [class.active]="activeTab === 'sales'"
           (click)="activeTab = 'sales'"
         >
-          <i class="bi bi-bar-chart-line-fill"></i>
-          <span>تقرير المبيعات</span>
+          <span>المبيعات</span>
         </button>
 
         <button
@@ -30,13 +29,12 @@
           [class.active]="activeTab === 'variance'"
           (click)="activeTab = 'variance'"
         >
-          <i class="bi bi-speedometer2"></i>
-          <span>تقرير فروق التوريد</span>
+          <span>فروق التوريد</span>
         </button>
       </div>
 
       <!-- Refresh Button -->
-      <button class="btn-refresh" (click)="loadData()" [disabled]="isLoading()" title="تحديث بيانات التقارير">
+      <button class="btn-refresh" (click)="loadData()" [disabled]="isLoading()" title="تحديث بيانات التقارير" aria-label="تحديث">
         <i class="bi bi-arrow-clockwise" [class.spin-anim]="isLoading()"></i>
       </button>
     </div>
