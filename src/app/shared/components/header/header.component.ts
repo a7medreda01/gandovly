@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -34,6 +34,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   @ViewChild('liveSearchInput') liveSearchInput?: ElementRef<HTMLInputElement>;
 
   // Live Search States
+  readonly isScrolled = signal(false);
   readonly isSearchOpen = signal(false);
   readonly searchQuery = signal('');
   readonly searchResults = signal<Product[]>([]);
@@ -44,7 +45,17 @@ export class HeaderComponent implements OnInit, OnDestroy {
   private readonly searchSubject = new Subject<string>();
   private searchSubscription?: Subscription;
 
+  @HostListener('window:scroll')
+  onWindowScroll() {
+    if (typeof window !== 'undefined') {
+      this.isScrolled.set(window.scrollY > 12);
+    }
+  }
+
   ngOnInit() {
+    if (typeof window !== 'undefined') {
+      this.isScrolled.set(window.scrollY > 12);
+    }
     this.searchSubscription = this.searchSubject.pipe(
       debounceTime(250),
       distinctUntilChanged()

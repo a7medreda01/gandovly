@@ -2,13 +2,13 @@
   @if (!authService.currentCustomer()) {
     <section class="guest-orders-panel guest-orders-list">
       <header class="guest-orders-heading">
-        <div><h1>{{ languageService.text('طلباتي', 'My Orders') }}</h1><p>{{ languageService.text('تابع الطلبات المحفوظة على هذا الجهاز.', 'Track orders saved on this device.') }}</p></div>
-        <button type="button" class="guest-refresh" [attr.aria-label]="languageService.text('تحديث حالة الطلبات', 'Refresh order status')" (click)="loadGuestOrders()" [disabled]="guestOrdersLoading()">
-          <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
-        </button>
+        <div>
+          <h1>{{ languageService.text('طلباتي', 'My Orders') }}</h1>
+          <p>{{ languageService.text('تابع طلباتك المحفوظة على هذا الجهاز بسهولة.', 'Track your saved orders on this device.') }}</p>
+        </div>
       </header>
-      @if (guestOrdersLoading()) { <p role="status">{{ languageService.text('جاري تحميل الطلبات…', 'Loading orders…') }}</p> }
-      @if (guestOrdersError()) { <p role="alert">{{ languageService.text('تعذر تحديث بعض الطلبات. حاول التحديث مرة تانية.', 'Could not refresh some orders. Please try again.') }}</p> }
+      @if (guestOrdersLoading()) { <p class="guest-loading-msg" role="status">{{ languageService.text('جاري تحميل الطلبات…', 'Loading orders…') }}</p> }
+      @if (guestOrdersError()) { <p role="alert">{{ languageService.text('تعذر تحديث بعض الطلبات. حاول لاحقاً.', 'Could not refresh some orders. Please try again later.') }}</p> }
       @for (order of guestOrderList(); track order.id) {
         <article class="guest-order-card">
           <button class="guest-order-hit" type="button" (click)="openOrderDetails(order)" [attr.aria-label]="languageService.text('تفاصيل الطلب ', 'Order details ') + order.orderNumber"></button>
@@ -24,14 +24,32 @@
         </article>
       }
       @if (!guestOrdersLoading() && !guestOrdersError() && !guestOrderList().length) {
-        <div class="guest-orders-empty"><i class="bi bi-receipt" aria-hidden="true"></i><p>{{ languageService.text('لسه مفيش طلبات على الجهاز ده.', 'No orders on this device yet.') }}</p><a routerLink="/menu">{{ languageService.text('تصفح المنتجات', 'Browse Products') }}</a></div>
+        <div class="guest-orders-empty">
+          <div class="empty-icon-halo">
+            <i class="bi bi-receipt-cutoff" aria-hidden="true"></i>
+          </div>
+          <h2>{{ languageService.text('لا توجد طلبات حتى الآن', 'No orders yet') }}</h2>
+          <p>{{ languageService.text('ابدأ التسوق الآن وستظهر جميع طلباتك هنا لمتابعتها لحظة بلحظة.', 'Start shopping and your orders will appear here for easy tracking.') }}</p>
+          <div class="guest-empty-actions">
+            <a routerLink="/menu" class="guest-browse-btn">
+              <i class="bi bi-grid" aria-hidden="true"></i>
+              <span>{{ languageService.text('تصفح المنتجات', 'Browse Products') }}</span>
+            </a>
+            <button type="button" class="guest-login-trigger" (click)="showGuestLogin.set(true)">
+              <i class="bi bi-person" aria-hidden="true"></i>
+              <span>{{ languageService.text('تسجيل الدخول', 'Sign In') }}</span>
+            </button>
+          </div>
+        </div>
       }
-      @if (guestOrderList().length) { <p class="guest-orders-hint">{{ languageService.text('احتفظ برابط المتابعة عشان تفتح الطلب من أي جهاز.', 'Keep the tracking link to open your order from any device.') }}</p> }
+      @if (guestOrderList().length) {
+        <p class="guest-orders-hint">{{ languageService.text('احتفظ برابط المتابعة لفتح الطلب من أي جهاز.', 'Keep the tracking link to open your order from any device.') }}</p>
+        <button type="button" class="guest-login-trigger mt-3" (click)="showGuestLogin.set(true)">
+          <i class="bi bi-person" aria-hidden="true"></i>
+          <span>{{ languageService.text('تسجيل الدخول', 'Sign In') }}</span>
+        </button>
+      }
     </section>
-    <!-- Guest Must Authenticate with Mobile Phone -->
-    <button type="button" class="guest-login-trigger" (click)="showGuestLogin.set(true)">
-      <i class="bi bi-person" aria-hidden="true"></i> {{ languageService.text('تسجيل الدخول', 'Sign In') }}
-    </button>
     @if (showGuestLogin()) {
       <div class="modal-backdrop" (click)="showGuestLogin.set(false)">
         <section class="guest-auth-card guest-login-dialog" appStoreDialog [attr.aria-label]="languageService.text('تسجيل الدخول', 'Sign In')"
