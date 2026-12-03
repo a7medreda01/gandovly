@@ -1258,16 +1258,20 @@
   .page-title-row {
     flex-direction: column;
     align-items: stretch;
-    gap: 1rem;
+    gap: 0.75rem;
 
     .page-heading {
-      font-size: 1.35rem;
+      font-size: 1.25rem;
     }
 
-    > .header-actions, > button {
+    .header-actions {
       width: 100%;
-      justify-content: center;
-      min-height: 44px;
+
+      button {
+        width: 100%;
+        justify-content: center;
+        min-height: 42px;
+      }
     }
   }
 
@@ -1428,22 +1432,25 @@
   }
 
   @media (max-width: 768px) {
-    padding: 0.65rem 0.75rem;
-    gap: 0.6rem;
+    padding: 0.6rem;
+    gap: 0.5rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
 
     .search-inputs-group {
-      flex: 1 1 100%;
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 0.5rem;
     }
 
     .search-box-pill {
-      flex: 1 1 100%;
       width: 100%;
       height: 40px;
     }
 
     .category-select-wrap {
-      flex: 1 1 100%;
       width: 100%;
 
       .category-select-field {
@@ -1452,10 +1459,11 @@
     }
 
     .search-count-badge {
-      width: 100%;
-      text-align: center;
-      padding: 0.35rem 0.75rem;
-      font-size: 0.78rem;
+      grid-column: 1 / -1;
+      width: fit-content;
+      justify-self: end;
+      padding: 0.25rem 0.7rem;
+      font-size: 0.75rem;
     }
   }
 }

@@ -1,24 +1,24 @@
 <div class="catalog-page">
   <div class="page-title-row flex-between">
     <div>
-      <h1 class="page-heading"><i class="bi bi-grid-fill text-primary me-2"></i> إدارة كتالوج المنتجات والأقسام</h1>
-      <p class="page-sub">إدارة أسعار وتفاصيل المنتجات، الأقسام، والمواصفات وخيارات الطلب والتوصيل</p>
+      <h1 class="page-heading"><i class="bi bi-grid-fill text-primary me-2"></i> المنتجات والأقسام</h1>
+      <p class="page-sub">إدارة الأصناف والأسعار والأقسام</p>
     </div>
     <div class="header-actions">
       @if (activeTab === 'products') {
-        <button class="btn-primary" (click)="openNewProductModal()">
+        <button class="btn-primary w-100-mobile" (click)="openNewProductModal()">
           <i class="bi bi-plus-circle-fill me-1"></i>
           <span>إضافة صنف جديد</span>
         </button>
       } @else if (activeTab === 'categories') {
-        <button class="btn-primary" (click)="openNewCategoryModal()">
+        <button class="btn-primary w-100-mobile" (click)="openNewCategoryModal()">
           <i class="bi bi-folder-plus me-1"></i>
           <span>إضافة قسم جديد</span>
         </button>
       } @else if (activeTab === 'modifiers') {
-        <button class="btn-primary" (click)="openNewModifierGroupModal()">
+        <button class="btn-primary w-100-mobile" (click)="openNewModifierGroupModal()">
           <i class="bi bi-plus-circle-fill me-1"></i>
-          <span>إضافة مجموعة خيارات جديدة</span>
+          <span>إضافة مجموعة خيارات</span>
         </button>
       }
     </div>
@@ -99,7 +99,7 @@
           @if (isLoadingProducts()) {
             <span class="spinner-border spinner-border-sm me-1 text-primary"></span>
           }
-          عرض {{ products().length }} من أصل {{ totalProductsCount() }} صنف
+          {{ totalProductsCount() }} صنف
         </div>
       </div>
 
@@ -219,22 +219,16 @@
               <span class="cat-pill">{{ prod.categoryNameAr || 'عام' }}</span>
               @if (prod.pricingType === 'ByWeight') {
                 <span class="pricing-pill weight"><i class="bi bi-speedometer2 me-1"></i> بالوزن</span>
-              } @else {
-                <span class="pricing-pill fixed"><i class="bi bi-box-seam me-1"></i> سعر الوحدة</span>
               }
               @if (prod.preparationTimeMinutes > 0) { <span class="prep-pill"><i class="bi bi-clock-history me-1"></i>{{ prod.preparationTimeMinutes }} د</span> }
             </div>
 
             <div class="mobile-card-footer">
               <div class="price-info">
-                <span class="price-label">{{ prod.pricingType === 'ByWeight' ? 'سعر الكيلو' : 'سعر الوحدة' }}</span>
                 @if (prod.pricingType === 'ByWeight') {
                   <strong class="price-text">{{ prod.pricePerKg || prod.pricePerUnit }} {{ currencySymbol }} <span class="unit-text">/ كجم</span></strong>
                 } @else {
                   <strong class="price-text">{{ prod.pricePerUnit }} {{ currencySymbol }}</strong>
-                }
-                @if (prod.averageUnitWeightGrams) {
-                  <small class="text-muted">متوسط الوزن: {{ prod.averageUnitWeightGrams }} جم</small>
                 }
               </div>
               <button

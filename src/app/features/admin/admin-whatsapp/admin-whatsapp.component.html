@@ -1,38 +1,41 @@
 <div class="admin-wa-page">
   <!-- Top Header Banner -->
-  <div class="page-top-header">
+  <div class="page-top-header wa-clean-header">
     <div class="header-text">
       <h1 class="page-title">
-        <i class="bi bi-whatsapp text-success me-2"></i> الإشعارات وواتساب
+        <i class="bi bi-whatsapp text-success me-1"></i> الإشعارات وواتساب
       </h1>
       <p class="page-subtitle">
-        اربط أرقام الإرسال، اختر رقم الإشعارات، ثم حدّد رسائل الطلبات والمتابعة.
+        ربط أرقام الواتساب وإعدادات إشعارات الطلبات
       </p>
     </div>
 
-    <div class="header-actions">
-      <button class="btn-refresh" (click)="loadAccounts()" [disabled]="isLoading()">
-        <i class="bi bi-arrow-clockwise" [class.spin]="isLoading()"></i>
-        <span>تحديث حالة الاتصال</span>
+    <div class="header-actions wa-header-actions">
+      <button class="btn-primary wa-add-btn" (click)="openAddAccountModal()">
+        <i class="bi bi-plus-lg"></i>
+        <span>ربط رقم جديد</span>
+      </button>
+      <button class="btn-refresh wa-refresh-icon" (click)="loadAccounts()" [disabled]="isLoading() || isLoadingAccounts()" title="تحديث حالة الاتصال" aria-label="تحديث">
+        <i class="bi bi-arrow-clockwise" [class.spin]="isLoading() || isLoadingAccounts()"></i>
       </button>
     </div>
   </div>
 
   <!-- Navigation Tabs -->
-  <div class="wa-nav-tabs">
-<button class="nav-tab-btn" [class.active]="activeTab() === 'accounts'" (click)="setTab('accounts')">
-      <i class="bi bi-phone-fill"></i>
-      <span>أرقام الإرسال ({{ accounts().length }})</span>
+  <div class="wa-nav-tabs" role="tablist">
+    <button class="nav-tab-btn" [class.active]="activeTab() === 'accounts'" (click)="setTab('accounts')">
+      <i class="bi bi-phone"></i>
+      <span>الأرقام ({{ accounts().length }})</span>
       <span class="status-indicator-dot" [class.connected]="hasConnectedAccount()"></span>
     </button>
-<button class="nav-tab-btn" [class.active]="activeTab() === 'gateway'" (click)="setTab('gateway')">
-      <i class="bi bi-qr-code-scan"></i>
-      <span>إشعارات الطلبات</span>
+    <button class="nav-tab-btn" [class.active]="activeTab() === 'gateway'" (click)="setTab('gateway')">
+      <i class="bi bi-bell"></i>
+      <span>الإشعارات</span>
       <span class="status-indicator-dot" [class.connected]="connectionStatus() === 'connected'"></span>
     </button>
-<button class="nav-tab-btn" [class.active]="activeTab() === 'post_delivery'" (click)="setTab('post_delivery')">
+    <button class="nav-tab-btn" [class.active]="activeTab() === 'post_delivery'" (click)="setTab('post_delivery')">
       <i class="bi bi-clock-history"></i>
-      <span>رسائل المتابعة</span>
+      <span>المتابعة</span>
       @if (postDeliverySettings().isEnabled) {
         <span class="status-indicator-dot connected" title="الميزة مفعلة"></span>
       }
@@ -537,142 +540,123 @@
   <!-- ============================================================= -->
   @if (activeTab() === 'accounts') {
     <div class="tab-content-area">
-      <!-- Top Section Header -->
-      <div class="campaigns-section-header mb-4">
-        <div>
-          <h3 class="section-title">
-            <i class="bi bi-phone-fill me-2 text-success"></i> إدارة أرقام وجلسات الواتساب
-          </h3>
-          <p class="text-muted m-0 small">
-            اربط أكثر من رقم واتساب للمؤسسة، حدد رقم الإشعارات وتأكيدات الطلبات الافتراضي، واختر رقم الإرسال المفضل لكل حملة تسويقية.
-          </p>
-        </div>
-        <div class="section-actions">
-          <button class="btn-outline-custom" (click)="loadAccounts()" [disabled]="isLoadingAccounts()">
-            <i class="bi bi-arrow-clockwise" [class.spin]="isLoadingAccounts()"></i>
-            <span>تحديث الأرقام</span>
-          </button>
-          <button class="btn-create-task" (click)="openAddAccountModal()">
-            <i class="bi bi-plus-lg"></i>
-            <span>ربط رقم جديد</span>
-          </button>
-        </div>
-      </div>
-
       <!-- Accounts Grid -->
       @if (isLoadingAccounts()) {
         <div class="loading-state-box">
           <i class="bi bi-arrow-clockwise spin"></i>
-          <span>جاري فحص وحصر أرقام الواتساب المربوطة...</span>
+          <span>جاري فحص أرقام الواتساب...</span>
         </div>
       } @else if (accountsError()) {
-        <div class="empty-state-box" role="alert"><h4>تعذر تحميل أرقام واتساب</h4><p>حاول التحديث مرة أخرى. الأرقام المسجلة لم تُحذف.</p><button type="button" class="btn-outline-custom" (click)="loadAccounts()">إعادة المحاولة</button></div>
+        <div class="empty-state-box" role="alert">
+          <h4>تعذر تحميل أرقام واتساب</h4>
+          <p>حاول التحديث مرة أخرى.</p>
+          <button type="button" class="btn-outline-custom" (click)="loadAccounts()">إعادة المحاولة</button>
+        </div>
       } @else if (accounts().length === 0) {
         <div class="empty-state-box glass-panel">
           <i class="bi bi-phone text-muted"></i>
-          <h4>لا توجد أرقام واتساب مسجلة حالياً</h4>
-          <p>اضغط على زر "ربط رقم جديد" لبدء تشغيل وربط أول رقم واتساب للمؤسسة.</p>
+          <h4>لا توجد أرقام واتساب مسجلة</h4>
+          <p>اضغط على «ربط رقم جديد» لبدء تشغيل أول رقم واتساب للمتجر.</p>
           <button class="btn-action-primary mt-3" (click)="openAddAccountModal()">
             <i class="bi bi-plus-lg"></i>
-            <span>ربط رقم جديد الآن</span>
+            <span>ربط رقم جديد</span>
           </button>
         </div>
       } @else {
         <div class="accounts-cards-grid">
           @for (acc of accounts(); track acc.sessionId) {
-            <div class="account-card glass-panel" [class.is-default]="acc.isDefaultNotifications" [class.connected]="acc.connectionStatus === 'connected'">
+            <div class="account-card glass-panel" [class.is-default]="acc.isDefaultNotifications" [class.connected]="acc.connectionStatus === 'connected'" [title]="'Session: ' + acc.sessionId">
               <!-- Card Top Header -->
               <div class="account-card-header">
                 <div class="account-title-box">
-                  <h4 class="account-name">
-                    <i class="bi bi-whatsapp text-success me-1"></i>
-                    {{ acc.displayName }}
-                  </h4>
-                  <span class="session-id-pill" title="معرف الجلسة الداخلي">ID: {{ acc.sessionId }}</span>
+                  <div class="wa-avatar-badge" [class.connected]="acc.connectionStatus === 'connected'">
+                    <i class="bi bi-whatsapp"></i>
+                  </div>
+                  <div class="account-name-wrap">
+                    <h4 class="account-name">{{ acc.displayName }}</h4>
+                    <span class="account-phone-sub" dir="ltr">{{ acc.phoneNumber || 'لم يتم ربط رقم بعد' }}</span>
+                  </div>
                 </div>
 
                 <div class="account-badges-box">
-                  @if (acc.isDefaultNotifications) {
-                    <span class="badge-default-notif">
-                      <i class="bi bi-star-fill text-warning me-1"></i>
-                      <span>رقم الإشعارات الافتراضي</span>
-                    </span>
-                  }
-
                   @switch (acc.connectionStatus) {
                     @case ('connected') {
                       <span class="status-pill status-connected">
                         <span class="pulse-dot green"></span>
-                        <span>متصل بنجاح ✅</span>
+                        <span>متصل</span>
                       </span>
                     }
                     @case ('qr_ready') {
                       <span class="status-pill status-waiting">
                         <span class="pulse-dot yellow"></span>
-                        <span>بانتظار مسح QR</span>
+                        <span>بانتظار QR</span>
                       </span>
                     }
                     @case ('connecting') {
                       <span class="status-pill status-connecting">
                         <i class="bi bi-hourglass-split spin"></i>
-                        <span>جاري الاتصال...</span>
+                        <span>جاري الربط...</span>
                       </span>
                     }
                     @default {
                       <span class="status-pill status-disconnected">
-                        <span>غير متصل ❌</span>
+                        <span>غير متصل</span>
                       </span>
                     }
+                  }
+                  @if (acc.isDefaultNotifications) {
+                    <span class="badge-default-notif">
+                      <i class="bi bi-star-fill"></i>
+                      <span>الافتراضي</span>
+                    </span>
                   }
                 </div>
               </div>
 
-              <!-- Phone Details -->
-              <div class="account-details-body">
-                <div class="detail-row">
-                  <span class="detail-label"><i class="bi bi-telephone me-1"></i> رقم الهاتف:</span>
-                  <strong class="detail-val text-primary" dir="ltr">{{ acc.phoneNumber || 'لم يتم ربط رقم بعد' }}</strong>
+              <!-- Phone Details Strip -->
+              <div class="account-metrics-strip">
+                <div class="metric-cell">
+                  <span class="metric-lbl">قيد الإرسال</span>
+                  <strong class="metric-val">{{ acc.queueLength }} رسالة</strong>
                 </div>
-
-                <div class="detail-row">
-                  <span class="detail-label"><i class="bi bi-layers me-1"></i> طابور الإرسال:</span>
-                  <span class="detail-val">{{ acc.queueLength }} رسالة قيد المعالجة</span>
+                <div class="metric-cell">
+                  <span class="metric-lbl">الدور</span>
+                  <strong class="metric-val">{{ acc.isDefaultNotifications ? 'رقم الإشعارات' : 'رقم إضافي' }}</strong>
                 </div>
-
-                @if (acc.lastDisconnectReason && acc.connectionStatus !== 'connected') {
-                  <div class="account-disconnect-notice">
-                    <i class="bi bi-exclamation-triangle-fill text-warning me-1"></i>
-                    <span>آخر سبب للفصل: {{ acc.lastDisconnectReason }}</span>
-                  </div>
-                }
               </div>
 
-              <!-- Card Action Buttons -->
+              @if (acc.lastDisconnectReason && acc.connectionStatus !== 'connected') {
+                <div class="account-disconnect-notice">
+                  <i class="bi bi-exclamation-triangle-fill text-warning me-1"></i>
+                  <span>سبب الفصل: {{ acc.lastDisconnectReason }}</span>
+                </div>
+              }
+
+              <!-- Card Action Buttons (Single Clean Row) -->
               <div class="account-card-footer">
+                <button class="btn-connect-account" (click)="openConnectAccountModal(acc)">
+                  <i class="bi bi-qr-code"></i>
+                  <span>{{ acc.connectionStatus === 'connected' ? 'فحص / إعادة ربط' : 'ربط عبر QR' }}</span>
+                </button>
+
                 @if (!acc.isDefaultNotifications && acc.connectionStatus === 'connected') {
-                  <button class="btn-set-default" (click)="setDefaultAccount(acc)" title="جعله الرقم الذي يُرسل إشعارات الطلبات والفواتير للعملاء">
-                    <i class="bi bi-star me-1"></i>
-                    <span>تعيين للإشعارات</span>
+                  <button class="btn-set-default" (click)="setDefaultAccount(acc)" title="تعيين كرقم الإشعارات الافتراضي">
+                    <i class="bi bi-star-fill"></i>
                   </button>
                 }
 
-                <button class="btn-connect-account" (click)="openConnectAccountModal(acc)">
-                  <i class="bi bi-qr-code me-1"></i>
-                  <span>{{ acc.connectionStatus === 'connected' ? 'فحص / إعادة ربط' : 'مسح الـ QR أو كود' }}</span>
-                </button>
-
-                <button class="btn-account-restart" (click)="restartAccount(acc)" title="إعادة تشغيل المحرك">
+                <button class="btn-account-restart" (click)="restartAccount(acc)" title="إعادة تشغيل الجلسة" aria-label="إعادة تشغيل">
                   <i class="bi bi-arrow-repeat"></i>
                 </button>
 
                 @if (acc.connectionStatus === 'connected') {
-                  <button class="btn-account-logout text-danger" (click)="logoutAccount(acc)" title="تسجيل الخروج وفصل الرقم">
+                  <button class="btn-account-logout text-danger" (click)="logoutAccount(acc)" title="فصل الرقم" aria-label="فصل">
                     <i class="bi bi-box-arrow-right"></i>
                   </button>
                 }
 
-                <button class="btn-account-delete text-danger" (click)="deleteAccount(acc)" title="حذف هذا الحساب نهائياً">
-                  <i class="bi bi-trash"></i>
+                <button class="btn-account-delete text-danger" (click)="deleteAccount(acc)" title="حذف الحساب" aria-label="حذف">
+                  <i class="bi bi-trash3"></i>
                 </button>
               </div>
             </div>
