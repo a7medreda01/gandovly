@@ -34,6 +34,11 @@ export async function compressImage(file: File, options: CompressionOptions = {}
     throw new Error('يرجى اختيار صورة نقطية PNG أو JPEG أو WebP.');
   }
 
+  // Preserve animated GIFs without flattening them on a canvas.
+  if (file.type.toLowerCase() === 'image/gif' || /\.gif$/i.test(file.name)) {
+    return file;
+  }
+
   // Skip compression completely when the original web-safe image is already within the allowed limit.
   if (file.size <= maxBytes && WEB_SAFE_TYPES.has(file.type.toLowerCase())) {
     return file;

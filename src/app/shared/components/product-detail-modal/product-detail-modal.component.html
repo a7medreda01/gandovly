@@ -168,7 +168,7 @@
       </div>
       <app-product-commerce [product]="product" [quantity]="piecesCount" (booking)="booking=$event"></app-product-commerce>
       <!-- Written Specifications / Description Card with Skeleton Reservation -->
-      @if (product.description) {
+      @if (previewDescription) {
         <div class="product-specs-written-card">
           <p class="specs-written-text">
             {{ previewDescription }}

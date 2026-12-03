@@ -103,15 +103,13 @@ export class ProductDetailModalComponent implements OnInit, OnChanges, OnDestroy
       .replace(/&nbsp;/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
-    const meaningfulSpecs = this.parsedKeySpecs.filter(
-      s => !(s.label === this.languageService.text('حالة القطعة', 'Condition') && s.value === this.languageService.text('جديد أصلي', 'Original New'))
-    );
-    return clean.length > 220 || meaningfulSpecs.length > 0;
+    return clean.length > 220;
   }
 
   get previewDescription(): string {
-    if (!this.product.description) return '';
-    let text = this.product.description
+    const raw = this.languageService.getLocalizedDesc(this.product) || this.product?.description;
+    if (!raw) return '';
+    let text = raw
       .replace(/&nbsp;/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
