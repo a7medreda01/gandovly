@@ -48,7 +48,8 @@
       </button>
     </div>
   } @else {
-    <div class="card shadow-sm border-0 users-table-card">
+    <!-- Desktop Table (>= 768px) -->
+    <div class="card shadow-sm border-0 users-table-card desktop-users-table">
       <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
           <thead>
@@ -153,6 +154,87 @@
           </tbody>
         </table>
       </div>
+    </div>
+
+    <!-- Mobile User Cards (< 768px) -->
+    <div class="mobile-users-list">
+      @for (user of users(); track user.id) {
+        <div class="mobile-user-card glass-panel">
+          <div class="d-flex align-items-start justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-2 min-w-0">
+              <div class="avatar-circle" [class.manager]="user.role === 'Manager' || user.role === 'SuperAdmin'">
+                <i class="bi" [class.bi-person-badge-fill]="user.role === 'Manager' || user.role === 'SuperAdmin'" [class.bi-person-fill]="user.role === 'Staff'"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="d-flex align-items-center gap-1 flex-wrap">
+                  <span class="fw-bold text-dark">{{ user.fullName }}</span>
+                  @if (user.id === auth.currentAdmin()?.userId) {
+                    <span class="badge bg-light text-primary border border-primary-subtle small-badge">حسابك الحالي</span>
+                  }
+                </div>
+                <div class="text-muted font-monospace small text-truncate" dir="ltr">
+                  {{ user.email || user.username }}
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-sm status-toggle-btn flex-shrink-0"
+              [class.btn-success-subtle]="user.isActive"
+              [class.btn-danger-subtle]="!user.isActive"
+              [disabled]="user.id === auth.currentAdmin()?.userId"
+              (click)="toggleUserStatus(user)"
+            >
+              <i class="bi" [class.bi-check-circle-fill]="user.isActive" [class.bi-x-circle-fill]="!user.isActive"></i>
+              {{ user.isActive ? 'نشط' : 'معطل' }}
+            </button>
+          </div>
+
+          <div class="d-flex align-items-center justify-content-between gap-2 pt-2 mt-2 border-top">
+            <div class="d-flex align-items-center gap-2">
+              @if (user.id === auth.currentAdmin()?.userId) {
+                <span class="role-badge" [class.badge-manager]="user.role === 'Manager' || user.role === 'SuperAdmin'" [class.badge-staff]="user.role === 'Staff'">
+                  {{ user.roleName }}
+                </span>
+              } @else {
+                <select
+                  class="form-select form-select-sm role-select"
+                  [ngModel]="user.role"
+                  (ngModelChange)="changeRole(user, $event)"
+                >
+                  @if (isPlatform && (auth.currentAdmin()?.role === 'SuperAdmin')) {
+                    <option value="SuperAdmin">مدير المنصة</option>
+                  }
+                  <option value="Manager">مدير</option>
+                  <option value="Staff">موظف</option>
+                </select>
+              }
+              <small class="text-muted">{{ user.createdAt | date:'yyyy/MM/dd' }}</small>
+            </div>
+
+            <div class="d-flex align-items-center gap-1">
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-primary py-1 px-2"
+                (click)="resendInvite(user)"
+              >
+                <i class="bi bi-link-45deg"></i> رابط الدعوة
+              </button>
+              @if (user.id !== auth.currentAdmin()?.userId) {
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-danger py-1 px-2"
+                  (click)="promptDelete(user)"
+                  title="حذف المستخدم"
+                >
+                  <i class="bi bi-trash"></i>
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      }
     </div>
   }
 

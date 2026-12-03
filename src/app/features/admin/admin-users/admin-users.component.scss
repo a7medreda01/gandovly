@@ -256,6 +256,29 @@
   border-radius: 12px;
 }
 
+.mobile-users-list {
+  display: none;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.mobile-user-card {
+  padding: 0.95rem 1rem;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+}
+
+@media (max-width: 767.98px) {
+  .desktop-users-table {
+    display: none !important;
+  }
+
+  .mobile-users-list {
+    display: flex !important;
+  }
+}
+
 @keyframes modalScaleUp {
   from {
     opacity: 0;
