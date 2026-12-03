@@ -216,22 +216,24 @@
             </span>
           </div>
 
-          <div class="title-mask-wrap">
-            <h1 class="product-h1">{{ languageService.getLocalizedName(product()!) }}</h1>
-          </div>
+          <div class="title-price-flex">
+            <div class="title-mask-wrap">
+              <h1 class="product-h1">{{ languageService.getLocalizedName(product()!) }}</h1>
+            </div>
 
-          <div class="luxury-price-row">
-            <div class="price-banner-box">
-              <span class="price-val">{{ effectiveUnitPrice | number:'1.0-2' }}</span>
-              <span class="price-curr">{{ currencySymbol }}</span>
-              @if (isWeighedProduct) {
-                <span class="unit-label">{{ languageService.text('لكل كجم', '/ kg') }}</span>
+            <div class="luxury-price-row">
+              <div class="price-banner-box">
+                <span class="price-val">{{ effectiveUnitPrice | number:'1.0-2' }}</span>
+                <span class="price-curr">{{ currencySymbol }}</span>
+                @if (isWeighedProduct) {
+                  <span class="unit-label">{{ languageService.text('لكل كجم', '/ kg') }}</span>
+                }
+              </div>
+              @if (savingsAmount > 0) {
+                <del class="price-original">{{ product()!.originalPrice | number:'1.0-2' }} {{ currencySymbol }}</del>
+                <span class="save-amount-pill">{{ languageService.text('وفر ' + (savingsAmount | number:'1.0-0') + ' ' + currencySymbol, 'Save ' + (savingsAmount | number:'1.0-0') + ' ' + currencySymbol) }}</span>
               }
             </div>
-            @if (savingsAmount > 0) {
-              <del class="price-original">{{ product()!.originalPrice | number:'1.0-2' }} {{ currencySymbol }}</del>
-              <span class="save-amount-pill">{{ languageService.text('وفر ' + (savingsAmount | number:'1.0-0') + ' ' + currencySymbol, 'Save ' + (savingsAmount | number:'1.0-0') + ' ' + currencySymbol) }}</span>
-            }
           </div>
 
           @if (product()!.variants?.length) {
