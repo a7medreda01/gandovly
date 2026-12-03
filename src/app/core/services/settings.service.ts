@@ -289,9 +289,24 @@ export class SettingsService {
     const shadows: Record<string, string> = { none: 'none', soft: '0 4px 16px #142d450a', medium: '0 6px 22px #142d4517', strong: '0 10px 30px #142d4526' };
     root.style.setProperty('--shadow-card', shadows[settings.cardShadowStyle || 'soft'] || shadows['soft']);
 
-    if (settings.fontFamily) {
-      const font = settings.fontFamily.trim();
-      const fontVal = `"${font}", "Cairo", "Tajawal", "Almarai", system-ui, -apple-system, sans-serif`;
+    this.applyLanguageFont(
+      typeof document !== 'undefined' && document.documentElement.lang === 'en' ? 'en' : 'ar',
+      settings
+    );
+  }
+
+  applyLanguageFont(lang: 'ar' | 'en', settingsOverride?: StorefrontSettings) {
+    if (typeof document === 'undefined') return;
+    const settings = settingsOverride || this.settings();
+    const root = document.documentElement;
+    const enFont = settings.storeLayout?.fontFamilyEn?.trim();
+    const arFont = settings.fontFamily?.trim();
+    const chosen = lang === 'en' && enFont ? enFont : (arFont || enFont);
+    if (chosen) {
+      const fallbackStack = lang === 'en'
+        ? '"Inter", "Cairo", system-ui, -apple-system, sans-serif'
+        : '"Cairo", "Tajawal", "Almarai", system-ui, -apple-system, sans-serif';
+      const fontVal = `"${chosen}", ${fallbackStack}`;
       root.style.setProperty('--font-family-base', fontVal);
       document.body.style.fontFamily = fontVal;
     }

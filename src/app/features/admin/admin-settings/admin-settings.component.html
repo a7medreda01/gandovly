@@ -909,6 +909,23 @@
               </div>
             </div>
 
+            @if ((settings()!.languageMode || 'both') !== 'ar_only') {
+            <div class="form-group flex-1">
+              <label for="fontEnSelect"><i class="bi bi-translate text-primary me-1"></i> نوع الخط الإنجليزي (English Font):</label>
+              <select id="fontEnSelect" class="form-control fw-bold" dir="ltr" [ngModel]="layoutOptions.fontFamilyEn || 'Inter'" (ngModelChange)="onEnglishFontChange($event)">
+                @for (f of availableEnglishFonts; track f.id) {
+                  <option [value]="f.id">{{ f.name }}</option>
+                }
+              </select>
+              <div class="font-preview-box mt-2 p-2 border rounded bg-white text-center" dir="ltr">
+                <small class="text-muted d-block mb-1">Live English Font Preview:</small>
+                <span [style.font-family]="layoutOptions.fontFamilyEn || 'Inter'" style="font-size: 1.02rem; font-weight: 700;">
+                  Welcome to our store — Shop quality products effortlessly
+                </span>
+              </div>
+            </div>
+            }
+
             <div class="form-group flex-1">
               <label for="shadowSelect"><i class="bi bi-shadows text-primary me-1"></i> نمط ظلال البطاقات والكروت:</label>
               <select id="shadowSelect" class="form-control fw-bold" [(ngModel)]="settings()!.cardShadowStyle">

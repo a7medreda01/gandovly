@@ -186,8 +186,12 @@ export class ProductDetailModalComponent implements OnInit, OnChanges, OnDestroy
         this.detailsSkeletonTimer = undefined;
       }
       if (this.cartService.pendingOptionProductId() === this.product?.id) {
-        this.cartService.pendingOptionProductId.set(null);
-        this.triggerOptionsAttention();
+        const hasLoadedOptions = Boolean(this.product?.variants?.length || this.product?.modifierGroups?.length || this.product?.preparationGroups?.length);
+        if (hasLoadedOptions) {
+          this.cartService.pendingOptionProductId.set(null);
+          const promptMsg = this.languageService.text('برجاء الاختيار للمتابعة', 'Please choose an option to continue');
+          setTimeout(() => this.triggerOptionsAttention(promptMsg), 40);
+        }
       }
     }
   }
@@ -223,13 +227,13 @@ export class ProductDetailModalComponent implements OnInit, OnChanges, OnDestroy
   ngOnInit() {
     this.pixels.track('ViewContent',{ids:[String(this.product.id)],value:this.variantPrice});
     if (this.cartService.pendingOptionProductId() === this.product?.id) {
+      const promptMsg = this.languageService.text('برجاء الاختيار للمتابعة', 'Please choose an option to continue');
+      this.toast.info(promptMsg);
       const hasLoadedOptions = Boolean(this.product?.variants?.length || this.product?.modifierGroups?.length || this.product?.preparationGroups?.length);
       if (hasLoadedOptions) {
         this.cartService.pendingOptionProductId.set(null);
+        setTimeout(() => this.triggerOptionsAttention(promptMsg), 40);
       }
-      const promptMsg = this.languageService.text('برجاء الاختيار للمتابعة', 'Please choose an option to continue');
-      this.toast.info(promptMsg);
-      this.triggerOptionsAttention(promptMsg);
     }
     // Default preparation selection
     if (this.product.preparationGroups && this.product.preparationGroups.length > 0) {

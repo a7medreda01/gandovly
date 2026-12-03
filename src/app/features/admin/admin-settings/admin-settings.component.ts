@@ -465,7 +465,18 @@ export class AdminSettingsComponent implements OnInit {
     { id: 'Almarai', name: 'خط المراعي - Almarai (واضح ومتناسق)' },
     { id: 'Readex Pro', name: 'خط ريدكس برو - Readex Pro (حديث وجذاب)' },
     { id: 'Alexandria', name: 'خط الإسكندرية - Alexandria (هندسي تقني)' },
-    { id: 'IBM Plex Sans Arabic', name: 'خط آي بي إم - IBM Plex (رسمي ودقيق)' }
+    { id: 'IBM Plex Sans Arabic', name: 'خط آي بي إم - IBM Plex (رسمي ودقيق)' },
+    { id: 'El Messiri', name: 'خط المسيري - El Messiri (أنيق وكلاسيكي)' }
+  ];
+
+  availableEnglishFonts = [
+    { id: 'Inter', name: 'Inter (Clean & Modern - Recommended)' },
+    { id: 'Plus Jakarta Sans', name: 'Plus Jakarta Sans (Geometric & Fresh)' },
+    { id: 'Poppins', name: 'Poppins (Friendly & Rounded)' },
+    { id: 'Montserrat', name: 'Montserrat (Bold & Contemporary)' },
+    { id: 'DM Sans', name: 'DM Sans (Minimal Apple Style)' },
+    { id: 'Outfit', name: 'Outfit (Sleek & Stylish)' },
+    { id: 'Playfair Display', name: 'Playfair Display (Luxury Serif)' }
   ];
 
   availableCountries = [
@@ -498,6 +509,15 @@ export class AdminSettingsComponent implements OnInit {
 
   onFontSelect(font: string) {
     this.settings.update(s => s ? { ...s, fontFamily: font } : s);
+    const current = this.settings();
+    if (current) {
+      this.settingsService.applyCssThemeVariables(current);
+    }
+  }
+
+  onEnglishFontChange(font: string) {
+    this.layoutOptions.fontFamilyEn = font;
+    this.settings.update(s => s ? { ...s, storeLayout: { ...this.layoutOptions, fontFamilyEn: font } } : s);
     const current = this.settings();
     if (current) {
       this.settingsService.applyCssThemeVariables(current);

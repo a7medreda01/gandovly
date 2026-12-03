@@ -172,6 +172,7 @@ export interface StoreLayout {
     footerLogoHeight?: number;
     modalImageHeight?: number;
     productPageImageHeight?: number;
+    fontFamilyEn?: string;
     customPaymentMethods?: CustomPaymentMethod[];
     enableCoupons?: boolean;
     coupons?: StoreCoupon[];

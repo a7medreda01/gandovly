@@ -202,6 +202,10 @@
             <span class="card-title fw-bold"><i class="bi bi-sliders2-vertical text-primary me-1"></i> {{ languageService.text('الكمية', 'Quantity') }}</span>
             @if (product.allowOrderByPieces && product.averageUnitWeightGrams) {
               <span class="weight-hint-badge">{{ languageService.text('القطعة ≈ ' + product.averageUnitWeightGrams + ' جم', 'Piece ≈ ' + product.averageUnitWeightGrams + ' g') }}</span>
+            } @else if (product.allowOrderByWeight && !product.allowOrderByPieces) {
+              <span class="mode-tag"><i class="bi bi-speedometer2 me-1"></i> {{ languageService.text('الطلب بالوزن الفعلي', 'Order by weight') }}</span>
+            } @else if (product.allowOrderByPieces && !product.allowOrderByWeight) {
+              <span class="mode-tag"><i class="bi bi-box-seam me-1"></i> {{ languageService.text('الطلب بعدد القطع', 'Order by pieces') }}</span>
             }
           </div>
 
@@ -223,14 +227,6 @@
               >
                 <i class="bi bi-speedometer2 me-1"></i> {{ languageService.text('بالوزن (جرام / كجم)', 'By weight (g / kg)') }}
               </button>
-            </div>
-          } @else if (product.allowOrderByWeight) {
-            <div class="single-mode-banner mb-2">
-              <span class="mode-tag"><i class="bi bi-speedometer2 me-1"></i> {{ languageService.text('الطلب بالوزن الفعلي', 'Order by weight') }}</span>
-            </div>
-          } @else if (product.allowOrderByPieces) {
-            <div class="single-mode-banner mb-2">
-              <span class="mode-tag"><i class="bi bi-box-seam me-1"></i> {{ languageService.text('الطلب بعدد القطع', 'Order by pieces') }}</span>
             </div>
           }
 

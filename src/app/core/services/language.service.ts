@@ -56,6 +56,7 @@ export class LanguageService {
         document.body.classList.remove('lang-en');
       }
     }
+    this.settingsService.applyLanguageFont(lang);
   }
 
   toggleLanguage(): void {

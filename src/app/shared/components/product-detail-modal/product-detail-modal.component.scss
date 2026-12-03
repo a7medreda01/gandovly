@@ -178,35 +178,37 @@
     }
 
     .btn-top-action {
-      width: 38px;
-      height: 38px;
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+      min-height: 34px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.6);
+      background: color-mix(in srgb, var(--card-bg, #ffffff) 74%, transparent);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.65);
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #0d2b45;
-      font-size: 1.05rem;
+      color: var(--primary-color, #0f172a);
+      font-size: 0.92rem;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.78);
       transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 
       &:hover {
-        background: #ffffff;
-        transform: scale(1.08);
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+        background: color-mix(in srgb, var(--card-bg, #ffffff) 92%, transparent);
+        transform: scale(1.06);
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
       }
 
       &.btn-wishlist-circle {
-        color: #64748b;
+        color: var(--primary-color, #0f172a);
 
         &.is-wishlisted {
           color: #EF4444;
-          background: #FFF1F2;
-          border-color: #FECDD3;
+          background: rgba(255, 241, 242, 0.9);
+          border-color: rgba(254, 205, 211, 0.9);
 
           i {
             color: #EF4444;
@@ -220,18 +222,17 @@
       }
 
       &.btn-share-circle {
-        color: #00875a;
-        font-size: 0.95rem;
+        color: var(--primary-color, #0f172a);
+        font-size: 0.86rem;
 
         &:hover {
-          color: #00a896;
-          background: #f0fdf4;
+          color: var(--primary-color, #0f172a);
         }
       }
 
       &.btn-close-circle {
-        color: #0d2b45;
-        font-size: 1.1rem;
+        color: var(--primary-color, #0f172a);
+        font-size: 0.95rem;
       }
     }
   }
@@ -240,32 +241,36 @@
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: rgba(13, 43, 69, 0.75);
-    backdrop-filter: blur(4px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    color: #ffffff;
+    width: 32px;
+    height: 44px;
+    border-radius: 0;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: rgba(255, 255, 255, 0.92);
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.1rem;
+    font-size: 1.45rem;
     cursor: pointer;
     z-index: 10;
-    transition: all 0.2s ease;
+    transition: transform 0.2s ease, color 0.2s ease;
 
     &:hover {
-      background: rgba(0, 135, 90, 0.9);
-      transform: translateY(-50%) scale(1.1);
+      background: transparent !important;
+      color: #ffffff;
+      transform: translateY(-50%) scale(1.12);
     }
 
     &.prev-btn {
-      right: 12px;
+      right: 8px;
     }
 
     &.next-btn {
-      left: 12px;
+      left: 8px;
     }
   }
 
@@ -289,8 +294,8 @@
       &.active {
         width: 22px;
         border-radius: 10px;
-        background: #00875a;
-        box-shadow: 0 0 8px rgba(0, 135, 90, 0.8);
+        background: var(--primary-color, #0a3d62);
+        box-shadow: 0 0 8px color-mix(in srgb, var(--primary-color, #0a3d62) 60%, transparent);
       }
     }
   }
@@ -1833,7 +1838,20 @@
 .modal-body { overscroll-behavior: contain; }
 .modal-footer-lux { padding-bottom: calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid #e3e8ee; }
 .modal-footer-lux button { min-height: 48px; }
-.hero-top-bar button { min-width: 44px; min-height: 44px; }
+.hero-top-bar button { min-width: 34px; min-height: 34px; }
+.config-card-header .mode-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary-color, #0a3d62) 10%, var(--card-bg, #ffffff));
+  border: 1px solid color-mix(in srgb, var(--primary-color, #0a3d62) 20%, transparent);
+  color: var(--primary-color, #0a3d62);
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
 @media (min-width: 768px) { .luxury-modal { max-height: calc(100dvh - 84px); border-radius: 22px; } }
 
 .luxury-modal .stepper-box .btn-step { min-width: 44px; width: 44px; min-height: 44px; height: 44px; }
