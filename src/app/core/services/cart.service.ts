@@ -18,6 +18,7 @@ export class CartService {
   buyNowItem = signal<CartItem | null>(null);
   isDrawerOpen = signal<boolean>(false);
   cartBumped = signal<boolean>(false);
+  pendingOptionProductId = signal<number | null>(null);
   private bumpTimeout: any;
 
   constructor() {

@@ -46,9 +46,15 @@ export class ProductCardComponent {
   private get hasCustomOptions(): boolean {
     return Boolean(
       this.isWeightBased ||
+      this.product?.allowOrderByWeight ||
+      this.product?.hasOptions ||
+      this.product?.variantStartingPrice != null ||
       this.product?.variants?.length ||
       this.product?.modifierGroups?.length ||
-      this.product?.preparationGroups?.length
+      this.product?.preparationGroups?.length ||
+      this.product?.commerce?.mode === 'Booking' ||
+      this.product?.commerce?.mode === 'Vehicle' ||
+      this.product?.commerce?.prescriptionRequired
     );
   }
 
@@ -56,6 +62,7 @@ export class ProductCardComponent {
     event.stopPropagation();
     if (!this.product?.isAvailable || this.isAdding) return;
     if (this.hasCustomOptions) {
+      this.cartService.pendingOptionProductId.set(this.product.id);
       this.onSelect();
       return;
     }
@@ -65,7 +72,11 @@ export class ProductCardComponent {
       if (existing) {
         await this.cartService.updateQuantity(existing.id, existing.quantityUnits + 1);
       } else {
-        await this.cartService.addItem(this.product, 1);
+        const added = await this.cartService.addItem(this.product, 1);
+        if (!added && this.product.isAvailable) {
+          this.cartService.pendingOptionProductId.set(this.product.id);
+          this.onSelect();
+        }
       }
     } finally {
       this.isAdding = false;

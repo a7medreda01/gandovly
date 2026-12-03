@@ -299,6 +299,7 @@ export interface Product {
   version?: string;
  variants?: ProductVariant[];
  variantStartingPrice?: number | null;
+ hasOptions?: boolean;
   id: number;
   categoryId: number;
   categoryNameAr?: string;

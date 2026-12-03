@@ -204,7 +204,7 @@ export class SettingsService {
     } else {
       root.style.removeProperty('--modal-image-height');
     }
-    const pageImgH = layout?.productPageImageHeight !== undefined ? Number(layout.productPageImageHeight) : 500;
+    const pageImgH = layout?.productPageImageHeight !== undefined ? Number(layout.productPageImageHeight) : 400;
     if (pageImgH > 0) {
       root.style.setProperty('--product-page-image-height', pageImgH + 'px');
     } else {

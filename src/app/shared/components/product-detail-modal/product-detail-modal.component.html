@@ -150,7 +150,16 @@
         </div>
       </div>
 
-      <app-variant-picker [variants]="product.variants || []" (selected)="selectedVariant=$event" (colorImages)="variantImages=$event;activeImageIndex=0"></app-variant-picker>
+      @if (optionsAttention && optionsPromptMessage) {
+        <div class="options-attention-banner" role="status">
+          <i class="bi bi-hand-index-thumb"></i>
+          <span>{{ optionsPromptMessage }}</span>
+        </div>
+      }
+
+      <div class="variant-picker-wrap" [class.options-attention]="optionsAttention && (product.variants?.length || 0) > 0">
+        <app-variant-picker [variants]="product.variants || []" (selected)="selectedVariant=$event" (colorImages)="variantImages=$event;activeImageIndex=0"></app-variant-picker>
+      </div>
       @let unitPrice = isWeighedProduct ? (product.pricePerKg || product.pricePerUnit) : variantPrice;
       <div class="modal-price-row">
         <div class="modal-unit-price">
@@ -298,7 +307,7 @@
       <!-- Preparation Options / Service Specifications (100% Responsive Radio Cards) -->
       @if (product.preparationGroups && product.preparationGroups.length > 0) {
         @for (prepGroup of product.preparationGroups; track prepGroup.id) {
-          <div class="config-card service-config-card">
+          <div class="config-card service-config-card" [class.options-attention]="optionsAttention">
             <div class="config-card-header">
               <span class="card-title"><i class="bi bi-shield-check text-primary me-1"></i> {{ languageService.getLocalizedName(prepGroup) }} {{ languageService.text('(إلزامي):', '(Required):') }}</span>
             </div>
@@ -335,7 +344,7 @@
           @if (isGroupVisible(modGroup)) {
             @if (modGroup.maxSelection === 1 || modGroup.isRequired) {
               <!-- Single Choice / Required Dropdown Select -->
-              <div class="config-card option-dropdown-card">
+              <div class="config-card option-dropdown-card" [class.options-attention]="optionsAttention && modGroup.isRequired">
                 <label class="gas-dropdown-label" [for]="'mod-select-' + modGroup.id">
                   {{ languageService.getLocalizedName(modGroup) }}
                   @if (modGroup.isRequired) {

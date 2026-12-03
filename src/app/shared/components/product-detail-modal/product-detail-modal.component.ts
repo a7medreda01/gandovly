@@ -27,7 +27,10 @@ export class ProductDetailModalComponent implements OnInit, OnChanges, OnDestroy
   @Output() closeModal = new EventEmitter<void>();
 
   isWaitingForDetails = false;
+  optionsAttention = false;
+  optionsPromptMessage = '';
   private detailsSkeletonTimer?: ReturnType<typeof setTimeout>;
+  private optionsAttentionTimer?: ReturnType<typeof setTimeout>;
 
   private readonly router = inject(Router);
   private readonly cartService = inject(CartService);
@@ -182,6 +185,10 @@ export class ProductDetailModalComponent implements OnInit, OnChanges, OnDestroy
         clearTimeout(this.detailsSkeletonTimer);
         this.detailsSkeletonTimer = undefined;
       }
+      if (this.cartService.pendingOptionProductId() === this.product?.id) {
+        this.cartService.pendingOptionProductId.set(null);
+        this.triggerOptionsAttention();
+      }
     }
   }
 
@@ -189,10 +196,41 @@ export class ProductDetailModalComponent implements OnInit, OnChanges, OnDestroy
     if (this.detailsSkeletonTimer) {
       clearTimeout(this.detailsSkeletonTimer);
     }
+    if (this.optionsAttentionTimer) {
+      clearTimeout(this.optionsAttentionTimer);
+    }
+  }
+
+  triggerOptionsAttention(message?: string): void {
+    const msg = message || this.languageService.text('برجاء الاختيار للمتابعة', 'Please choose an option to continue');
+    this.optionsPromptMessage = msg;
+    this.optionsAttention = false;
+    setTimeout(() => {
+      this.optionsAttention = true;
+    }, 10);
+    if (this.optionsAttentionTimer) clearTimeout(this.optionsAttentionTimer);
+    this.optionsAttentionTimer = setTimeout(() => {
+      this.optionsAttention = false;
+    }, 2400);
+    if (typeof document !== 'undefined') {
+      setTimeout(() => {
+        const el = document.querySelector('.luxury-modal .options-attention, .luxury-modal app-variant-picker, .luxury-modal .config-card') as HTMLElement | null;
+        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 90);
+    }
   }
 
   ngOnInit() {
     this.pixels.track('ViewContent',{ids:[String(this.product.id)],value:this.variantPrice});
+    if (this.cartService.pendingOptionProductId() === this.product?.id) {
+      const hasLoadedOptions = Boolean(this.product?.variants?.length || this.product?.modifierGroups?.length || this.product?.preparationGroups?.length);
+      if (hasLoadedOptions) {
+        this.cartService.pendingOptionProductId.set(null);
+      }
+      const promptMsg = this.languageService.text('برجاء الاختيار للمتابعة', 'Please choose an option to continue');
+      this.toast.info(promptMsg);
+      this.triggerOptionsAttention(promptMsg);
+    }
     // Default preparation selection
     if (this.product.preparationGroups && this.product.preparationGroups.length > 0) {
       const firstGroup = this.product.preparationGroups[0];
@@ -611,11 +649,22 @@ export class ProductDetailModalComponent implements OnInit, OnChanges, OnDestroy
     if (buyNow && !this.settingsService.settings().enableBuyNow) return;
     if (this.settingsService.settings().storeLayout?.onlineOrdering === false) return;
     if(this.product.commerce?.mode==='Vehicle'){this.toast.info('استخدم نموذج طلب المعاينة أو العرض.');return;}
-    if(this.product.commerce?.mode==='Booking'&&!this.booking){this.toast.error('اختر موعدًا متاحًا أولًا.');return;}
+    if(this.product.commerce?.mode==='Booking'&&!this.booking){
+      const msg = this.languageService.text('اختر موعدًا متاحًا أولًا.', 'Please select an available time first.');
+      this.toast.error(msg);
+      this.triggerOptionsAttention(msg);
+      return;
+    }
     if(this.product.variants?.length&&!this.selectedVariant){
       const hasColors = this.product.variants.some(v => !!v.color?.trim());
       const hasSizes = this.product.variants.some(v => !!v.size?.trim());
-      this.toast.error(hasColors && hasSizes ? 'اختر اللون والمقاس أولاً.' : hasSizes ? 'اختر المقاس أولاً.' : 'اختر اللون أولاً.');
+      const msg = hasColors && hasSizes
+        ? this.languageService.text('اختر اللون والمقاس أولاً.', 'Please select color and size first.')
+        : hasSizes
+          ? this.languageService.text('اختر المقاس أولاً.', 'Please select size first.')
+          : this.languageService.text('اختر اللون أولاً.', 'Please select color first.');
+      this.toast.error(msg);
+      this.triggerOptionsAttention(msg);
       return;
     }
     // Validate required modifier groups
@@ -624,7 +673,9 @@ export class ProductDetailModalComponent implements OnInit, OnChanges, OnDestroy
         if (!this.isGroupVisible(grp)) continue;
         if (grp.isRequired && (grp.maxSelection === 1 || grp.minSelection >= 1)) {
           if (!this.selectedModifiersByGroup[grp.id]) {
-            this.toast.error(`يرجى تحديد (${grp.nameAr}) للمتابعة`);
+            const msg = this.languageService.text(`برجاء اختيار (${grp.nameAr}) للمتابعة`, `Please select (${this.languageService.getLocalizedName(grp)}) to continue`);
+            this.toast.error(msg);
+            this.triggerOptionsAttention(msg);
             return;
           }
         }
