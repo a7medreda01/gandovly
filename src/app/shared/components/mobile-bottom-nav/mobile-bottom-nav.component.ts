@@ -26,7 +26,7 @@ import { LanguageService } from '../../../core/services/language.service';
         inset-inline: 12px;
         margin-inline: auto;
         width: calc(100% - 24px);
-        max-width: 520px;
+        max-width: 460px;
         bottom: max(12px, env(safe-area-inset-bottom));
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -39,7 +39,8 @@ import { LanguageService } from '../../../core/services/language.service';
         -webkit-backdrop-filter: blur(22px) saturate(180%);
         color: var(--navbar-text, #475569);
         box-shadow: 0 10px 32px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
-        transition: width .28s cubic-bezier(0.22, 1, 0.36, 1), max-width .28s cubic-bezier(0.22, 1, 0.36, 1), padding .22s ease, min-height .22s ease, background .22s ease;
+        will-change: max-width, padding, min-height;
+        transition: max-width .38s cubic-bezier(0.22, 1, 0.36, 1), padding .32s cubic-bezier(0.22, 1, 0.36, 1), min-height .32s cubic-bezier(0.22, 1, 0.36, 1), background .28s ease;
       }
       a, button {
         display: flex;
@@ -58,36 +59,49 @@ import { LanguageService } from '../../../core/services/language.service';
         font-size: .72rem;
         font-weight: 700;
         line-height: 1.25;
-        transition: all 0.2s ease;
+        transition: min-height .32s cubic-bezier(0.22, 1, 0.36, 1), gap .28s ease, padding .28s ease, background-color .22s ease, color .22s ease;
+      }
+      a > span:not(.cart-icon),
+      button > span:not(.cart-icon) {
+        display: block;
+        max-height: 18px;
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        overflow: hidden;
+        white-space: nowrap;
+        transition: max-height .3s cubic-bezier(0.22, 1, 0.36, 1), opacity .22s ease, transform .28s cubic-bezier(0.22, 1, 0.36, 1);
       }
       .store-bottom-nav.compact {
-        width: 56%;
-        min-width: 210px;
-        max-width: 250px;
-        min-height: 48px;
-        padding: 4px 6px;
+        max-width: 214px;
+        min-height: 46px;
+        padding: 3px 6px;
         background: rgba(255, 255, 255, 0.78);
       }
       .store-bottom-nav.compact a,
       .store-bottom-nav.compact button {
-        min-height: 40px;
-        padding: 4px;
+        min-height: 38px;
+        padding: 2px;
         gap: 0;
       }
       .store-bottom-nav.compact a > span:not(.cart-icon),
       .store-bottom-nav.compact button > span:not(.cart-icon) {
-        display: none;
+        max-height: 0;
+        opacity: 0;
+        transform: translateY(4px) scale(0.82);
+        pointer-events: none;
       }
       .store-bottom-nav.compact i {
         font-size: 20px;
       }
-      @media(prefers-reduced-motion:reduce) { .store-bottom-nav { transition: none; } }
+      @media(prefers-reduced-motion:reduce) {
+        .store-bottom-nav, a, button, a > span:not(.cart-icon), button > span:not(.cart-icon), i { transition: none; }
+      }
       a.active {
         background: color-mix(in srgb, var(--primary-color, #0d2b45) 12%, rgba(255, 255, 255, 0.65));
         color: var(--primary-color, #0d2b45);
         font-weight: 800;
       }
-      i { font-size: 19px; line-height: 1; }
+      i { font-size: 19px; line-height: 1; transition: font-size .28s cubic-bezier(0.22, 1, 0.36, 1); }
       .cart-icon { position: relative; display: inline-flex; align-items: center; justify-content: center; }
       b { position: absolute; top: -7px; inset-inline-end: -11px; min-width: 17px; height: 17px; padding-inline: 4px; border-radius: 999px; background: #dc2626; color: #fff; font-size: 10px; line-height: 15px; text-align: center; border: 1.5px solid #fff; }
     }
@@ -97,11 +111,20 @@ export class MobileBottomNavComponent {
   readonly compact = signal(false);
   private lastScrollY = 0;
   @HostListener('window:scroll') onScroll() {
-    const y = window.scrollY;
-    if (y < 32) this.compact.set(false);
-    else if (y > this.lastScrollY + 4) this.compact.set(true);
-    else if (y < this.lastScrollY - 4) this.compact.set(false);
-    this.lastScrollY = y;
+    const y = Math.max(0, window.scrollY);
+    if (y < 28) {
+      this.compact.set(false);
+      this.lastScrollY = y;
+      return;
+    }
+    const delta = y - this.lastScrollY;
+    if (delta > 14) {
+      this.compact.set(true);
+      this.lastScrollY = y;
+    } else if (delta < -14) {
+      this.compact.set(false);
+      this.lastScrollY = y;
+    }
   }
   readonly cart = inject(CartService);
   readonly settings = inject(SettingsService);
