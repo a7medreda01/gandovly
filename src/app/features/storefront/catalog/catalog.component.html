@@ -135,7 +135,7 @@
       @if (isLoadingMore()) {
         <div class="infinite-scroll-spinner-wrap text-center py-4">
           <div class="spinner-border text-primary" role="status"></div>
-          <p class="mt-2 text-muted fw-bold small">جاري تحميل المزيد من المنتجات...</p>
+          <p class="mt-2 text-muted fw-bold small">{{ language.text('جاري تحميل المزيد من المنتجات...', 'Loading more products...') }}</p>
         </div>
       }
 
@@ -143,7 +143,7 @@
       @if (pageIndex() < totalPages() && !isLoading() && !isLoadingMore()) {
         <div class="text-center py-4">
           <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-4 py-2 fw-bold" (click)="loadNextPage()">
-            <i class="bi bi-arrow-down-circle me-1"></i> عرض المزيد من المنتجات
+            <i class="bi bi-arrow-down-circle me-1"></i> {{ language.text('عرض المزيد من المنتجات', 'Load more products') }}
           </button>
         </div>
       }
@@ -152,7 +152,7 @@
       @if (pageIndex() >= totalPages() && products().length > 0 && !isLoading()) {
         <div class="end-of-catalog-note text-center py-4 text-muted small">
           <i class="bi bi-check2-circle text-success me-1 fs-5"></i>
-          <span>تم عرض جميع المنتجات المتاحة ({{ totalCount() }} منتج)</span>
+          <span>{{ language.text('تم عرض جميع المنتجات المتاحة (' + totalCount() + ' منتج)', 'All available products shown (' + totalCount() + ' items)') }}</span>
         </div>
       }
 
@@ -170,4 +170,4 @@
   </div>
 </div>
 
-@if(loadingProductDetail()){<div class="product-detail-loading" role="status">جاري تحميل تفاصيل المنتج…</div>}
+@if(loadingProductDetail()){<div class="product-detail-loading" role="status">{{ language.text('جاري تحميل تفاصيل المنتج…', 'Loading product details…') }}</div>}

@@ -20,17 +20,76 @@ import { LanguageService } from '../../../core/services/language.service';
     :host { display: none; }
     @media(max-width: 767px) {
       :host { display: block; }
-      .store-bottom-nav { position: fixed; z-index: 1040; inset-inline: 12px; bottom: max(10px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); min-height: 54px; padding: 4px; border: 1px solid var(--border-color, #dfe5ec); border-radius: var(--radius-bottom-nav, 28px); background: color-mix(in srgb, var(--navbar-bg, #fff) 94%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); color: var(--navbar-text, #586879); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12); }
-      a, button { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; min-height: 46px; min-width: 0; padding: 4px 2px; border: 0; background: none; border-radius: calc(var(--radius-bottom-nav, 28px) - 4px); color: inherit; text-decoration: none; font-size: .75rem; font-weight: 600; line-height: 1.3; transition: all 0.2s ease; }
-      .store-bottom-nav { transition: padding .18s ease, min-height .18s ease; }
-      .store-bottom-nav.compact { min-height: 48px; padding: 2px 4px; }
-      .store-bottom-nav.compact a, .store-bottom-nav.compact button { min-height: 44px; gap: 2px; }
-      .store-bottom-nav.compact i { font-size: 17px; }
+      .store-bottom-nav {
+        position: fixed;
+        z-index: 1040;
+        inset-inline: 12px;
+        margin-inline: auto;
+        width: calc(100% - 24px);
+        max-width: 520px;
+        bottom: max(12px, env(safe-area-inset-bottom));
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        min-height: 56px;
+        padding: 4px 6px;
+        border: 1px solid rgba(255, 255, 255, 0.68);
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--navbar-bg, #ffffff) 74%, transparent);
+        backdrop-filter: blur(22px) saturate(180%);
+        -webkit-backdrop-filter: blur(22px) saturate(180%);
+        color: var(--navbar-text, #475569);
+        box-shadow: 0 10px 32px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+        transition: width .28s cubic-bezier(0.22, 1, 0.36, 1), max-width .28s cubic-bezier(0.22, 1, 0.36, 1), padding .22s ease, min-height .22s ease, background .22s ease;
+      }
+      a, button {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 3px;
+        min-height: 46px;
+        min-width: 0;
+        padding: 4px 2px;
+        border: 0;
+        background: none;
+        border-radius: 999px;
+        color: inherit;
+        text-decoration: none;
+        font-size: .72rem;
+        font-weight: 700;
+        line-height: 1.25;
+        transition: all 0.2s ease;
+      }
+      .store-bottom-nav.compact {
+        width: 56%;
+        min-width: 210px;
+        max-width: 250px;
+        min-height: 48px;
+        padding: 4px 6px;
+        background: rgba(255, 255, 255, 0.78);
+      }
+      .store-bottom-nav.compact a,
+      .store-bottom-nav.compact button {
+        min-height: 40px;
+        padding: 4px;
+        gap: 0;
+      }
+      .store-bottom-nav.compact a > span:not(.cart-icon),
+      .store-bottom-nav.compact button > span:not(.cart-icon) {
+        display: none;
+      }
+      .store-bottom-nav.compact i {
+        font-size: 20px;
+      }
       @media(prefers-reduced-motion:reduce) { .store-bottom-nav { transition: none; } }
-      a.active { background: color-mix(in srgb,var(--primary-color,#684c3a) 14%,var(--navbar-bg,#fff)); color: var(--primary-color,#684c3a); font-weight: 700; }
+      a.active {
+        background: color-mix(in srgb, var(--primary-color, #0d2b45) 12%, rgba(255, 255, 255, 0.65));
+        color: var(--primary-color, #0d2b45);
+        font-weight: 800;
+      }
       i { font-size: 19px; line-height: 1; }
-      .cart-icon { position: relative; }
-      b { position: absolute; top: -8px; inset-inline-end: -13px; min-width: 18px; height: 18px; padding-inline: 4px; border-radius: 10px; background: #b91c32; color: #fff; font-size: 10px; line-height: 18px; border: 1px solid #fff; }
+      .cart-icon { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+      b { position: absolute; top: -7px; inset-inline-end: -11px; min-width: 17px; height: 17px; padding-inline: 4px; border-radius: 999px; background: #dc2626; color: #fff; font-size: 10px; line-height: 15px; text-align: center; border: 1.5px solid #fff; }
     }
   `]
 })

@@ -14,11 +14,11 @@
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 8px;
 
     @media (min-width: 576px) {
       padding-inline: 1.25rem;
-      gap: 16px;
+      gap: 12px;
     }
   }
 }
@@ -160,12 +160,12 @@
   .categories-scroll {
     display: flex;
     align-items: flex-start;
-    gap: 12px;
+    gap: 8px;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
-    padding-top: 6px;
-    padding-bottom: 12px;
-    padding-inline: 4px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    padding-inline: 2px;
     scrollbar-width: none;
     -ms-overflow-style: none;
     scroll-behavior: smooth;
@@ -180,12 +180,12 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 7px;
+    gap: 5px;
     cursor: pointer;
     flex-shrink: 0;
-    width: 88px;
-    min-width: 88px;
-    max-width: 96px;
+    width: 80px;
+    min-width: 80px;
+    max-width: 84px;
     scroll-snap-align: start;
     transition: transform 0.2s ease;
     user-select: none;
@@ -279,11 +279,11 @@
   gap: 8px;
   width: 100%;
   min-width: 0;
-  margin-top: 4px;
+  margin-top: 0;
   margin-bottom: 2px;
 
   .menu-active-title {
-    font-size: 1.15rem;
+    font-size: 1.12rem;
     font-weight: 900;
     color: #0d2b45;
     margin: 0;
@@ -302,12 +302,15 @@
     color: #64748b;
     white-space: nowrap;
     flex-shrink: 0;
+    margin-inline-start: auto;
   }
 
   .header-titles {
+    width: 100%;
     display: flex;
-    align-items: baseline;
-    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
     flex-wrap: wrap;
   }
 

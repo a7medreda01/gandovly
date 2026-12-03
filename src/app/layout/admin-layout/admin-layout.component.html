@@ -143,8 +143,6 @@
         </div>
 
         <span class="topbar-date">{{ todayDate | date:'d MMMM yyyy' }}</span>
-        <a routerLink="/" class="btn-store-link" [attr.aria-label]="isPlatform() ? 'عرض الموقع الرئيسي' : 'عرض المتجر'"><i class="bi bi-box-arrow-up-right"></i></a>
-        <div class="user-pill"><div class="admin-avatar-circle" [class.staff]="authService.currentAdmin()?.role === 'Staff'"><i class="bi" [class.bi-person-badge-fill]="authService.currentAdmin()?.role !== 'Staff'" [class.bi-person]="authService.currentAdmin()?.role === 'Staff'"></i></div><div class="user-caption"><strong>{{ authService.currentAdmin()?.isSupportSession ? 'فريق الدعم' : (authService.currentAdmin()?.fullName || 'المدير') }}</strong><small class="role-pill-text" [class.role-staff]="authService.currentAdmin()?.role === 'Staff'">{{ authService.currentAdmin()?.roleName || (authService.currentAdmin()?.role === 'Staff' ? 'موظف' : 'المدير') }}</small></div></div>
       </div>
     </header>
 
