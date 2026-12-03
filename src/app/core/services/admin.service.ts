@@ -419,7 +419,6 @@ export class AdminService {
     return new Observable(observer => {
       const xhr = new XMLHttpRequest();
       xhr.open('POST', url, true);
-      xhr.withCredentials = true;
 
       if (typeof window !== 'undefined') {
         const query = new URLSearchParams(window.location.search).get('tenant');

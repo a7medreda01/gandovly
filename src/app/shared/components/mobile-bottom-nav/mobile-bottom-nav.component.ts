@@ -1,4 +1,4 @@
-import { Component, inject, signal, HostListener } from '@angular/core';
+import { Component, inject, signal, HostListener, OnInit, OnDestroy, NgZone } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { CartService } from '../../../core/services/cart.service';
 import { SettingsService } from '../../../core/services/settings.service';
@@ -8,7 +8,7 @@ import { LanguageService } from '../../../core/services/language.service';
   selector: 'app-mobile-bottom-nav', standalone: true, imports: [RouterModule],
   template: `
     @if (settings.settings().showMobileBottomNav !== false && settings.settings().storeLayout?.showMobileBottomNav !== false) {
-      <nav class="store-bottom-nav" [class.compact]="compact()" [style.grid-template-columns]="'repeat(' + (2 + (settings.settings().storeLayout?.onlineOrdering !== false ? 1 : 0) + (settings.settings().storeLayout?.showOrdersPage !== false ? 1 : 0)) + ',minmax(0,1fr))'" [attr.aria-label]="language.text('التنقل في المتجر', 'Store Navigation')">
+      <nav class="store-bottom-nav" [class.compact]="compact()" [class.on-dark]="isOverDark()" [style.grid-template-columns]="'repeat(' + (2 + (settings.settings().storeLayout?.onlineOrdering !== false ? 1 : 0) + (settings.settings().storeLayout?.showOrdersPage !== false ? 1 : 0)) + ',minmax(0,1fr))'" [attr.aria-label]="language.text('التنقل في المتجر', 'Store Navigation')">
         <a routerLink="/" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: true}"><i class="bi bi-house-door" aria-hidden="true"></i><span>{{ language.text('الرئيسية', 'Home') }}</span></a>
         <a routerLink="/menu" routerLinkActive="active" ariaCurrentWhenActive="page"><i class="bi bi-grid" aria-hidden="true"></i><span>{{ language.text(settings.settings().labelProducts || 'المنتجات', 'Products') }}</span></a>
         @if(settings.settings().storeLayout?.onlineOrdering !== false){<button type="button" [class.cart-bump]="cart.cartBumped()" (click)="cart.toggleDrawer()" [attr.aria-label]="language.text('السلة، ' + cart.totalItemsCount() + ' منتج', 'Cart, ' + cart.totalItemsCount() + ' items')"><span class="cart-icon"><i class="bi bi-bag" aria-hidden="true"></i>@if(cart.totalItemsCount() && settings.settings().showCartBadge !== false) { <b>{{cart.totalItemsCount()}}</b> }</span><span>{{ language.text(settings.settings().labelCart || 'السلة', 'Cart') }}</span></button>}
@@ -76,13 +76,21 @@ import { LanguageService } from '../../../core/services/language.service';
         border: 0;
         background: none;
         border-radius: 999px;
-        color: color-mix(in srgb, var(--navbar-text, #0f172a) 90%, transparent);
+        color: #0f172a;
         text-decoration: none;
-        text-shadow: 0 1px 2px rgba(255, 255, 255, 0.65);
         font-size: .73rem;
         font-weight: 700;
         line-height: 1.25;
-        transition: min-height .32s cubic-bezier(0.22, 1, 0.36, 1), gap .28s ease, padding .28s ease, background-color .22s ease, box-shadow .22s ease, color .22s ease;
+        transition: min-height .32s cubic-bezier(0.22, 1, 0.36, 1), gap .28s ease, padding .28s ease, background-color .22s ease, box-shadow .22s ease, color .2s ease;
+      }
+      .store-bottom-nav.on-dark a,
+      .store-bottom-nav.on-dark button {
+        color: rgba(255, 255, 255, 0.92);
+      }
+      .store-bottom-nav.on-dark a.active {
+        background: rgba(255, 255, 255, 0.22);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+        color: #ffffff;
       }
       a > span:not(.cart-icon),
       button > span:not(.cart-icon) {
@@ -148,14 +156,36 @@ import { LanguageService } from '../../../core/services/language.service';
     }
   `]
 })
-export class MobileBottomNavComponent {
+export class MobileBottomNavComponent implements OnInit, OnDestroy {
   readonly compact = signal(false);
+  readonly isOverDark = signal(false);
   private lastScrollY = 0;
+  private rafId: number | null = null;
+  private readonly ngZone = inject(NgZone);
+
+  ngOnInit() {
+    if (typeof window !== 'undefined') {
+      setTimeout(() => this.scheduleBackgroundCheck(), 120);
+    }
+  }
+
+  ngOnDestroy() {
+    if (this.rafId !== null && typeof cancelAnimationFrame !== 'undefined') {
+      cancelAnimationFrame(this.rafId);
+    }
+  }
+
+  @HostListener('window:resize')
+  onResize() {
+    this.scheduleBackgroundCheck();
+  }
+
   @HostListener('window:scroll') onScroll() {
     const y = Math.max(0, window.scrollY);
     if (y < 28) {
       this.compact.set(false);
       this.lastScrollY = y;
+      this.scheduleBackgroundCheck();
       return;
     }
     const delta = y - this.lastScrollY;
@@ -166,6 +196,60 @@ export class MobileBottomNavComponent {
       this.compact.set(false);
       this.lastScrollY = y;
     }
+    this.scheduleBackgroundCheck();
+  }
+
+  private scheduleBackgroundCheck() {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    if (this.rafId !== null) return;
+    this.ngZone.runOutsideAngular(() => {
+      this.rafId = requestAnimationFrame(() => {
+        this.rafId = null;
+        const dark = this.detectDarkBackdrop();
+        if (dark !== this.isOverDark()) {
+          this.ngZone.run(() => this.isOverDark.set(dark));
+        }
+      });
+    });
+  }
+
+  private detectDarkBackdrop(): boolean {
+    const nav = document.querySelector('.store-bottom-nav') as HTMLElement | null;
+    if (!nav) return false;
+    const rect = nav.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return false;
+    const y = Math.min(window.innerHeight - 2, Math.max(2, rect.top + rect.height / 2));
+    const x = Math.min(window.innerWidth - 2, Math.max(2, rect.left + rect.width / 2));
+    const stack = document.elementsFromPoint(x, y);
+    for (const el of stack) {
+      if (el === nav || nav.contains(el)) continue;
+      if (el.tagName === 'HTML') break;
+      const style = window.getComputedStyle(el);
+      const bgColor = this.parseRgb(style.backgroundColor);
+      if (bgColor && bgColor.a > 0.25) {
+        const lum = (0.299 * bgColor.r + 0.587 * bgColor.g + 0.114 * bgColor.b) / 255;
+        return lum < 0.48;
+      }
+      if (style.backgroundImage && style.backgroundImage !== 'none') {
+        const gradMatch = style.backgroundImage.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+        if (gradMatch) {
+          const lum = (0.299 * +gradMatch[1] + 0.587 * +gradMatch[2] + 0.114 * +gradMatch[3]) / 255;
+          return lum < 0.48;
+        }
+      }
+    }
+    return false;
+  }
+
+  private parseRgb(color: string): { r: number; g: number; b: number; a: number } | null {
+    const match = color?.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+    if (!match) return null;
+    return {
+      r: Number(match[1]),
+      g: Number(match[2]),
+      b: Number(match[3]),
+      a: match[4] !== undefined ? Number(match[4]) : 1
+    };
   }
   readonly cart = inject(CartService);
   readonly settings = inject(SettingsService);
