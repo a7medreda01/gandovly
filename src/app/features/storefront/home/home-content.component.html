@@ -5,13 +5,25 @@
 <div class="home-container">
   <!-- 1. Hero Promo Banner (Full Width on Mobile) -->
   @if (settingsService.settings().showHeroBanner) {
+  @let hasHeroMedia = !!(activeThemeBanner().desktopUrl || activeThemeBanner().mobileUrl);
   <section class="hero-banner-section">
-    <div class="luxury-hero-card" appScrollAnimate [style.--hero-text-color]="settingsService.settings().heroTextColor || '#FFFFFF'">
+    <div class="luxury-hero-card" [class.is-hero-loading]="hasHeroMedia && !heroImgLoaded()" appScrollAnimate [style.--hero-text-color]="settingsService.settings().heroTextColor || '#FFFFFF'">
+      @if (hasHeroMedia && !heroImgLoaded()) {
+        <div class="hero-shimmer-placeholder" aria-hidden="true">
+          <div class="hero-shimmer-lines">
+            <span class="shimmer-title"></span>
+            <span class="shimmer-sub"></span>
+            <span class="shimmer-btn"></span>
+          </div>
+        </div>
+      }
       <picture>
         @if (activeThemeBanner().mobileUrl) { <source media="(max-width: 767px)" [srcset]="activeThemeBanner().mobileUrl | imageUrl:'banner'"> }
       <img appImageReveal
         [src]="(activeThemeBanner().desktopUrl || activeThemeBanner().mobileUrl) | imageUrl:'banner'"
         [alt]="activeThemeBanner().title || settingsService.settings().restaurantName || 'منصة التجارة الشاملة'" class="hero-bg-img"
+        (load)="heroImgLoaded.set(true)"
+        (error)="heroImgLoaded.set(true)"
         fetchpriority="high" />
       </picture>
       <div class="hero-content-overlay">

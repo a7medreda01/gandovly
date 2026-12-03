@@ -32,6 +32,7 @@ export class HomeContentComponent implements OnInit, OnDestroy {
   readonly authService = inject(AuthService);
   readonly languageService = inject(LanguageService);
   private readonly router = inject(Router);
+  readonly heroImgLoaded = signal(false);
 
   readonly activeThemeBanner = computed(() => {
     const s = this.settingsService.settings();
