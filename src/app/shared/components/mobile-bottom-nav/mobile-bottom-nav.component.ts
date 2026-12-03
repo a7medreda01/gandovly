@@ -32,17 +32,39 @@ import { LanguageService } from '../../../core/services/language.service';
         grid-template-columns: repeat(4, minmax(0, 1fr));
         min-height: 56px;
         padding: 4px 6px;
-        border: 1px solid rgba(255, 255, 255, 0.68);
+        overflow: hidden;
+        isolation: isolate;
+        border: 1px solid rgba(255, 255, 255, 0.54);
         border-radius: 999px;
-        background: color-mix(in srgb, var(--navbar-bg, #ffffff) 74%, transparent);
-        backdrop-filter: blur(22px) saturate(180%);
-        -webkit-backdrop-filter: blur(22px) saturate(180%);
-        color: var(--navbar-text, #475569);
-        box-shadow: 0 10px 32px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+        background: linear-gradient(
+          180deg,
+          color-mix(in srgb, var(--navbar-bg, #ffffff) 44%, transparent) 0%,
+          color-mix(in srgb, var(--navbar-bg, #ffffff) 26%, transparent) 100%
+        );
+        backdrop-filter: blur(24px) saturate(210%) contrast(1.04);
+        -webkit-backdrop-filter: blur(24px) saturate(210%) contrast(1.04);
+        color: var(--navbar-text, #0f172a);
+        box-shadow:
+          0 12px 32px rgba(15, 23, 42, 0.14),
+          0 2px 8px rgba(15, 23, 42, 0.06),
+          inset 0 1.5px 0 rgba(255, 255, 255, 0.78),
+          inset 0 -1px 0 rgba(255, 255, 255, 0.30),
+          inset 0 0 18px rgba(255, 255, 255, 0.18);
         will-change: max-width, padding, min-height;
         transition: max-width .38s cubic-bezier(0.22, 1, 0.36, 1), padding .32s cubic-bezier(0.22, 1, 0.36, 1), min-height .32s cubic-bezier(0.22, 1, 0.36, 1), background .28s ease;
       }
+      .store-bottom-nav::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 55%);
+        pointer-events: none;
+        z-index: 0;
+      }
       a, button {
+        position: relative;
+        z-index: 1;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -56,10 +78,11 @@ import { LanguageService } from '../../../core/services/language.service';
         border-radius: 999px;
         color: inherit;
         text-decoration: none;
+        text-shadow: 0 1px 1px rgba(255, 255, 255, 0.45);
         font-size: .72rem;
         font-weight: 700;
         line-height: 1.25;
-        transition: min-height .32s cubic-bezier(0.22, 1, 0.36, 1), gap .28s ease, padding .28s ease, background-color .22s ease, color .22s ease;
+        transition: min-height .32s cubic-bezier(0.22, 1, 0.36, 1), gap .28s ease, padding .28s ease, background-color .22s ease, box-shadow .22s ease, color .22s ease;
       }
       a > span:not(.cart-icon),
       button > span:not(.cart-icon) {
@@ -75,7 +98,11 @@ import { LanguageService } from '../../../core/services/language.service';
         max-width: 214px;
         min-height: 46px;
         padding: 3px 6px;
-        background: rgba(255, 255, 255, 0.78);
+        background: linear-gradient(
+          180deg,
+          color-mix(in srgb, var(--navbar-bg, #ffffff) 48%, transparent) 0%,
+          color-mix(in srgb, var(--navbar-bg, #ffffff) 30%, transparent) 100%
+        );
       }
       .store-bottom-nav.compact a,
       .store-bottom-nav.compact button {
@@ -97,8 +124,9 @@ import { LanguageService } from '../../../core/services/language.service';
         .store-bottom-nav, a, button, a > span:not(.cart-icon), button > span:not(.cart-icon), i { transition: none; }
       }
       a.active {
-        background: color-mix(in srgb, var(--primary-color, #0d2b45) 12%, rgba(255, 255, 255, 0.65));
-        color: var(--primary-color, #0d2b45);
+        background: color-mix(in srgb, var(--primary-color, #0a3d62) 14%, rgba(255, 255, 255, 0.44));
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 2px 8px rgba(15, 23, 42, 0.06);
+        color: var(--primary-color, #0a3d62);
         font-weight: 800;
       }
       i { font-size: 19px; line-height: 1; transition: font-size .28s cubic-bezier(0.22, 1, 0.36, 1); }
