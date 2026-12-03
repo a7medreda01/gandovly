@@ -605,7 +605,7 @@
       <button 
         class="btn-add-to-basket" 
         [class.btn-added]="isSuccess" 
-        (click)="onAddToCart()"
+        (click)="onAddToCart(false, $event)"
         [disabled]="isAdding || !product.isAvailable || isSuccess || product.commerce?.mode==='Vehicle'"
       >
         @if (isSuccess) {

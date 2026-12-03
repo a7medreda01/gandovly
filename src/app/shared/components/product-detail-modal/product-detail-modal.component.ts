@@ -608,7 +608,7 @@ export class ProductDetailModalComponent implements OnInit, OnChanges, OnDestroy
   isSuccess = false;
 
   isAdding = false;
-  async onAddToCart(buyNow = false) {
+  async onAddToCart(buyNow = false, event?: MouseEvent) {
     if (this.isAdding || this.isSuccess || !this.product?.isAvailable) return;
     if (buyNow && !this.settingsService.settings().enableBuyNow) return;
     if (this.settingsService.settings().storeLayout?.onlineOrdering === false) return;
@@ -678,15 +678,98 @@ export class ProductDetailModalComponent implements OnInit, OnChanges, OnDestroy
       return;
     }
     this.isSuccess = true;
-    this.toast.success(
-      'تمت الإضافة إلى السلة بنجاح',
-      'عرض السلة',
-      () => this.cartService.openDrawer()
-    );
+    const btnEl = (event?.currentTarget as HTMLElement | null)
+      || (typeof document !== 'undefined' ? document.querySelector('.btn-add-to-basket') as HTMLElement | null : null);
+    const startRect = btnEl?.getBoundingClientRect() ?? null;
+    const dotBg = (btnEl && typeof window !== 'undefined')
+      ? (window.getComputedStyle(btnEl).backgroundColor || '#0a3d62')
+      : '#0a3d62';
+
+    this.dismissModal();
+    setTimeout(() => {
+      this.launchFlyingCartDotFromRect(startRect, dotBg);
+    }, 235);
+  }
+
+  private launchFlyingCartDotFromRect(startRect: DOMRect | null, dotBg: string): void {
+    if (typeof document === 'undefined' || typeof window === 'undefined') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.popCartBadges();
+      return;
+    }
+
+    const isMobile = window.innerWidth <= 767;
+    let cartTarget = isMobile
+      ? document.querySelector('.store-bottom-nav .cart-icon, .store-bottom-nav button')
+      : document.querySelector('.cart-trigger-btn .cart-icon-wrapper, .cart-trigger-btn');
+    if (!cartTarget) {
+      cartTarget = document.querySelector('.cart-trigger-btn, .store-bottom-nav .cart-icon');
+    }
+    if (!startRect || !cartTarget) {
+      this.popCartBadges();
+      return;
+    }
+
+    const cartRect = cartTarget.getBoundingClientRect();
+    const startX = startRect.left + startRect.width / 2;
+    const startY = startRect.top + startRect.height / 2;
+    const targetX = cartRect.left + cartRect.width / 2;
+    const targetY = cartRect.top + cartRect.height / 2;
+
+    const dx = targetX - startX;
+    const dy = targetY - startY;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'flying-cart-dot-wrap';
+    wrap.style.cssText = `
+      position: fixed;
+      left: ${startX}px;
+      top: ${startY}px;
+      width: 18px;
+      height: 18px;
+      margin-left: -9px;
+      margin-top: -9px;
+      z-index: 999999;
+      pointer-events: none;
+      transition: transform 680ms linear;
+    `;
+
+    const dot = document.createElement('div');
+    dot.className = 'flying-cart-dot';
+    dot.style.cssText = `
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background-color: ${dotBg};
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.28);
+      transition: transform 680ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 680ms ease;
+    `;
+
+    wrap.appendChild(dot);
+    document.body.appendChild(wrap);
+    void wrap.offsetWidth;
+
+    wrap.style.transform = `translateX(${dx}px)`;
+    dot.style.transform = `translateY(${dy}px) scale(0.48)`;
+    dot.style.opacity = '0.75';
 
     setTimeout(() => {
-      this.dismissModal();
-    }, 350);
+      wrap.remove();
+      this.cartService.triggerCartBump();
+      this.popCartBadges();
+    }, 680);
+  }
+
+  private popCartBadges(): void {
+    if (typeof document === 'undefined') return;
+    const badges = document.querySelectorAll('.cart-badge, .store-bottom-nav .cart-icon b');
+    badges.forEach(badge => {
+      badge.classList.remove('cart-badge-pop');
+      void (badge as HTMLElement).offsetWidth;
+      badge.classList.add('cart-badge-pop');
+      setTimeout(() => badge.classList.remove('cart-badge-pop'), 450);
+    });
   }
 
   isCopied = false;
@@ -995,7 +1078,7 @@ export class ProductDetailModalComponent implements OnInit, OnChanges, OnDestroy
     this.isClosing = true;
     setTimeout(() => {
       this.closeModal.emit();
-    }, 110);
+    }, 220);
   }
 
   onClose() {

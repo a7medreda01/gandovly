@@ -6,6 +6,7 @@ import { Product } from '../../../core/models/models';
 import { ImageUrlPipe } from '../../pipes/image-url.pipe';
 import { SettingsService } from '../../../core/services/settings.service';
 import { LanguageService } from '../../../core/services/language.service';
+import { CartService } from '../../../core/services/cart.service';
 
 @Component({
   selector: 'app-product-card',
@@ -18,6 +19,7 @@ export class ProductCardComponent {
   readonly settingsService = inject(SettingsService);
   private readonly router = inject(Router);
   readonly languageService = inject(LanguageService);
+  readonly cartService = inject(CartService);
 
   @Input({ required: true }) product!: Product;
   @Output() selectProduct = new EventEmitter<Product>();
@@ -25,6 +27,81 @@ export class ProductCardComponent {
   imgError = false;
   isHovered = false;
   isFavorite = false;
+  isAdding = false;
+
+  get displayName(): string {
+    const raw = this.languageService.getLocalizedName(this.product) || '';
+    return raw.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, '').replace(/\s{2,}/g, ' ').trim();
+  }
+
+  get cartItemsForProduct() {
+    if (!this.product) return [];
+    return this.cartService.items().filter(i => i.product?.id === this.product.id);
+  }
+
+  get cartQuantity(): number {
+    return this.cartItemsForProduct.reduce((sum, i) => sum + (i.quantityUnits || 0), 0);
+  }
+
+  private get hasCustomOptions(): boolean {
+    return Boolean(
+      this.isWeightBased ||
+      this.product?.variants?.length ||
+      this.product?.modifierGroups?.length ||
+      this.product?.preparationGroups?.length
+    );
+  }
+
+  async onQuickAdd(event: Event) {
+    event.stopPropagation();
+    if (!this.product?.isAvailable || this.isAdding) return;
+    if (this.hasCustomOptions) {
+      this.onSelect();
+      return;
+    }
+    this.isAdding = true;
+    try {
+      const existing = this.cartItemsForProduct[0];
+      if (existing) {
+        await this.cartService.updateQuantity(existing.id, existing.quantityUnits + 1);
+      } else {
+        await this.cartService.addItem(this.product, 1);
+      }
+    } finally {
+      this.isAdding = false;
+    }
+  }
+
+  async onQuickIncrement(event: Event) {
+    event.stopPropagation();
+    if (!this.product?.isAvailable || this.isAdding) return;
+    const list = this.cartItemsForProduct;
+    const target = list[list.length - 1];
+    if (!target) {
+      await this.onQuickAdd(event);
+      return;
+    }
+    this.isAdding = true;
+    try {
+      await this.cartService.updateQuantity(target.id, target.quantityUnits + 1);
+    } finally {
+      this.isAdding = false;
+    }
+  }
+
+  async onQuickDecrement(event: Event) {
+    event.stopPropagation();
+    if (this.isAdding) return;
+    const list = this.cartItemsForProduct;
+    const target = list[list.length - 1];
+    if (!target) return;
+    this.isAdding = true;
+    try {
+      await this.cartService.updateQuantity(target.id, target.quantityUnits - 1);
+    } finally {
+      this.isAdding = false;
+    }
+  }
 
   get currencySymbol(): string {
     return this.languageService.currencySymbol;

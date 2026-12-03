@@ -11,7 +11,7 @@ import { LanguageService } from '../../../core/services/language.service';
       <nav class="store-bottom-nav" [class.compact]="compact()" [style.grid-template-columns]="'repeat(' + (2 + (settings.settings().storeLayout?.onlineOrdering !== false ? 1 : 0) + (settings.settings().storeLayout?.showOrdersPage !== false ? 1 : 0)) + ',minmax(0,1fr))'" [attr.aria-label]="language.text('التنقل في المتجر', 'Store Navigation')">
         <a routerLink="/" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{exact: true}"><i class="bi bi-house-door" aria-hidden="true"></i><span>{{ language.text('الرئيسية', 'Home') }}</span></a>
         <a routerLink="/menu" routerLinkActive="active" ariaCurrentWhenActive="page"><i class="bi bi-grid" aria-hidden="true"></i><span>{{ language.text(settings.settings().labelProducts || 'المنتجات', 'Products') }}</span></a>
-        @if(settings.settings().storeLayout?.onlineOrdering !== false){<button type="button" (click)="cart.toggleDrawer()" [attr.aria-label]="language.text('السلة، ' + cart.totalItemsCount() + ' منتج', 'Cart, ' + cart.totalItemsCount() + ' items')"><span class="cart-icon"><i class="bi bi-bag" aria-hidden="true"></i>@if(cart.totalItemsCount() && settings.settings().showCartBadge !== false) { <b>{{cart.totalItemsCount()}}</b> }</span><span>{{ language.text(settings.settings().labelCart || 'السلة', 'Cart') }}</span></button>}
+        @if(settings.settings().storeLayout?.onlineOrdering !== false){<button type="button" [class.cart-bump]="cart.cartBumped()" (click)="cart.toggleDrawer()" [attr.aria-label]="language.text('السلة، ' + cart.totalItemsCount() + ' منتج', 'Cart, ' + cart.totalItemsCount() + ' items')"><span class="cart-icon"><i class="bi bi-bag" aria-hidden="true"></i>@if(cart.totalItemsCount() && settings.settings().showCartBadge !== false) { <b>{{cart.totalItemsCount()}}</b> }</span><span>{{ language.text(settings.settings().labelCart || 'السلة', 'Cart') }}</span></button>}
         @if(settings.settings().storeLayout?.showOrdersPage !== false){<a routerLink="/account" routerLinkActive="active" ariaCurrentWhenActive="page"><i class="bi bi-person" aria-hidden="true"></i><span>{{ language.text(settings.settings().labelOrders || 'حسابي', 'Account') }}</span></a>}
       </nav>
     }
@@ -38,8 +38,8 @@ import { LanguageService } from '../../../core/services/language.service';
         border-radius: 999px;
         background: linear-gradient(
           180deg,
-          color-mix(in srgb, var(--navbar-bg, #ffffff) 44%, transparent) 0%,
-          color-mix(in srgb, var(--navbar-bg, #ffffff) 26%, transparent) 100%
+          color-mix(in srgb, var(--navbar-bg, #ffffff) 52%, transparent) 0%,
+          color-mix(in srgb, var(--navbar-bg, #ffffff) 34%, transparent) 100%
         );
         backdrop-filter: blur(24px) saturate(210%) contrast(1.04);
         -webkit-backdrop-filter: blur(24px) saturate(210%) contrast(1.04);
@@ -76,10 +76,10 @@ import { LanguageService } from '../../../core/services/language.service';
         border: 0;
         background: none;
         border-radius: 999px;
-        color: inherit;
+        color: color-mix(in srgb, var(--navbar-text, #0f172a) 90%, transparent);
         text-decoration: none;
-        text-shadow: 0 1px 1px rgba(255, 255, 255, 0.45);
-        font-size: .72rem;
+        text-shadow: 0 1px 2px rgba(255, 255, 255, 0.65);
+        font-size: .73rem;
         font-weight: 700;
         line-height: 1.25;
         transition: min-height .32s cubic-bezier(0.22, 1, 0.36, 1), gap .28s ease, padding .28s ease, background-color .22s ease, box-shadow .22s ease, color .22s ease;
@@ -130,8 +130,21 @@ import { LanguageService } from '../../../core/services/language.service';
         font-weight: 800;
       }
       i { font-size: 19px; line-height: 1; transition: font-size .28s cubic-bezier(0.22, 1, 0.36, 1); }
-      .cart-icon { position: relative; display: inline-flex; align-items: center; justify-content: center; }
-      b { position: absolute; top: -7px; inset-inline-end: -11px; min-width: 17px; height: 17px; padding-inline: 4px; border-radius: 999px; background: #dc2626; color: #fff; font-size: 10px; line-height: 15px; text-align: center; border: 1.5px solid #fff; }
+      .cart-icon { position: relative; display: inline-flex; align-items: center; justify-content: center; transition: transform .28s cubic-bezier(0.22, 1, 0.36, 1); }
+      button.cart-bump .cart-icon { animation: bottomCartBump 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+      b { position: absolute; top: -7px; inset-inline-end: -11px; min-width: 17px; height: 17px; padding-inline: 4px; border-radius: 999px; background: #dc2626; color: #fff; font-size: 10px; line-height: 15px; text-align: center; border: 1.5px solid #fff; transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+      b.cart-badge-pop { animation: bottomBadgePop 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+      @keyframes bottomCartBump {
+        0% { transform: scale(1); }
+        35% { transform: scale(1.24) translateY(-2px); }
+        65% { transform: scale(0.94); }
+        100% { transform: scale(1); }
+      }
+      @keyframes bottomBadgePop {
+        0% { transform: scale(0.75); }
+        50% { transform: scale(1.38); }
+        100% { transform: scale(1); }
+      }
     }
   `]
 })

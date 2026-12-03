@@ -68,8 +68,7 @@
   @if (settingsService.settings().showCategoriesRow) {
   <section class="categories-row-section container" appScrollAnimate [class.has-fade-in-up]="settingsService.settings().storeLayout?.enableHomeSectionAnimations !== false">
     <div class="categories-header-mini">
-      <span class="categories-mini-title"><i class="bi bi-grid-3x3-gap-fill text-primary me-1"></i> {{ languageService.text('تسوق حسب القسم', layout?.homeCategoriesTitleEn || 'Shop by category') }}</span>
-      <a routerLink="/menu" class="categories-see-all">{{ languageService.text('عرض الكل', 'View all') }} ({{ catalogService.categories().length }})</a>
+      <h2 class="categories-mini-title section-title">{{ languageService.text('تسوق حسب القسم', layout?.homeCategoriesTitleEn || 'Shop by category') }}</h2>
     </div>
     @if (loadingCategories()) {
       <div class="category-loading-row" aria-hidden="true">
@@ -153,8 +152,7 @@
   <section class="categories-visual-section container" appScrollAnimate [class.has-fade-in-up]="settingsService.settings().storeLayout?.enableHomeSectionAnimations !== false">
     <div class="section-heading-row">
       <div class="header-titles">
-        <span class="sub-label">{{ languageService.text('تصفح الكتالوج', 'Browse the catalog') }}</span>
-        <h2 class="section-title">{{ languageService.text('أقسام وتصنيفات المتجر', layout?.homeCategoryGridTitleEn || 'Product categories') }}</h2>
+        <h2 class="section-title">{{ languageService.text('الأقسام', layout?.homeCategoryGridTitleEn || 'Categories') }}</h2>
       </div>
       <a routerLink="/menu" class="see-all-btn">
         <span>{{ languageService.text('كل الأقسام', 'All categories') }}</span>

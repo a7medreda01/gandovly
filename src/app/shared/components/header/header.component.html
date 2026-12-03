@@ -135,7 +135,7 @@
       }
 
       <!-- Account Button -->
-      @if (settingsService.settings().storeLayout?.showOrdersPage !== false) { <a routerLink="/account" class="account-btn flex-center" [title]="languageService.text('حسابي', 'My Account')" [attr.aria-label]="languageService.text('حسابي', 'My Account')">
+      @if (settingsService.settings().storeLayout?.showOrdersPage !== false) { <a routerLink="/account" class="account-btn header-account-btn flex-center" [class.hide-when-bottom-nav]="settingsService.settings().showMobileBottomNav !== false && settingsService.settings().storeLayout?.showMobileBottomNav !== false" [title]="languageService.text('حسابي', 'My Account')" [attr.aria-label]="languageService.text('حسابي', 'My Account')">
         <i class="bi bi-person"></i>
       </a> }
 
@@ -144,6 +144,7 @@
       <button 
         type="button"
         class="cart-trigger-btn flex-center"
+        [class.hide-when-bottom-nav]="settingsService.settings().showMobileBottomNav !== false && settingsService.settings().storeLayout?.showMobileBottomNav !== false"
         [class.has-items]="cartService.totalItemsCount() > 0"
         [class.is-empty]="cartService.totalItemsCount() === 0"
         [class.cart-bump]="cartService.cartBumped()"

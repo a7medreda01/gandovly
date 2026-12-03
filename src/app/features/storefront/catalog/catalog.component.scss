@@ -218,17 +218,17 @@
       }
 
       &.box-all {
-        background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
-        border-color: #a5d6a7;
-        color: #198754;
-        font-size: 1.6rem;
+        background: color-mix(in srgb, var(--primary-color, #0a3d62) 10%, var(--card-bg, #ffffff));
+        border-color: color-mix(in srgb, var(--primary-color, #0a3d62) 22%, transparent);
+        color: var(--primary-color, #0a3d62);
+        font-size: 1.5rem;
       }
     }
 
     .category-label {
       font-size: 0.78rem;
       font-weight: 700;
-      color: #334155;
+      color: var(--text-main, #334155);
       text-align: center;
       line-height: 1.3;
       height: 2.6em;
@@ -242,29 +242,29 @@
 
     &:hover {
       .category-icon-box {
-        border-color: #00875a;
-        box-shadow: 0 6px 16px rgba(0, 135, 90, 0.15);
+        border-color: var(--primary-color, #0a3d62);
+        box-shadow: 0 6px 16px color-mix(in srgb, var(--primary-color, #0a3d62) 14%, transparent);
 
         .category-img {
-          transform: scale(1.1);
+          transform: scale(1.08);
         }
       }
 
       .category-label {
-        color: #00875a;
+        color: var(--primary-color, #0a3d62);
       }
     }
 
     &.active {
       .category-icon-box {
-        background: #ffffff !important;
-        border: 2.5px solid var(--primary-color, #198754);
-        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+        background: color-mix(in srgb, var(--primary-color, #0a3d62) 6%, var(--card-bg, #ffffff)) !important;
+        border: 1.5px solid var(--primary-color, #0a3d62);
+        box-shadow: 0 4px 12px color-mix(in srgb, var(--primary-color, #0a3d62) 14%, transparent);
         transform: translateY(-2px);
       }
 
       .category-label {
-        color: var(--primary-color, #198754);
+        color: var(--primary-color, #0a3d62);
         font-weight: 800;
       }
     }
