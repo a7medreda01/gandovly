@@ -419,7 +419,7 @@
         <div class="settings-card glass-panel">
           <div class="card-header-row">
             <h3 class="card-title">
-              <i class="bi bi-patch-check-fill text-primary me-2"></i> إعدادات رسائل ما بعد استلام الطلب
+              <i class="bi bi-patch-check-fill text-primary me-2"></i> رسائل المتابعة التلقائية
             </h3>
             <label class="switch-toggle">
               <input
@@ -431,12 +431,12 @@
           </div>
 
           <p class="section-desc">
-            ميزة ذكية ترسل تلقائياً رسالة واتساب للعميل بعد استلامه للطلب بمدة محددة لقياس رضاه، شكره، وتقديم كود خصم لطلبه القادم لزيادة ولاء العملاء.
+            تُرسل تلقائياً للعميل بعد استلام الطلب لقياس رضاه وتقديم خصم للطلب القادم.
           </p>
 
           <div class="form-group mb-4">
             <label class="form-label">
-              <i class="bi bi-clock me-1 text-primary"></i> وقت الإرسال بعد اكتمال الطلب والتوصيل:
+              <i class="bi bi-clock me-1 text-primary"></i> الإرسال بعد:
             </label>
             <div class="input-with-addon">
               <input
@@ -446,26 +446,23 @@
                 min="1"
                 max="720"
               />
-              <span class="input-addon">ساعة (مثلاً 24 ساعة تعني الإرسال في اليوم التالي للتوصيل)</span>
+              <span class="input-addon">ساعة</span>
             </div>
-            <small class="helper-text">
-              سيقوم النظام بفحص الطلبات المكتملة وتوصيلها، وإرسال الرسالة بمجرد مرور هذا الوقت بدقة دون تكرار.
-            </small>
           </div>
 
           <div class="form-group mb-4">
             <label class="form-label">
-              <i class="bi bi-chat-left-dots me-1 text-primary"></i> نص رسالة المتابعة والتقييم:
+              <i class="bi bi-chat-left-dots me-1 text-primary"></i> نص الرسالة:
             </label>
             <textarea
               class="form-control-custom textarea-large"
               rows="5"
               [(ngModel)]="postDeliverySettings().messageTemplate"
-              placeholder="اكتب رسالة التقييم والمتابعة..."
+              placeholder="اكتب رسالة المتابعة..."
             ></textarea>
 
             <div class="tags-shortcuts">
-              <span class="tags-label">اضغط لإدراج متغير:</span>
+              <span class="tags-label">إدراج متغير:</span>
               <button type="button" class="tag-pill" (click)="insertPostDeliveryPlaceholder('{اسم_العميل}')">
                 + &#123;اسم_العميل&#125;
               </button>
@@ -489,7 +486,7 @@
                 <span>جاري الحفظ...</span>
               } @else {
                 <i class="bi bi-check2-circle"></i>
-                <span>حفظ إعدادات المتابعة التلقائية</span>
+                <span>حفظ</span>
               }
             </button>
           </div>
@@ -708,19 +705,19 @@
 
           <!-- Notification Triggers Toggles -->
           <div class="triggers-section mb-4">
-            <h5 class="triggers-title mb-3">إشعارات الطلبات التشغيلية الفورية:</h5>
+            <h5 class="triggers-title mb-3">إشعارات الطلبات:</h5>
 
             <!-- Admin / Cashier New Order WhatsApp Notification -->
             <div class="cashier-notification-box mb-3 p-3 rounded border" style="background: rgba(var(--primary-rgb, 18, 38, 63), 0.04); border-color: rgba(var(--primary-rgb, 18, 38, 63), 0.25) !important;">
               <label class="trigger-checkbox font-bold mb-2 cursor-pointer d-flex align-items-center gap-2">
                 <input type="checkbox" [(ngModel)]="gatewaySettings().notifyCashierOnNewOrder" />
-                <span class="text-primary font-bold">🔔 تنبيه الإدارة / المسؤول على واتساب فور ورود أي طلب جديد</span>
+                <span class="text-primary font-bold">تنبيه الإدارة عند ورود طلب جديد</span>
               </label>
 
               @if (gatewaySettings().notifyCashierOnNewOrder) {
                 <div class="row g-2 mt-2">
                   <div class="col-12 col-md-8">
-                    <label class="small text-muted mb-1 d-block font-bold">رقم واتساب الإدارة / المسؤول لاستلام تفاصيل الطلب:</label>
+                    <label class="small text-muted mb-1 d-block font-bold">رقم واتساب الإدارة:</label>
                     <input
                       type="tel"
                       class="form-control-custom"
@@ -728,10 +725,9 @@
                       [(ngModel)]="gatewaySettings().cashierWhatsAppNumber"
                       dir="ltr"
                     />
-                    <small class="text-muted d-block mt-1">يصل هذا الرقم إشعار فوري بكافة تفاصيل الطلب، اسم العميل، الهاتف، العنوان، والأصناف المطلوبة.</small>
                   </div>
                   <div class="col-12 col-md-4">
-                    <label class="small text-muted mb-1 d-block font-bold">مهلة إرسال التنبيه (ثواني):</label>
+                    <label class="small text-muted mb-1 d-block font-bold">تأخير الإرسال (ثواني):</label>
                     <input
                       type="number"
                       class="form-control-custom"
@@ -740,28 +736,27 @@
                       [(ngModel)]="gatewaySettings().cashierNotificationDelaySeconds"
                       dir="ltr"
                     />
-                    <small class="text-muted d-block mt-1">تأخير بسيط لتجنب تضارب الإرسال المتزامن مع إشعار العميل.</small>
                   </div>
                 </div>
               }
             </div>
 
-            <h6 class="small text-muted font-bold mt-3 mb-2">إشعارات تتبع الطلبات المرسلة للعملاء:</h6>
+            <h6 class="small text-muted font-bold mt-3 mb-2">إشعارات العميل:</h6>
 
             <div class="triggers-list">
               <label class="trigger-checkbox">
                 <input type="checkbox" [(ngModel)]="gatewaySettings().sendOnOrderPlaced" />
-                <span>إرسال إشعار للعميل عند إنشاء الطلب</span>
+                <span>عند إنشاء الطلب</span>
               </label>
 
               <label class="trigger-checkbox">
                 <input type="checkbox" [(ngModel)]="gatewaySettings().sendOnOrderCancelled" />
-                <span>إشعار إلغاء الطلب</span>
+                <span>عند إلغاء الطلب</span>
               </label>
             </div>
 
             <button class="btn-save-triggers mt-3" (click)="saveNotificationTriggers()" [disabled]="isSavingSettings()">
-              <i class="bi bi-floppy2-fill me-1"></i> حفظ إعدادات إشعار المدير والعملاء
+              <i class="bi bi-floppy2-fill me-1"></i> حفظ الإعدادات
             </button>
           </div>
 

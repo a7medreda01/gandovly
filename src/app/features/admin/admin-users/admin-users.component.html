@@ -1,32 +1,29 @@
 <div class="admin-users-page" dir="rtl">
   <!-- Header -->
-  <div class="page-title-row flex-between mb-4">
+  <div class="page-title-row flex-between mb-3">
     <div>
       <h1 class="page-heading">
         <i class="bi bi-people-fill text-primary me-2"></i>
-        <span>إدارة المستخدمين وفريق العمل</span>
+        <span>فريق العمل</span>
       </h1>
-      <p class="page-sub">
-        إدارة حسابات فريق العمل وتحديد الصلاحيات (مدير / موظف) وإرسال روابط تفعيل الحسابات
-      </p>
+      <p class="page-sub">إدارة المديرين والموظفين وصلاحياتهم</p>
     </div>
     <button type="button" class="btn-primary" (click)="openAddModal()">
       <i class="bi bi-person-plus-fill me-1"></i>
-      <span>إضافة مستخدم جديد</span>
+      <span>إضافة مستخدم</span>
     </button>
   </div>
 
   <!-- Role Notice Alert -->
-  <div class="role-explanation-card mb-4">
-    <div class="d-flex align-items-start gap-3">
+  <div class="role-explanation-card mb-3">
+    <div class="d-flex align-items-center gap-3">
       <div class="info-icon">
         <i class="bi bi-shield-check"></i>
       </div>
       <div>
-        <h5 class="fw-bold mb-1">صلاحيات النظام:</h5>
         <ul class="role-list mb-0">
-          <li><strong>المدير (Manager):</strong> يملك كافة الصلاحيات الكاملة بما فيها إضافة وحذف وتعديل الموظفين، وحذف المتجر (في لوحة المنصة).</li>
-          <li><strong>الموظف (Staff):</strong> يدير المتجر والطلبات والمنتجات والإعدادات اليومية، ولكنه <u>لا يملك</u> صلاحية حذف المتجر ولا إدارة مستخدمين آخرين.</li>
+          <li><strong>المدير:</strong> كامل الصلاحيات وإدارة الفريق.</li>
+          <li><strong>الموظف:</strong> إدارة الطلبات والمنتجات فقط.</li>
         </ul>
       </div>
     </div>

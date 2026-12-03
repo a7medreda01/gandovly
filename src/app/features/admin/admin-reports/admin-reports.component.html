@@ -132,14 +132,13 @@
             <i class="bi bi-trophy-fill text-amber"></i>
           </span>
           <div>
-            <h2 class="card-title">الأصناف الأكثر طلباً ومبيعاً</h2>
-            <p class="card-sub">تفصيل كميات المبيعات وإجمالي الدخل لكل صنف</p>
+            <h2 class="card-title mb-0">الأصناف الأكثر مبيعاً</h2>
           </div>
         </div>
 
         @if (salesReport()!.topSellingProducts.length > 0) {
           <span class="count-badge">
-            {{ salesReport()!.topSellingProducts.length }} أصناف مسجلة
+            {{ salesReport()!.topSellingProducts.length }} أصناف
           </span>
         }
       </div>
