@@ -68,6 +68,9 @@ export class AdminOrdersComponent implements OnInit, OnDestroy {
   // Selected Order for Modal
   selectedOrder = signal<Order | null>(null);
   invoiceOrder = signal<Order | null>(null);
+  updatingStatus = signal<OrderStatus | null>(null);
+  savingWeights = signal<boolean>(false);
+  resendingWa = signal<boolean>(false);
 
   // Bi-directional weight & price buffers
   qtyInputs: { [orderLineId: number]: number } = {};
@@ -357,6 +360,7 @@ export class AdminOrdersComponent implements OnInit, OnDestroy {
   }
 
   saveActualWeights(order: Order) {
+    if (this.savingWeights()) return;
     const items = order.orderLines
       .filter(l => this.isLineByWeight(l))
       .map(l => ({
@@ -370,32 +374,60 @@ export class AdminOrdersComponent implements OnInit, OnDestroy {
       return;
     }
 
+    this.savingWeights.set(true);
+    this.toast.info('جاري حفظ الأوزان وإعادة احتساب الفاتورة...');
     this.adminService.updateActualWeights(order.id, items, 'الإدارة', 'تم تحديث الوزن الفعلي والعدد وإعادة احتساب الفاتورة').subscribe({
       next: (updated: Order) => {
+        this.savingWeights.set(false);
         this.toast.success(`تم حفظ الأوزان والكميات بنجاح. الإجمالي الجديد: ${updated.finalTotal || updated.estimatedTotal} ${this.currencySymbol}`);
         this.selectedOrder.set(updated);
         this.initBuffers(updated);
         this.loadOrders();
       },
-      error: () => this.toast.error('فشل حفظ الأوزان الفعلية.')
+      error: () => {
+        this.savingWeights.set(false);
+        this.toast.error('فشل حفظ الأوزان الفعلية.');
+      }
     });
   }
 
   updateOrderStatus(orderId: number, status: OrderStatus) {
+    if (this.updatingStatus()) return;
+    if (this.selectedOrder()?.status === status) {
+      this.toast.info(`الطلب بالفعل في حالة «${this.getStatusLabel(status)}»`);
+      return;
+    }
+
+    this.updatingStatus.set(status);
+    this.toast.info(`جاري تغيير حالة الطلب إلى «${this.getStatusLabel(status)}»...`);
+
     this.adminService.updateOrderStatus(orderId, status).subscribe({
       next: updated => {
-        this.toast.success(`تم تحديث حالة الطلب #${updated.orderNumber} إلى ${this.getStatusLabel(status)}`);
+        this.updatingStatus.set(null);
+        this.toast.success(`تم تحديث حالة الطلب #${updated.orderNumber} إلى «${this.getStatusLabel(status)}»`);
         this.selectedOrder.set(updated);
         this.loadOrders();
       },
-      error: () => this.toast.error('حدث خطأ أثناء تحديث حالة الطلب.')
+      error: () => {
+        this.updatingStatus.set(null);
+        this.toast.error('حدث خطأ أثناء تحديث حالة الطلب.');
+      }
     });
   }
 
   resendNotification(orderId: number) {
+    if (this.resendingWa()) return;
+    this.resendingWa.set(true);
+    this.toast.info('جاري إرسال إشعار الواتساب...');
     this.adminService.resendNotification(orderId).subscribe({
-      next: () => this.toast.success('تمت إعادة إرسال إشعار الواتساب للعميل بنجاح 💬'),
-      error: () => this.toast.error('فشل إرسال إشعار الواتساب.')
+      next: () => {
+        this.resendingWa.set(false);
+        this.toast.success('تمت إعادة إرسال إشعار الواتساب للعميل بنجاح');
+      },
+      error: () => {
+        this.resendingWa.set(false);
+        this.toast.error('فشل إرسال إشعار الواتساب.');
+      }
     });
   }
 

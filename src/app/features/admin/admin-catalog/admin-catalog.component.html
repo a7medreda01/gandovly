@@ -1363,31 +1363,29 @@
               @if (productForm.customSpecs.length > 0) {
                 <div class="custom-specs-list">
                   @for (spec of productForm.customSpecs; track $index) {
-                    <div class="custom-spec-card p-2 mb-2 rounded border bg-white">
-                      <div class="form-row custom-spec-row align-items-center mb-0">
-                        <div class="flex-1 spec-key">
-                          <input type="text" class="form-control form-control-sm" placeholder="اسم الخاصية (مثلاً: اللون، الخامة، النكهة...)" aria-label="اسم الخاصية" [(ngModel)]="spec.key" />
+                    <div class="custom-spec-card">
+                      <div class="custom-spec-row">
+                        <div class="spec-key">
+                          <input type="text" class="form-control form-control-sm" placeholder="اسم الخاصية (مثلاً: الحصة، الخامة...)" aria-label="اسم الخاصية" [(ngModel)]="spec.key" />
                         </div>
-                        <div class="flex-1 spec-value">
-                          <textarea rows="2" class="form-control form-control-sm" placeholder="قيمة الخاصية" aria-label="قيمة الخاصية" [(ngModel)]="spec.value"></textarea>
+                        <div class="spec-value">
+                          <input type="text" class="form-control form-control-sm" placeholder="قيمة الخاصية" aria-label="قيمة الخاصية" [(ngModel)]="spec.value" />
                         </div>
-                        @if (showEnglishInputs) {
-                          <button type="button" class="btn btn-sm border px-2" [class.btn-primary]="spec.showEn || spec.keyEn || spec.valueEn" [class.btn-light]="!spec.showEn && !spec.keyEn && !spec.valueEn" (click)="spec.showEn = !spec.showEn" title="إضافة الترجمة الإنجليزية">
-                            EN
+                        <div class="spec-actions">
+                          @if (showEnglishInputs) {
+                            <button type="button" class="spec-en-btn" [class.active]="spec.showEn || spec.keyEn || spec.valueEn" (click)="spec.showEn = !spec.showEn" title="إضافة الترجمة الإنجليزية">
+                              EN
+                            </button>
+                          }
+                          <button type="button" class="spec-del-btn" (click)="removeCustomSpec($index)" title="حذف الخاصية">
+                            <i class="bi bi-trash3"></i>
                           </button>
-                        }
-                        <button type="button" class="btn btn-sm btn-outline-danger px-2" (click)="removeCustomSpec($index)" title="حذف الخاصية">
-                          <i class="bi bi-trash"></i>
-                        </button>
+                        </div>
                       </div>
                       @if (showEnglishInputs && (spec.showEn || spec.keyEn || spec.valueEn)) {
-                        <div class="form-row custom-spec-row align-items-center mt-2 pt-2 border-top">
-                          <div class="flex-1 spec-key">
-                            <input type="text" dir="ltr" class="form-control form-control-sm" placeholder="Spec Name (EN) e.g. Material, Color" aria-label="Spec Name EN" [(ngModel)]="spec.keyEn" />
-                          </div>
-                          <div class="flex-1 spec-value">
-                            <input type="text" dir="ltr" class="form-control form-control-sm" placeholder="Spec Value (EN)" aria-label="Spec Value EN" [(ngModel)]="spec.valueEn" />
-                          </div>
+                        <div class="custom-spec-en-row">
+                          <input type="text" dir="ltr" class="form-control form-control-sm" placeholder="Spec Name (EN) e.g. Portion, Material" aria-label="Spec Name EN" [(ngModel)]="spec.keyEn" />
+                          <input type="text" dir="ltr" class="form-control form-control-sm" placeholder="Spec Value (EN)" aria-label="Spec Value EN" [(ngModel)]="spec.valueEn" />
                         </div>
                       }
                     </div>
