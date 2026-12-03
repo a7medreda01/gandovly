@@ -135,19 +135,19 @@
   }
 
   .btn-hero-cta {
-    background: linear-gradient(135deg, #ff7b00 0%, #ff4500 100%);
-    color: #ffffff;
+    background: var(--btn-accent-bg, var(--accent-color, #e76f51));
+    color: var(--btn-accent-text, #ffffff);
     font-size: 0.82rem;
     font-weight: 800;
     padding: 0.42rem 1.15rem;
-    border-radius: 25px;
+    border-radius: var(--radius-control, 12px);
     text-decoration: none;
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    box-shadow: 0 4px 14px rgba(255, 69, 0, 0.45);
+    box-shadow: 0 4px 14px color-mix(in srgb, var(--btn-accent-bg, var(--accent-color, #e76f51)) 32%, transparent);
     margin-top: 4px;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 
     @media (min-width: 769px) {
       font-size: 0.95rem;
@@ -156,8 +156,9 @@
     }
 
     &:hover {
-      transform: scale(1.05);
-      box-shadow: 0 6px 18px rgba(255, 69, 0, 0.55);
+      transform: scale(1.04);
+      filter: brightness(0.95);
+      box-shadow: 0 6px 18px color-mix(in srgb, var(--btn-accent-bg, var(--accent-color, #e76f51)) 42%, transparent);
     }
 
     i {
